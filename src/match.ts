@@ -69,7 +69,10 @@ export function updateControlledPlayer(
    const distance=route.length();
    if(distance<.01)return;
    const alignment=1-facing.dot(route.normalize());
-   const score=distance+alignment*5;
+   let nearestPressure=Infinity;
+   defenders.forEach(defender=>{nearestPressure=Math.min(nearestPressure,candidate.root.position.distanceTo(defender.root.position));});
+   const pressurePenalty=5/(nearestPressure+.5);
+   const score=distance+alignment*5+pressurePenalty;
    if(score<bestScore){bestScore=score;receiver=candidate;}
   });
   const defenderLine=Math.max(...defenders.map(defender=>defender.root.position.x));
