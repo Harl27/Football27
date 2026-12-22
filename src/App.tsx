@@ -657,7 +657,18 @@ export default function App() {
       renderer.domElement.removeEventListener('pointercancel',up);
       renderer.domElement.removeEventListener('wheel',wheel);
       renderer.dispose();mount.removeChild(renderer.domElement);
-      stadium.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});
+      const geometries=new Set<THREE.BufferGeometry>();
+      const materials=new Set<THREE.Material>();
+      scene.traverse(object=>{
+        if(object instanceof THREE.Mesh || object instanceof THREE.LineSegments){
+          geometries.add(object.geometry);
+          const material=object.material;
+          if(Array.isArray(material)) material.forEach(item=>materials.add(item));
+          else materials.add(material);
+        }
+      });
+      geometries.forEach(geometry=>geometry.dispose());
+      materials.forEach(material=>material.dispose());
     };
   },[]);
 
