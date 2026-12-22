@@ -106,7 +106,12 @@ export function updateControlledPlayer(
   ballState.flight=Math.max(0,ballState.flight-dt);
   ball.position.addScaledVector(ballState.velocity,dt);
   ballState.velocity.y-=ballState.gravity*dt;
-  ball.position.y=Math.max(.34,ball.position.y);
+  if(ball.position.y<=.34){
+   ball.position.y=.34;
+   if(ballState.velocity.y< -1.2) ballState.velocity.y=-ballState.velocity.y*.28;
+   else ballState.velocity.y=0;
+   ballState.velocity.x*=.985;ballState.velocity.z*=.985;
+  }
   if(ballState.kind==='shot' && ballState.flight>0){
    for(const sign of [-1,1]){
     const postX=sign*54.8;
