@@ -587,8 +587,8 @@ export default function App() {
       target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
       updateCamera();
       if(!pausedRef.current&&!matchFinished){
-        tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
-        tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
+        if(tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52)) kickState.active=false;
+        if(tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52)) kickState.active=false;
       }
       if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.3 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>55.2;
