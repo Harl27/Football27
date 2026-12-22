@@ -72,3 +72,7 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 @media(max-width:700px){.pause-button{top:48px;right:8px;bottom:auto}.match-hud{top:96px}}
 
 .match-notice{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);padding:13px 26px;background:#0a1713ed;border:1px solid #f0d37a;color:#f5df94;font-family:'Barlow Condensed',sans-serif;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:2px;box-shadow:0 8px 30px #0009;pointer-events:none}
+
+.halftime-overlay{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#06110edb;backdrop-filter:blur(5px)}
+.halftime-overlay>div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:34px 48px;background:linear-gradient(145deg,#10271e,#071710);border:1px solid #8bc5a066;box-shadow:0 22px 70px #000a}
+.halftime-overlay span{font-size:10px;letter-spacing:2.5px;color:#a4edbf}.halftime-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:58px;color:#f2d77c}.halftime-overlay small{font-size:9px;color:#9bb2a4}
