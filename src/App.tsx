@@ -813,16 +813,16 @@ export default function App() {
   const changeAwayClub=(club:ClubName)=>{awayClubRef.current=club;setAwayClub(club);(mountRef.current as any)?.__setTeams?.(homeClubRef.current,club);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 46</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 47</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>46 / CLUB SELECTION</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>47 / MATCH STATISTICS</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
       <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
-      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
+      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — 0</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
       {!matchStarted && <div className="pre-match">
         <div className="pre-match-panel">
@@ -853,7 +853,7 @@ export default function App() {
       </div>
       {matchStarted && !halfTime && <button className="pause-button" onClick={()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);}}> {paused?'RESUME':'PAUSE'} </button>}
       {paused && <div className="pause-overlay"><div><span>FOOTBALL27</span><strong>PAUSED</strong><button onClick={()=>{pausedRef.current=false;setPaused(false);}}>RESUME MATCH</button><small>Press ESC to continue</small></div></div>}
-      {halfTime && <div className="halftime-overlay"><div><span>HALF TIME</span><strong>45'</strong><small>Second half starts in a moment</small></div></div>}
+      {halfTime && <div className="halftime-overlay"><div><span>HALF TIME</span><strong>45'</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — 0</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><small>Second half starts in a moment</small></div></div>}
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
