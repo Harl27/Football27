@@ -693,6 +693,12 @@ export default function App() {
       }
       if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && (Math.abs(matchBall.position.x)>52.5 || Math.abs(matchBall.position.z)>34)){
         const lastTouch=ballState.lastTouch;
+        const restartNotice=Math.abs(matchBall.position.z)>34
+          ?(lastTouch==='user'?'RED THROW-IN':'GREEN THROW-IN')
+          :matchBall.position.x>52.5
+            ?(lastTouch==='user'?'RED GOAL KICK':'GREEN CORNER')
+            :(lastTouch==='opponent'?'GREEN GOAL KICK':'RED CORNER');
+        setMatchNotice(restartNotice);noticeRemaining=1.8;
         if(Math.abs(matchBall.position.z)>34){
           matchBall.position.z=Math.sign(matchBall.position.z)*33.2;
           matchBall.position.x=THREE.MathUtils.clamp(matchBall.position.x,-49,49);
