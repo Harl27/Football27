@@ -693,19 +693,19 @@ export default function App() {
       }
       if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && (Math.abs(matchBall.position.x)>52.5 || Math.abs(matchBall.position.z)>34)){
         const lastTouch=ballState.lastTouch;
-        const restartNotice=Math.abs(matchBall.position.z)>34
-          ?(lastTouch==='user'?'RED THROW-IN':'GREEN THROW-IN')
-          :matchBall.position.x>52.5
+        const restartNotice=Math.abs(matchBall.position.x)>52.5
+          ?(matchBall.position.x>52.5
             ?(lastTouch==='user'?'RED GOAL KICK':'GREEN CORNER')
-            :(lastTouch==='opponent'?'GREEN GOAL KICK':'RED CORNER');
+            :(lastTouch==='opponent'?'GREEN GOAL KICK':'RED CORNER'))
+          :(lastTouch==='user'?'RED THROW-IN':'GREEN THROW-IN');
         setMatchNotice(restartNotice);noticeRemaining=1.8;
-        if(Math.abs(matchBall.position.z)>34){
-          matchBall.position.z=Math.sign(matchBall.position.z)*33.2;
-          matchBall.position.x=THREE.MathUtils.clamp(matchBall.position.x,-49,49);
-        } else if(matchBall.position.x>52.5){
+        if(matchBall.position.x>52.5){
           if(lastTouch==='user') matchBall.position.set(48,.34,0); else matchBall.position.set(51,.34,Math.sign(matchBall.position.z||1)*32.5);
         } else if(matchBall.position.x< -52.5){
           if(lastTouch==='opponent') matchBall.position.set(-48,.34,0); else matchBall.position.set(-51,.34,Math.sign(matchBall.position.z||1)*32.5);
+        } else {
+          matchBall.position.z=Math.sign(matchBall.position.z)*33.2;
+          matchBall.position.x=THREE.MathUtils.clamp(matchBall.position.x,-49,49);
         }
         ballState.flight=0;ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
         ballState.offside=undefined;ballState.foul=undefined;
