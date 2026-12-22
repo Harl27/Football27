@@ -231,6 +231,7 @@ export default function App() {
   const [animation,setAnimation] = useState<PlayerAnimation>('idle');
   const [score,setScore] = useState({home:0,away:0});
   const [matchSeconds,setMatchSeconds] = useState(90);
+  const [fullTime,setFullTime] = useState(false);
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
@@ -361,6 +362,7 @@ export default function App() {
     let controlStarted=false;
     let matchElapsed=0;
     let lastClockDisplay=90;
+    let matchFinished=false;
     let oppositionPassTimer=0;
     let oppositionPassIndex=0;
 
@@ -397,10 +399,11 @@ export default function App() {
       const elapsed=clock.elapsedTime;
       const hasInput=input.forward||input.backward||input.left||input.right||input.kick||input.pass||input.tackle;
       if(hasInput) controlStarted=true;
-      if(controlStarted){
+      if(controlStarted && !matchFinished){
         matchElapsed+=dt;
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
+        if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
         input.kick=false;input.pass=false;input.tackle=false;
         if(ballState.owner==='opponent' && ballState.flight<=0){
@@ -443,7 +446,7 @@ export default function App() {
         animateFootballer(opponent,'idle',elapsed);
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
-      if(controlStarted && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
+      if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>52.6;
         const scoredForAway=matchBall.position.x< -52.6;
         if(scoredForHome||scoredForAway){
@@ -497,7 +500,7 @@ export default function App() {
     </header>
     <section className="stage">
       <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
-      <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{Math.floor(matchSeconds/60)}:{String(matchSeconds%60).padStart(2,"0")}</span></div>
+      <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       <div className="viewport" ref={mountRef}/>
       <div className="touch-controls">
         <div className="move-pad">
