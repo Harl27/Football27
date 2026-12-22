@@ -842,18 +842,20 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MAIN MENU</small></div></div>
-      <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
+      <div className="status"><i/> {matchStarted?'LIVE MATCH':careerScreen?'CAREER HUB':modeScreen?'CHOOSE MODE':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>{titleScreen?'WELCOME':matchStarted?'LIVE MATCH':'MATCH SETUP'}</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>{titleScreen?'WELCOME':modeScreen?'GAME MODES':careerScreen?'CAREER HUB':matchStarted?'LIVE MATCH':'MATCH SETUP'}</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
       <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
-      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — {matchStats.awayTackles}</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
+      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — {matchStats.awayTackles}</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>{if(isCareerMatch){try{sessionStorage.setItem('f27-return-career','1');}catch{}}window.location.reload();}}>{isCareerMatch?'CAREER HUB':'PLAY AGAIN'}</button></div></div>}
       <div className="viewport" ref={mountRef}/>
-      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>setTitleScreen(false)}>PLAY NOW <b>▶</b></button></div></div>}
-      {!matchStarted && !titleScreen && <div className="pre-match">
+      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>{setTitleScreen(false);setModeScreen(true);}}>PLAY NOW <b>▶</b></button></div></div>}
+      {modeScreen && <div className="mode-screen"><div className="mode-panel"><span>CHOOSE YOUR GAME</span><strong>DLS <em>27</em></strong><button onClick={()=>setModeScreen(false)}>KICK OFF <b>▶</b></button><button onClick={()=>{setModeScreen(false);setCareerScreen(true);}}>CAREER MODE <b>›</b></button><button className="mode-back" onClick={()=>{setModeScreen(false);setTitleScreen(true);}}>BACK</button></div></div>}
+      {careerScreen && <CareerMenu save={careerSave} onSave={updateCareerSave} onStart={startCareer} onPlay={startCareerMatch} onBack={()=>{setCareerScreen(false);setModeScreen(true);}}/>}
+      {!matchStarted && !titleScreen && !modeScreen && !careerScreen && <div className="pre-match">
         <div className="pre-match-panel">
           <span className="pre-match-kicker">FOOTBALL27 PRESENTS</span>
           <strong>DLS <em>27</em></strong>
