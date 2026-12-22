@@ -237,7 +237,7 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
-  const [matchStats,setMatchStats]=useState({homeShots:0,awayShots:0,homePasses:0,awayPasses:0,homeTackles:0,homeSaves:0,awaySaves:0});
+  const [matchStats,setMatchStats]=useState({homeShots:0,awayShots:0,homePasses:0,awayPasses:0,homeTackles:0,awayTackles:0,homeSaves:0,awaySaves:0});
   const [homeClub,setHomeClub]=useState<ClubName>('Green United');
   const [awayClub,setAwayClub]=useState<ClubName>('Red Athletic');
   const homeClubRef=useRef<ClubName>('Green United');
@@ -564,6 +564,7 @@ export default function App() {
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
         if(ballState.blocked){setMatchNotice('SHOT BLOCKED');noticeRemaining=1.4;ballState.blocked=false;}
+        if(ballState.aiTackle){setMatchNotice('TACKLED — POSSESSION LOST');noticeRemaining=1.4;setMatchStats(previous=>({...previous,awayTackles:previous.awayTackles+1}));ballState.aiTackle=false;}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ballState.foul){
           setMatchNotice('FOUL');noticeRemaining=2;ballState.foul=false;
@@ -823,7 +824,7 @@ export default function App() {
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
       <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
-      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — 0</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
+      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — {matchStats.awayTackles}</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
       {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>setTitleScreen(false)}>PLAY NOW <b>▶</b></button></div></div>}
       {!matchStarted && !titleScreen && <div className="pre-match">
