@@ -31,6 +31,8 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
   addBox(gx,2.44,0,.09,.09,3.66);
  }
  const playerBodies=new Map<number,any>();
+ let accumulator=0;
+ const fixedTimeStep=1/60;
  const ballBody=world.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
    .setTranslation(0,.34,0)
@@ -72,9 +74,14 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
    ballBody.setAngvel({x:0,y:0,z:0},true);
   },
   step(dt,gravity=10.5){
-   world.gravity.y=-Math.max(0,gravity);
-   world.timestep=Math.max(1/240,Math.min(dt,1/30));
-   world.step();
+   accumulator=Math.min(accumulator+Math.min(dt,.1),fixedTimeStep*4);
+   let substeps=0;
+   while(accumulator>=fixedTimeStep&&substeps<4){
+    world.gravity.y=-Math.max(0,gravity);
+    world.timestep=fixedTimeStep;
+    world.step();
+    accumulator-=fixedTimeStep;substeps++;
+   }
    const p=ballBody.translation(),v=ballBody.linvel();
    return {position:{x:p.x,y:p.y,z:p.z},velocity:{x:v.x,y:v.y,z:v.z}};
   },
