@@ -1,0 +1,60 @@
+import RAPIER from '@dimforge/rapier3d-compat';
+
+export type PhysicsVector={x:number;y:number;z:number};
+export interface RapierBallPhysics {
+ launch(position:PhysicsVector,velocity:PhysicsVector):void;
+ sync(position:PhysicsVector):void;
+ step(dt:number):{position:PhysicsVector;velocity:PhysicsVector};
+ dispose():void;
+}
+
+export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
+ await RAPIER.init();
+ const world=new RAPIER.World({x:0,y:-10.5,z:0});
+ const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.1,0));
+ world.createCollider(RAPIER.ColliderDesc.cuboid(55,.1,35).setFriction(.82).setRestitution(.22),ground);
+ const addBox=(x:number,y:number,z:number,hx:number,hy:number,hz:number)=>{
+  const body=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,y,z));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(hx,hy,hz).setFriction(.72).setRestitution(.58),body);
+ };
+ for(const sign of [-1,1]){
+  const gx=sign*54.8;
+  addBox(gx,1.22,-3.66,.09,1.22,.09);
+  addBox(gx,1.22,3.66,.09,1.22,.09);
+  addBox(gx,2.44,0,.09,.09,3.66);
+ }
+ const ballBody=world.createRigidBody(
+  RAPIER.RigidBodyDesc.dynamic()
+   .setTranslation(0,.34,0)
+   .setLinearDamping(.035)
+   .setAngularDamping(.16)
+   .setCcdEnabled(true)
+ );
+ world.createCollider(
+  RAPIER.ColliderDesc.ball(.34)
+   .setRestitution(.48)
+   .setFriction(.62)
+   .setDensity(1.05),
+  ballBody
+ );
+ return {
+  launch(position,velocity){
+   ballBody.setTranslation(position,true);
+   ballBody.setLinvel(velocity,true);
+   ballBody.setAngvel({x:0,y:0,z:0},true);
+   ballBody.wakeUp();
+  },
+  sync(position){
+   ballBody.setTranslation(position,true);
+   ballBody.setLinvel({x:0,y:0,z:0},true);
+   ballBody.setAngvel({x:0,y:0,z:0},true);
+  },
+  step(dt){
+   world.timestep=Math.max(1/240,Math.min(dt,1/30));
+   world.step();
+   const p=ballBody.translation(),v=ballBody.linvel();
+   return {position:{x:p.x,y:p.y,z:p.z},velocity:{x:v.x,y:v.y,z:v.z}};
+  },
+  dispose(){world.free();}
+ };
+}
