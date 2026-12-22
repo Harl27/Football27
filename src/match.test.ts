@@ -3,9 +3,11 @@ import { describe,expect,it } from 'vitest';
 import { tryGoalkeeperSave,updateControlledPlayer,updateGoalkeeper,type BallState,type MatchInput,type GoalkeeperSaveState } from './match';
 import type { FootballerRig } from './player';
 
-const rig=(x=0,z=0,rotation=0)=>({
- root:Object.assign(new THREE.Group(),{position:new THREE.Vector3(x,0,z),rotation:new THREE.Euler(0,rotation,0)})
-} as unknown as FootballerRig);
+const rig=(x=0,z=0,rotation=0)=>{
+ const root=new THREE.Group();
+ root.position.set(x,0,z);root.rotation.y=rotation;
+ return {root} as unknown as FootballerRig;
+};
 const input=(overrides:Partial<MatchInput>={}):MatchInput=>({
  forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false,tackle:false,...overrides
 });
