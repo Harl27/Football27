@@ -145,7 +145,7 @@ export function updateControlledPlayer(
    }
   }
   if(!physicsDriven) ball.rotation.x-=dt*10;
-  if(ballState.kind==='shot' && ballState.flight>0.05){
+  if(!physicsDriven&&ballState.kind==='shot' && ballState.flight>0.05){
    const blockers=ballState.lastTouch==='user'?defenders:teammates;
    let blockerIndex=-1,closestBlock=1.05;
    blockers.forEach((player,index)=>{
