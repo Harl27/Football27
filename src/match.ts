@@ -177,7 +177,7 @@ export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballStat
  const reach=Math.abs(ball.position.z-keeper.root.position.z);
  if(reach>2.0||ball.position.y>3.2) return false;
  save.remaining=.62;save.direction=ball.position.z>=keeper.root.position.z?1:-1;
- ball.position.x=goalX-sign*6.2;ball.position.y=.38;ballState.flight=0;ballState.owner='loose';ballState.lastTouch=goalX>0?'opponent':'user';
+ ball.position.x=goalX-sign*6.2;ball.position.y=.38;ballState.flight=0;ballState.owner='loose';ballState.velocity.set(0,0,0);ballState.lastTouch=goalX>0?'opponent':'user';
  return true;
 }
 
