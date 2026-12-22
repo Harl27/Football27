@@ -736,7 +736,7 @@ export default function App() {
             {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} key={option} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
           </div></div>
           <button onClick={()=>{matchStartedRef.current=true;setMatchStarted(true);}}>KICK OFF <span>▶</span></button>
-          <small>WASD / ARROWS · E PASS · SPACE SHOOT · F TACKLE</small>
+          <small>WASD / ARROWS · SHIFT SPRINT · E PASS · SPACE SHOOT · F TACKLE · Q SWITCH</small>
         </div>
       </div>}
       <div className="touch-controls">
