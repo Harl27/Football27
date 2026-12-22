@@ -201,3 +201,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Loose shots continue rolling after their airborne phase ends.
 - Ground friction gradually slows the ball and brings it to rest.
 - Rolling balls can still be collected by nearby players, and normal out-of-play and goal checks continue to apply.
+
+
+## Milestone 45 — Landscape-first mobile play
+- Added a portrait-mode overlay that asks phone players to rotate into landscape before playing.
+- Keeps the match controls and camera unobstructed in landscape orientation.
