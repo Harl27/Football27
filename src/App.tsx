@@ -425,7 +425,7 @@ export default function App() {
     });
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
-    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined};
+    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined,blocked:undefined as boolean|undefined};
     switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
