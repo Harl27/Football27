@@ -658,7 +658,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 09</small></div></div>
-      <div className="status"><i/> 3D ENVIRONMENT</div>
+      <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
       <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
