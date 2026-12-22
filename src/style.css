@@ -101,3 +101,4 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .club-picker select{width:100%;min-width:0;padding:10px 8px;background:#071710;color:#eaf3ec;border:1px solid #628a73;font:600 10px Inter,Arial,sans-serif;letter-spacing:.3px}
 .pre-match-panel{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:700px){.club-picker{gap:6px}.club-picker select{padding:8px 6px;font-size:9px}}
+.pre-match-club{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}.pre-match-club i{width:42px;height:48px;display:grid;place-items:center;clip-path:polygon(8% 0,92% 0,100% 72%,50% 100%,0 72%);color:#fff;font-style:normal;font-weight:900;font-size:12px;text-shadow:0 1px 3px #0009;border:1px solid #ffffff66;box-shadow:0 5px 14px #0005}.pre-match-club b{font-size:8px;letter-spacing:1px;text-align:center}
