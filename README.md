@@ -104,3 +104,12 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added visible shirt numbers to detailed and lightweight player rigs.
 - Assigned distinct fictional squad numbers to the green and red teams, including number 1 goalkeepers.
 - Added texture cleanup for the generated shirt-number materials when the match scene is unmounted.
+
+
+## Milestone 31 — More intelligent pass selection
+- Green passes now favour teammates who are facing forward and have more space from opposition defenders.
+- Red-team passes weigh forward progress and nearby pressure when choosing a receiver.
+
+## Milestone 32 — Match event feedback
+- Added short goal announcements for both teams.
+- Post-goal kickoffs are awarded to the team that conceded, with the ball's previous shot velocity cleared.
