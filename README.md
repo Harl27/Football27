@@ -125,3 +125,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a fullscreen toggle for desktop and Chromebook browsers.
 - The control reflects browser fullscreen changes, including exiting with the Escape key.
 - Browsers that do not support the Fullscreen API safely fall back to the normal page view.
+
+
+## Milestone 35 — CPU difficulty
+- Added Easy, Normal and Hard difficulty options to the pre-match setup.
+- Difficulty scales opposition movement speed and the frequency of passing/attacking decisions.
+- Formation and difficulty choices are applied when the match starts.
