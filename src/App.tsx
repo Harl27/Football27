@@ -380,7 +380,7 @@ export default function App() {
     });
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
-    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined};
+    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
@@ -465,6 +465,7 @@ export default function App() {
             const targetZ=THREE.MathUtils.clamp(opponent.root.position.z*.28,-2.1,2.1);
             ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
             ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
+            ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
             oppositionShotCooldown=4.5;oppositionPassTimer=0;
           } else if(oppositionPassTimer>2.8){
             const receiver=extraOpponents[oppositionPassIndex];
@@ -472,6 +473,7 @@ export default function App() {
             ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;
             ballState.from.copy(matchBall.position);
             ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.85);
+            ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
             oppositionPassTimer=0;oppositionPassIndex=(oppositionPassIndex+1)%extraOpponents.length;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
