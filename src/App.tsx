@@ -466,6 +466,7 @@ export default function App() {
     });
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
+    const allMatchPlayers=[...allOutfieldPlayers,goalkeeper,homeGoalkeeper];
     const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined,blocked:undefined as boolean|undefined,aiTackle:false,aiTackleCooldown:0};
     switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
@@ -507,7 +508,7 @@ export default function App() {
     let controlStarted=false;
     let matchElapsed=0;
     let homeGoals=0,awayGoals=0;
-    let rapierWasMoving=false;
+    let rapierWasMoving=false,rapierPlayersRegistered=false;
     let lastClockDisplay=90;
     let matchFinished=false;
     let oppositionPassTimer=0;
@@ -726,6 +727,11 @@ export default function App() {
       }
       if(!pausedRef.current&&!matchFinished) resolvePlayerSpacing(allOutfieldPlayers);
       if(rapierBallPhysics){
+        if(!rapierPlayersRegistered){
+          allMatchPlayers.forEach(player=>rapierBallPhysics?.addPlayer(player.root.id,{x:player.root.position.x,y:.92,z:player.root.position.z}));
+          rapierPlayersRegistered=true;
+        }
+        allMatchPlayers.forEach(player=>rapierBallPhysics?.movePlayer(player.root.id,{x:player.root.position.x,y:.92,z:player.root.position.z}));
         const ballIsMoving=ballState.owner==='loose'&&(ballState.flight>0||ballState.velocity.lengthSq()>.04);
         if(ballIsMoving){
           if(!rapierWasMoving)rapierBallPhysics.launch({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z},{x:ballState.velocity.x,y:ballState.velocity.y,z:ballState.velocity.z});
@@ -733,6 +739,11 @@ export default function App() {
           matchBall.position.set(simulated.position.x,simulated.position.y,simulated.position.z);
           ballState.velocity.set(simulated.velocity.x,simulated.velocity.y,simulated.velocity.z);
           matchBall.rotation.x-=dt*Math.hypot(simulated.velocity.x,simulated.velocity.z)*.24;
+          if(ballState.kind==='shot'&&ballState.flight>.05){
+            const blockers=ballState.lastTouch==='user'?redOutfieldPlayers:greenOutfieldPlayers;
+            const blocked=blockers.some(player=>Math.hypot(matchBall.position.x-player.root.position.x,matchBall.position.z-player.root.position.z)<1.05&&matchBall.position.y<2.15);
+            if(blocked){ballState.flight=0;ballState.owner='loose';ballState.velocity.set(0,0,0);ballState.lastTouch=ballState.lastTouch==='user'?'opponent':'user';ballState.blocked=true;}
+          }
           rapierWasMoving=true;
         }else{
           rapierBallPhysics.sync({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z});
