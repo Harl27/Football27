@@ -30,7 +30,7 @@ function sphere(parent:THREE.Object3D,r:number,mat:THREE.Material,x:number,y:num
 function limb(parent:THREE.Object3D,x:number,y:number,z:number,r:number,len:number,mat:THREE.Material) {
  const p=new THREE.Group(); p.position.set(x,y,z); parent.add(p); capsule(p,r,len,mat,-len*.5); return p;
 }
-export function createFootballer():FootballerRig {
+export function createFootballer(number=9):FootballerRig {
  const root=new THREE.Group(); root.name='Original Footballer — No. 9'; root.position.set(-4,0,0);
  const hips=new THREE.Group(); hips.position.y=.96; root.add(hips);
  const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.42,.25,.25),shorts); pelvis.position.y=.02; pelvis.castShadow=true; hips.add(pelvis);
@@ -38,7 +38,7 @@ export function createFootballer():FootballerRig {
  capsule(spine,.255,.55,shirt,.28); sphere(spine,.26,shirt,0,.54,0,new THREE.Vector3(1.05,.72,.82));
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,20),trim); collar.rotation.x=Math.PI/2; collar.position.set(0,.76,.02); spine.add(collar);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.012),trim); stripe.position.set(0,.31,.238); spine.add(stripe);
- const number=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(9)); number.position.set(0,.36,.252); spine.add(number);
+ const number=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); number.position.set(0,.36,.252); spine.add(number);
  const neck=new THREE.Group(); neck.position.y=.78; spine.add(neck); capsule(neck,.105,.14,skin,.04);
  const head=new THREE.Group(); head.position.y=.19; neck.add(head);
  sphere(head,.19,skin,0,.04,0,new THREE.Vector3(.9,1.15,.88));
