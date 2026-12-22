@@ -34,6 +34,13 @@ describe('match controls and ball actions',()=>{
   expect(state.passTarget).toBe('teammate');
   expect(state.flight).toBeGreaterThan(0);
  });
+ it('flags a forward pass to a teammate beyond the defensive line as offside',()=>{
+  const player=rig(0,0),mate=rig(40,0),opponent=rig(30,0),ball=new THREE.Group(),state=ballState();
+  const mode=updateControlledPlayer(player,mate,opponent,ball,input({pass:true}),.016,kickState(),state,[opponent],[player,mate]);
+  expect(mode).toBe('passing');
+  expect(state.offside).toBe(true);
+  expect(state.owner).toBe('opponent');
+ });
  it('starts a charged shot using the controlled player rating',()=>{
   const player=rig(0,0),mate=rig(-8,4),opponent=rig(30,10),ball=new THREE.Group(),state=ballState();
   const mode=updateControlledPlayer(player,mate,opponent,ball,input({kick:true,shotPower:.95}),.016,kickState(),state,[opponent],[player,mate],1,90,true);
