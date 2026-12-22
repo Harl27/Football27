@@ -530,6 +530,8 @@ export default function App() {
     const difficultyScale={EASY:.82,NORMAL:1,HARD:1.18};
     let tackleAnimationTimer=0;
     let noticeRemaining=0;
+    let celebrationRemaining=0;
+    let celebrationSide:'home'|'away'|null=null;
     let halfTimeRemaining=0;
     let halfTimeTriggered=false;
 
@@ -566,6 +568,7 @@ export default function App() {
       if(matchStartedRef.current&&!rapierInitStarted)initialisePhysics();
       const dt=Math.min(clock.getDelta(),0.04);
       const elapsed=clock.elapsedTime;
+      if(celebrationRemaining>0){celebrationRemaining=Math.max(0,celebrationRemaining-dt);if(celebrationRemaining===0)celebrationSide=null;}
       if(halfTimeRef.current){
         halfTimeRemaining=Math.max(0,halfTimeRemaining-dt);
         if(halfTimeRemaining===0){halfTimeRef.current=false;pausedRef.current=false;setHalfTime(false);setPaused(false);}
@@ -795,7 +798,7 @@ export default function App() {
         if(scoredForHome||scoredForAway){
           if(scoredForHome){homeGoals++;setScore(previous=>({...previous,home:previous.home+1}));}
           else {awayGoals++;setScore(previous=>({...previous,away:previous.away+1}));}
-          setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;audioRef.current?.goal();
+          setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;celebrationRemaining=2.5;celebrationSide=scoredForHome?'home':'away';audioRef.current?.goal();
           ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
           selectedGreenIndex=0;footballer.root.add(selectionMarker);
           const greenKickoff=[[-1.8,0],[-13,-8],[-13,8],[-23,-20],[-23,20],[-31,-8],[-31,8],[-42,-20],[-42,20],[-37,0]];
@@ -855,6 +858,10 @@ export default function App() {
         animateFootballer(homeGoalkeeper,homeKeeperMode,elapsed);
         if(homeGoalkeeperSave.remaining>0) homeGoalkeeper.root.position.y=.28;
         animateFootballer(greenOutfieldPlayers[selectedGreenIndex]??footballer, animationRef.current, elapsed);
+        if(celebrationRemaining>0&&celebrationSide){
+          const celebratingPlayers=celebrationSide==='home'?[...greenOutfieldPlayers,homeGoalkeeper]:[...redOutfieldPlayers,goalkeeper];
+          celebratingPlayers.forEach(player=>animateFootballer(player,'celebrating',elapsed));
+        }
       }
       renderer.render(scene,camera);
     };
