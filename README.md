@@ -123,3 +123,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Enhanced the original procedural footballers with varied skin tones and hair colours, face details, shirt crests and trim, sock bands, and boot soles/studs.
 
 - The match HUD now identifies the selected player and displays their overall rating; career players keep their names, squad numbers and ratings when control switches.
+
+- Added Rapier kinematic colliders for all outfield players and goalkeepers so fast shots can collide with and be blocked by footballers as well as goal frames.
