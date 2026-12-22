@@ -236,6 +236,7 @@ export default function App() {
   const [score,setScore] = useState({home:0,away:0});
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
+  const [matchNotice,setMatchNotice] = useState('');
   const [matchStarted,setMatchStarted] = useState(false);
   const [paused,setPaused] = useState(false);
   const pausedRef=useRef(false);
@@ -442,6 +443,7 @@ export default function App() {
     let oppositionPassIndex=0;
     let oppositionShotCooldown=0;
     let tackleAnimationTimer=0;
+    let noticeRemaining=0;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -489,6 +491,7 @@ export default function App() {
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
+        if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ownerBeforeUpdate!=='opponent' && ballState.owner==='opponent'){
           const redCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
           let nearestIndex=0,nearestDistance=Infinity;
@@ -496,6 +499,7 @@ export default function App() {
           selectedGreenIndex=nearestIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);
         }
         input.kick=false;input.pass=false;input.tackle=false;
+        if(noticeRemaining>0){noticeRemaining=Math.max(0,noticeRemaining-dt);if(noticeRemaining===0)setMatchNotice('');}
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
         if(ballState.owner==='opponent' && ballState.flight<=0){
@@ -510,12 +514,21 @@ export default function App() {
             let receiverIndex=oppositionPassIndex;
             if(receiverIndex===(ballState.carrierIndex??0)) receiverIndex=receiverIndex+1<redOutfieldPlayers.length?receiverIndex+1:1;
             const receiver=redOutfieldPlayers[receiverIndex];
-            const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
-            ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;
-            ballState.from.copy(matchBall.position);
-            ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.85);
-            ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
-            ballState.carrierIndex=receiverIndex;
+            const greenDefenderLine=Math.min(...greenOutfieldPlayers.map(player=>player.root.position.x));
+            if(receiver.root.position.x<0 && receiver.root.position.x<matchBall.position.x && receiver.root.position.x<greenDefenderLine){
+              let nearestGreen=0,nearestDistance=Infinity;
+              greenOutfieldPlayers.forEach((player,index)=>{const distance=player.root.position.distanceTo(receiver.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestGreen=index;}});
+              selectedGreenIndex=nearestGreen;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);
+              ballState.owner='user';ballState.carrierIndex=nearestGreen;ballState.lastTouch='user';ballState.flight=0;ballState.passTarget=undefined;ballState.offside=true;
+              matchBall.position.copy(greenOutfieldPlayers[nearestGreen].root.position).add(new THREE.Vector3(.82,0,0));matchBall.position.y=.34;
+            } else {
+              const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
+              ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;ballState.lastTouch='opponent';
+              ballState.from.copy(matchBall.position);
+              ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.85);
+              ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
+              ballState.carrierIndex=receiverIndex;
+            }
             oppositionPassTimer=0;oppositionPassIndex=receiverIndex+1>=redOutfieldPlayers.length?1:receiverIndex+1;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
@@ -681,6 +694,7 @@ export default function App() {
     <section className="stage">
       <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
+      {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
       {!matchStarted && <div className="pre-match">
