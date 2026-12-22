@@ -10,32 +10,32 @@ export function updateControlledPlayer(
  kickState:{time:number;active:boolean;direction:THREE.Vector3},
  ballState:BallState
 ):PlayerAnimation {
- const move=new THREE.Vector3(Number(input.right)-Number(input.left),0,Number(input.forward)-Number(input.backward));
+ const move=new THREE.Vector3(Number(input.forward)-Number(input.backward),0,Number(input.right)-Number(input.left));
  const moving=move.lengthSq()>0;
  if(moving) move.normalize();
  const speed=input.sprint?8.2:4.8;
  rig.root.position.addScaledVector(move,speed*dt);
  rig.root.position.x=THREE.MathUtils.clamp(rig.root.position.x,-49,49);
  rig.root.position.z=THREE.MathUtils.clamp(rig.root.position.z,-31,31);
- if(moving) rig.root.rotation.y=Math.atan2(move.x,move.z);
+ if(moving) rig.root.rotation.y=Math.atan2(move.z,move.x);
  const mode:PlayerAnimation=moving?(input.sprint?'sprinting':'running'):'idle';
 
  const support=new THREE.Vector3(rig.root.position.x-7,0,rig.root.position.z+5);
  support.x=THREE.MathUtils.clamp(support.x,-47,47);
  support.z=THREE.MathUtils.clamp(support.z,-29,29);
  teammate.root.position.lerp(support,Math.min(1,dt*1.7));
- if(teammate.root.position.distanceTo(support)>.15) teammate.root.rotation.y=Math.atan2(support.x-teammate.root.position.x,support.z-teammate.root.position.z);
+ if(teammate.root.position.distanceTo(support)>.15) teammate.root.rotation.y=Math.atan2(support.z-teammate.root.position.z,support.x-teammate.root.position.x);
 
  const target=ball.position.clone(); target.y=0;
  const toBall=target.sub(opponent.root.position);
  if(toBall.length()>1.25) {
   toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*dt);
-  opponent.root.rotation.y=Math.atan2(toBall.x,toBall.z);
+  opponent.root.rotation.y=Math.atan2(toBall.z,toBall.x);
  }
 
- const facing=new THREE.Vector3(Math.sin(rig.root.rotation.y),0,Math.cos(rig.root.rotation.y));
+ const facing=new THREE.Vector3(Math.cos(rig.root.rotation.y),0,Math.sin(rig.root.rotation.y));
  const userFoot=rig.root.position.clone().addScaledVector(facing,.82);
- const mateFacing=new THREE.Vector3(Math.sin(teammate.root.rotation.y),0,Math.cos(teammate.root.rotation.y));
+ const mateFacing=new THREE.Vector3(Math.cos(teammate.root.rotation.y),0,Math.sin(teammate.root.rotation.y));
  const mateFoot=teammate.root.position.clone().addScaledVector(mateFacing,.82);
 
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
