@@ -472,7 +472,9 @@ export default function App() {
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
-        animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState,[opponent,...extraOpponents,...redReserves]);
+        const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
+        const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
+        animationRef.current=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers);
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
@@ -497,10 +499,12 @@ export default function App() {
             oppositionPassTimer=0;oppositionPassIndex=receiverIndex+1>=redOutfieldPlayers.length?1:receiverIndex+1;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
-        animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
+        if(teammate!==controlledPlayer) animateFootballer(teammate,teammate.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);
         const supportOffsets=[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
         extraTeammates.forEach((player,index)=>{
-          const desired=footballer.root.position.clone().add(supportOffsets[index]);
+          if(player===controlledPlayer) return;
+          if(player===supportPlayer){animateFootballer(player,player.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);return;}
+          const desired=controlledPlayer.root.position.clone().add(supportOffsets[index]);
           desired.x=THREE.MathUtils.clamp(desired.x,-46,46);
           desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
           player.root.position.lerp(desired,Math.min(1,dt*1.15));
@@ -509,9 +513,11 @@ export default function App() {
           animateFootballer(player,delta.length()>.25?'running':'idle',elapsed);
         });
         greenReserves.forEach((player,index)=>{
+          if(player===controlledPlayer) return;
+          if(player===supportPlayer){animateFootballer(player,player.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);return;}
           const offsets=FORMATION_OFFSETS[formationRef.current];
           const offset=offsets[index];
-          const desired=footballer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
+          const desired=controlledPlayer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
           desired.x=THREE.MathUtils.clamp(desired.x,-47,47);desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
           const delta=desired.clone().sub(player.root.position);
           if(delta.length()>1.1){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.2*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
@@ -562,7 +568,7 @@ export default function App() {
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
           ballState.owner='user';ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;
-          footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
+          selectedGreenIndex=0;footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
           teammate.root.position.set(-13,0,7);
           extraTeammates[0].root.position.set(-18,0,-13);
           extraTeammates[1].root.position.set(-18,0,13);
@@ -576,7 +582,7 @@ export default function App() {
       }
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
       animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
-      animateFootballer(footballer, animationRef.current, elapsed);
+      animateFootballer(greenOutfieldPlayers[selectedGreenIndex]??footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
     };
     animate();
