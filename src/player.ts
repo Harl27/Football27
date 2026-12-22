@@ -39,7 +39,7 @@ export function createFootballer(number=9):FootballerRig {
  capsule(spine,.255,.55,shirt,.28); sphere(spine,.26,shirt,0,.54,0,new THREE.Vector3(1.05,.72,.82));
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,20),trim); collar.rotation.x=Math.PI/2; collar.position.set(0,.76,.02); spine.add(collar);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.012),trim); stripe.position.set(0,.31,.238); spine.add(stripe);
- const numberBadge=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); numberBadge.position.set(0,.36,.252); spine.add(numberBadge);
+ const numberBadge=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); numberBadge.name='shirt-number';numberBadge.position.set(0,.36,.252); spine.add(numberBadge);
  const neck=new THREE.Group(); neck.position.y=.78; spine.add(neck); capsule(neck,.105,.14,skin,.04);
  const head=new THREE.Group(); head.position.y=.19; neck.add(head);
  sphere(head,.19,skin,0,.04,0,new THREE.Vector3(.9,1.15,.88));
@@ -138,12 +138,12 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
 
 
 export function createLiteFootballer(number=10):FootballerRig {
- const root=new THREE.Group(); root.name='Lightweight fictional footballer — No. '+number;
+ const root=new THREE.Group(); root.name='Lightweight fictional footballer — No. '+number;root.userData.rating=70;root.userData.shirtNumber=number;
  const hips=new THREE.Group(); hips.position.y=.96; root.add(hips);
  const pelvis=new THREE.Group(); hips.add(pelvis);
  const spine=new THREE.Group(); spine.position.y=.13; hips.add(spine);
  capsule(spine,.25,.58,shirt,.32);
- const shirtNumber=new THREE.Mesh(new THREE.PlaneGeometry(.19,.22),numberMaterial(number));shirtNumber.position.set(0,.32,.252);spine.add(shirtNumber);
+ const shirtNumber=new THREE.Mesh(new THREE.PlaneGeometry(.19,.22),numberMaterial(number));shirtNumber.name='shirt-number';shirtNumber.position.set(0,.32,.252);spine.add(shirtNumber);
  const head=new THREE.Group(); head.position.set(0,.86,0); spine.add(head);
  sphere(head,.18,skin,0,.04,0,new THREE.Vector3(.92,1.12,.9));
  sphere(head,.17,dark,0,.16,-.02,new THREE.Vector3(1,.42,.9));
@@ -165,4 +165,18 @@ export function createLiteFootballer(number=10):FootballerRig {
   const boot=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.27),boots);boot.position.set(0,-.02,.09);foot.add(boot);
  }
  return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
+}
+
+export function setFootballerIdentity(rig:FootballerRig,name:string,number:number,rating:number){
+ rig.root.name=name;
+ rig.root.userData.playerName=name;
+ rig.root.userData.shirtNumber=number;
+ rig.root.userData.rating=rating;
+ rig.root.traverse(object=>{
+  if(object instanceof THREE.Mesh&&object.name==='shirt-number'){
+   const previous=object.material as THREE.MeshBasicMaterial;
+   previous.map?.dispose();
+   object.material=numberMaterial(number);
+  }
+ });
 }
