@@ -408,6 +408,13 @@ export default function App() {
     });
     const redOutfieldPlayers=[opponent,...extraOpponents,...redReserves];
     const greenOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves];
+    const rosterFirstNames=['Elliot','Mason','Callum','Finley','Jenson','Reuben','Kian','Ellis','Theo','Luca','Rowan','Dexter'];
+    const rosterLastNames=['Hayes','Mercer','Vale','Beckett','Lennox','Calder','Rourke','Ellison','Sloane','Whitaker','Huxley','Carver'];
+    const rosterIdentity=(club:ClubName,index:number,side:number)=>{
+      const clubIndex=Math.max(0,CLUBS.findIndex(item=>item.name===club));
+      const code=(clubIndex*19+index*11+side*47)%144;
+      return {name:rosterFirstNames[code%12]+' '+rosterLastNames[Math.floor(code/12)],rating:66+((clubIndex*7+index*3+side*5)%19)};
+    };
     const applyTeamKits=(home:ClubName,away:ClubName)=>{
       const homeColor=CLUBS.find(club=>club.name===home)?.color??'#176b50';
       const awayColor=CLUBS.find(club=>club.name===away)?.color??'#b83b36';
@@ -418,6 +425,8 @@ export default function App() {
         }
       }));
       recolor(greenOutfieldPlayers,homeColor);recolor(redOutfieldPlayers,awayColor);
+      greenOutfieldPlayers.forEach((player,index)=>{const identity=rosterIdentity(home,index,0);player.root.userData.playerName=identity.name;player.root.userData.rating=identity.rating;});
+      redOutfieldPlayers.forEach((player,index)=>{const identity=rosterIdentity(away,index,1);player.root.userData.playerName=identity.name;player.root.userData.rating=identity.rating;});
     };
     applyTeamKits(homeClubRef.current,awayClubRef.current);
     let selectedGreenIndex=0;
