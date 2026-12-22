@@ -110,3 +110,13 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .match-stats b{font-family:'Barlow Condensed',sans-serif;font-size:16px;color:#f0d77e;white-space:nowrap}
 .full-time-overlay>div,.halftime-overlay>div{max-height:calc(100% - 24px);overflow-y:auto}
 @media(max-width:700px){.match-stats{gap:5px 8px;width:min(280px,80vw)}.match-stats>div{padding:4px 6px}.match-stats b{font-size:14px}.match-stats span{font-size:7px}}
+
+.title-screen{position:absolute;z-index:10;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#06110ee8,#06110e88 55%,#06110edb);backdrop-filter:blur(3px)}
+.title-panel{width:min(440px,88vw);padding:clamp(26px,5vw,44px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(145deg,#10271eeF,#071710f2);border:1px solid #83c7a06b;box-shadow:0 24px 80px #0009}
+.title-panel>span{font-size:9px;letter-spacing:2.4px;color:#9dd9b5}
+.title-panel>strong{font-family:'Barlow Condensed',sans-serif;font-size:clamp(64px,12vw,92px);letter-spacing:3px;line-height:.9;color:#f0f5ef}
+.title-panel>strong em{font-style:normal;color:#9ce5b5}
+.title-panel>small{font-size:9px;letter-spacing:2px;color:#9aafa2;margin:4px 0 12px}
+.title-panel>button{min-width:190px;padding:15px 24px;background:#a4edbf;color:#0d2518;border:0;font-size:11px;font-weight:800;letter-spacing:1.8px}
+.title-panel>button b{margin-left:18px}
+@media(max-width:700px){.title-panel{width:min(350px,88vw);gap:9px;padding:24px 18px}.title-panel>button{padding:12px 18px}}
