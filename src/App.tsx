@@ -730,30 +730,35 @@ export default function App() {
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
-      if(!pausedRef.current&&!matchFinished) resolvePlayerSpacing(allOutfieldPlayers);
-      if(rapierBallPhysics){
+      if(!pausedRef.current&&!matchFinished&&!rapierBallPhysics) resolvePlayerSpacing(allOutfieldPlayers);
+      if(rapierBallPhysics&&!pausedRef.current&&!matchFinished){
         if(!rapierPlayersRegistered){
           allMatchPlayers.forEach(player=>rapierBallPhysics?.addPlayer(player.root.id,{x:player.root.position.x,y:.92,z:player.root.position.z}));
           rapierPlayersRegistered=true;
         }
         allMatchPlayers.forEach(player=>rapierBallPhysics?.movePlayer(player.root.id,{x:player.root.position.x,y:.92,z:player.root.position.z}));
-        const ballIsMoving=ballState.owner==='loose'&&(ballState.flight>0||ballState.velocity.lengthSq()>.04);
-        if(ballIsMoving){
-          if(!rapierWasMoving)rapierBallPhysics.launch({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z},{x:ballState.velocity.x,y:ballState.velocity.y,z:ballState.velocity.z});
-          const simulated=rapierBallPhysics.step(dt,ballState.gravity>0?ballState.gravity:10.5);
+        const ballInMotion=ballState.owner==='loose'&&(ballState.flight>0||ballState.velocity.lengthSq()>.04);
+        if(ballInMotion&&!rapierWasMoving){
+          rapierBallPhysics.launch({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z},{x:ballState.velocity.x,y:ballState.velocity.y,z:ballState.velocity.z});
+        }else if(!ballInMotion){
+          rapierBallPhysics.sync({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z});
+        }
+        const simulated=rapierBallPhysics.step(dt,ballState.gravity>0?ballState.gravity:10.5);
+        if(ballState.owner==='loose'){
           matchBall.position.set(simulated.position.x,simulated.position.y,simulated.position.z);
           ballState.velocity.set(simulated.velocity.x,simulated.velocity.y,simulated.velocity.z);
           matchBall.rotation.x-=dt*Math.hypot(simulated.velocity.x,simulated.velocity.z)*.24;
           if(ballState.kind==='shot'&&ballState.flight>.05){
             const blockers=ballState.lastTouch==='user'?redOutfieldPlayers:greenOutfieldPlayers;
             const blocked=blockers.some(player=>Math.hypot(matchBall.position.x-player.root.position.x,matchBall.position.z-player.root.position.z)<1.05&&matchBall.position.y<2.15);
-            if(blocked){ballState.flight=0;ballState.owner='loose';ballState.velocity.set(0,0,0);ballState.lastTouch=ballState.lastTouch==='user'?'opponent':'user';ballState.blocked=true;}
+            if(blocked){ballState.flight=0;ballState.velocity.set(0,0,0);ballState.lastTouch=ballState.lastTouch==='user'?'opponent':'user';ballState.blocked=true;}
           }
-          rapierWasMoving=true;
-        }else{
-          rapierBallPhysics.sync({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z});
-          rapierWasMoving=false;
         }
+        allMatchPlayers.forEach(player=>{
+          const position=rapierBallPhysics?.getPlayerPosition(player.root.id);
+          if(position){player.root.position.x=position.x;player.root.position.z=position.z;}
+        });
+        rapierWasMoving=ballInMotion;
       }
       const carrier=ballState.owner==='user'?(greenOutfieldPlayers[selectedGreenIndex]??footballer):ballState.owner==='teammate'?(greenOutfieldPlayers[ballState.carrierIndex??0]??teammate):ballState.owner==='opponent'?(redOutfieldPlayers[ballState.carrierIndex??0]??opponent):null;
       const follow=carrier?carrier.root.position:matchBall.position;
