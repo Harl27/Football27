@@ -230,6 +230,8 @@ export default function App() {
   const [showHelp,setShowHelp] = useState(true);
   const [animation,setAnimation] = useState<PlayerAnimation>('idle');
   const animationRef = useRef<PlayerAnimation>('idle');
+  const controlsRef = useRef<MatchInput | null>(null);
+  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -283,6 +285,7 @@ export default function App() {
     const ballState={owner:'user' as 'user'|'teammate'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
     const clock=new THREE.Clock();
     const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false};
+    controlsRef.current=input;
     const keyDown=(e:KeyboardEvent)=>{
       const k=e.key.toLowerCase();
       if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
@@ -364,6 +367,7 @@ export default function App() {
     return ()=>{
       cancelAnimationFrame(frame);ro.disconnect();
       window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);
+      controlsRef.current=null;
       renderer.domElement.removeEventListener('pointerdown',down);
       renderer.domElement.removeEventListener('pointermove',move);
       renderer.domElement.removeEventListener('pointerup',up);
@@ -383,13 +387,24 @@ export default function App() {
     <section className="stage">
       <div className="stage-label"><span>05 / TEAM PLAY</span><b>PASS & PRESS</b></div>
       <div className="viewport" ref={mountRef}/>
+      <div className="touch-controls">
+        <div className="move-pad">
+          <button onPointerDown={()=>setTouchControl('forward',true)} onPointerUp={()=>setTouchControl('forward',false)} onPointerCancel={()=>setTouchControl('forward',false)} onPointerLeave={()=>setTouchControl('forward',false)}>▲</button>
+          <div><button onPointerDown={()=>setTouchControl('left',true)} onPointerUp={()=>setTouchControl('left',false)} onPointerCancel={()=>setTouchControl('left',false)} onPointerLeave={()=>setTouchControl('left',false)}>◀</button><button onPointerDown={()=>setTouchControl('backward',true)} onPointerUp={()=>setTouchControl('backward',false)} onPointerCancel={()=>setTouchControl('backward',false)} onPointerLeave={()=>setTouchControl('backward',false)}>▼</button><button onPointerDown={()=>setTouchControl('right',true)} onPointerUp={()=>setTouchControl('right',false)} onPointerCancel={()=>setTouchControl('right',false)} onPointerLeave={()=>setTouchControl('right',false)}>▶</button></div>
+        </div>
+        <div className="action-pad">
+          <button onPointerDown={()=>setTouchControl('sprint',true)} onPointerUp={()=>setTouchControl('sprint',false)} onPointerCancel={()=>setTouchControl('sprint',false)} onPointerLeave={()=>setTouchControl('sprint',false)}>SPRINT</button>
+          <button className="shoot" onPointerDown={()=>setTouchControl('kick',true)}>SHOOT</button>
+          <button className="pass" onPointerDown={()=>setTouchControl('pass',true)}>PASS</button>
+        </div>
+      </div>
       <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>{animationRef.current=mode;setAnimation(mode)}}>{mode.toUpperCase()}</button>)}</div>
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
       </div>
-      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Hold Shift to sprint · E to pass · Space to shoot · Drag to rotate the camera</span></div>}
+      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · Space shoot · Drag to rotate camera</span></div>}
     </section>
     <footer className="footer">
       <div><span className="live-dot"/> LIVE TEAM PLAY</div>
