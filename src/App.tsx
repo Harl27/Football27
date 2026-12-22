@@ -592,9 +592,23 @@ export default function App() {
           kickState.active=false;input.kick=false;input.pass=false;
         }
       }
-      animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
-      animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
-      animateFootballer(greenOutfieldPlayers[selectedGreenIndex]??footballer, animationRef.current, elapsed);
+      if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && (Math.abs(matchBall.position.x)>52.5 || Math.abs(matchBall.position.z)>34)){
+        const lastTouch=ballState.lastTouch;
+        if(Math.abs(matchBall.position.z)>34){
+          matchBall.position.z=Math.sign(matchBall.position.z)*33.2;
+          matchBall.position.x=THREE.MathUtils.clamp(matchBall.position.x,-49,49);
+        } else if(matchBall.position.x>52.5){
+          if(lastTouch==='user') matchBall.position.set(48,.34,0); else matchBall.position.set(51,.34,Math.sign(matchBall.position.z||1)*32.5);
+        } else if(matchBall.position.x< -52.5){
+          if(lastTouch==='opponent') matchBall.position.set(-48,.34,0); else matchBall.position.set(-51,.34,Math.sign(matchBall.position.z||1)*32.5);
+        }
+        ballState.owner='loose';ballState.flight=0;ballState.passTarget=undefined;ballState.velocity.set(0,0,0);ballState.carrierIndex=0;
+      }
+      if(!pausedRef.current&&!matchFinished){
+        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
+        animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
+        animateFootballer(greenOutfieldPlayers[selectedGreenIndex]??footballer, animationRef.current, elapsed);
+      }
       renderer.render(scene,camera);
     };
     animate();
