@@ -1,13 +1,9 @@
-type RapierApi=(typeof import('@dimforge/rapier3d-compat'))['default'];
+type RapierApi=typeof import('@dimforge/rapier3d');
 export type PhysicsVector={x:number;y:number;z:number};
 let rapierApiPromise:Promise<RapierApi>|null=null;
-let rapierInitialization:Promise<void>|null=null;
 async function initialiseRapier():Promise<RapierApi>{
- if(!rapierApiPromise)rapierApiPromise=import('@dimforge/rapier3d-compat').then(module=>module.default);
- const rapier=await rapierApiPromise;
- if(!rapierInitialization)rapierInitialization=rapier.init();
- await rapierInitialization;
- return rapier;
+ if(!rapierApiPromise)rapierApiPromise=import('@dimforge/rapier3d');
+ return await rapierApiPromise;
 }
 export interface RapierBallPhysics {
  addPlayer(id:number,position:PhysicsVector):void;
