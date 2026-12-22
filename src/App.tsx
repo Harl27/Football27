@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { createFootballer, animateFootballer, type PlayerAnimation } from './player';
+import { createFootballer, createLiteFootballer, animateFootballer, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
@@ -277,6 +277,13 @@ export default function App() {
       player.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
       scene.add(player.root);
     });
+    const greenReservePositions=[[-24,-22],[-24,22],[-32,-12],[-32,12],[-42,-20],[-42,20]];
+    const greenReserves=greenReservePositions.map((position,index)=>{
+      const player=createLiteFootballer();player.root.name='Green squad player '+(index+5);
+      player.root.position.set(position[0],0,position[1]);
+      player.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
+      scene.add(player.root);return player;
+    });
     const opponent=createFootballer();
     opponent.root.name='Opposition pressing player';
     opponent.root.position.set(5,0,-5);
@@ -313,6 +320,40 @@ export default function App() {
       });
       scene.add(player.root);
     });
+    const redReservePositions=[[15,-22],[15,22],[25,-12],[25,12],[35,-20],[35,20],[27,0]];
+    const redReserves=redReservePositions.map((position,index)=>{
+      const player=createLiteFootballer();player.root.name='Red squad player '+(index+4);
+      player.root.position.set(position[0],0,position[1]);player.root.rotation.y=Math.PI;
+      player.root.traverse(object=>{
+        if(object instanceof THREE.Mesh){
+          object.castShadow=false;object.receiveShadow=false;
+          const mats=Array.isArray(object.material)?object.material:[object.material];
+          const copies=mats.map(material=>{
+            const copy=material.clone();
+            if('color' in copy && (copy as THREE.MeshStandardMaterial).color?.getHexString()==='176b50') (copy as THREE.MeshStandardMaterial).color.set('#b83b36');
+            return copy;
+          });
+          object.material=Array.isArray(object.material)?copies:copies[0];
+        }
+      });
+      scene.add(player.root);return player;
+    });
+    const homeGoalkeeper=createLiteFootballer();
+    homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
+    homeGoalkeeper.root.rotation.y=Math.PI/2;
+    homeGoalkeeper.root.traverse(object=>{
+      if(object instanceof THREE.Mesh){
+        object.castShadow=false;object.receiveShadow=false;
+        const mats=Array.isArray(object.material)?object.material:[object.material];
+        const copies=mats.map(material=>{
+          const copy=material.clone();
+          if('color' in copy && (copy as THREE.MeshStandardMaterial).color?.getHexString()==='176b50') (copy as THREE.MeshStandardMaterial).color.set('#d8a83d');
+          return copy;
+        });
+        object.material=Array.isArray(object.material)?copies:copies[0];
+      }
+    });
+    scene.add(homeGoalkeeper.root);
     const goalkeeper=createFootballer();
     goalkeeper.root.name='Opposition goalkeeper';
     goalkeeper.root.position.set(50.5,0,0);
