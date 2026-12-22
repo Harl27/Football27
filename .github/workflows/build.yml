@@ -23,3 +23,6 @@ jobs:
       - name: Verify Rapier WebAssembly asset
         run: test -n "$(find dist/assets -maxdepth 1 -name 'rapier_wasm3d_bg-*.wasm' -print -quit)"
       - run: npm run test
+      - name: Install Chromium for browser smoke tests
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
