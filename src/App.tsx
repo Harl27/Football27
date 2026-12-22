@@ -247,6 +247,8 @@ export default function App() {
   const awayClubRef=useRef<ClubName>('Red Athletic');
   const [stamina,setStamina] = useState(100);
   const [shotPowerDisplay,setShotPowerDisplay] = useState(0);
+  const [activePlayerName,setActivePlayerName]=useState('Player 9');
+  const [activePlayerRating,setActivePlayerRating]=useState(75);
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
@@ -543,7 +545,7 @@ export default function App() {
     };
     const ro=new ResizeObserver(resize);ro.observe(mount);resize();
     let frame=0;
-    let playerStamina=100,displayedStamina=100,shotCharge=0,displayedShotPower=0;
+    let playerStamina=100,displayedStamina=100,shotCharge=0,displayedShotPower=0,lastActivePlayer=-1;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),0.04);
@@ -577,6 +579,7 @@ export default function App() {
         const staminaDisplay=Math.ceil(playerStamina);
         if(staminaDisplay!==displayedStamina){displayedStamina=staminaDisplay;setStamina(staminaDisplay);}
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
+        if(selectedGreenIndex!==lastActivePlayer){lastActivePlayer=selectedGreenIndex;setActivePlayerName(String(controlledPlayer.root.userData.playerName??controlledPlayer.root.name));setActivePlayerRating(Number(controlledPlayer.root.userData.rating??75));}
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
         const greenShotAttempt=input.kick&&ownerBeforeUpdate==='user';
@@ -872,6 +875,7 @@ export default function App() {
     </header>
     <section className="stage">
       <div className="stage-label"><span>{titleScreen?'WELCOME':modeScreen?'GAME MODES':careerScreen?'CAREER HUB':matchStarted?'LIVE MATCH':'MATCH SETUP'}</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="player-hud"><span>CONTROLLED PLAYER</span><strong>{activePlayerName}</strong><b>{activePlayerRating} OVR</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
       <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
