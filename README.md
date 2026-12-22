@@ -72,7 +72,7 @@ npm audit --audit-level=high
 ```
 
 - `npm run test` runs Vitest coverage for match movement, passing, shooting, tackling, fouls, goalkeeper saves, career squad selection, transfers, player training, league results and season rollover.
-- `npm run test:e2e` runs Playwright against the production build, checking match startup, Rapier WASM loading and career creation.
+- `npm run test:e2e` runs Playwright against the production build, checking match startup, Rapier WASM loading, career-save persistence and landscape touch controls.
 
 GitHub Actions runs the production build, Rapier asset verification, Vitest tests, Playwright browser smoke tests and a dependency vulnerability check.
 
