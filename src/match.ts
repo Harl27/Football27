@@ -8,12 +8,13 @@ export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
  ball:THREE.Group, input:MatchInput, dt:number,
  kickState:{time:number;active:boolean;direction:THREE.Vector3},
- ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate], aiSpeed=1
+ ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate], aiSpeed=1, playerRating=75
 ):PlayerAnimation {
  const move=new THREE.Vector3(Number(input.forward)-Number(input.backward),0,Number(input.right)-Number(input.left));
  const moving=move.lengthSq()>0;
  if(moving) move.normalize();
- const speed=input.sprint?8.2:4.8;
+ const ratingMultiplier=THREE.MathUtils.clamp(playerRating,50,99)/100;
+ const speed=(input.sprint?8.2:4.8)*(.88+ratingMultiplier*.16);
  rig.root.position.addScaledVector(move,speed*dt);
  rig.root.position.x=THREE.MathUtils.clamp(rig.root.position.x,-49,49);
  rig.root.position.z=THREE.MathUtils.clamp(rig.root.position.z,-31,31);
@@ -105,7 +106,7 @@ export function updateControlledPlayer(
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
   kickState.active=true; kickState.time=0;
   kickState.direction.copy(facing);
-  const power=THREE.MathUtils.clamp(input.shotPower??.65,.25,1);
+  const power=THREE.MathUtils.clamp((input.shotPower??.65)*(.9+ratingMultiplier*.2),.25,1);
   ballState.owner='loose'; ballState.kind='shot'; ballState.flight=1.35-power*.35;ballState.lastTouch='user';
   ballState.from.copy(ball.position);
   const goalPlane=facing.x>=0?58:-58;
