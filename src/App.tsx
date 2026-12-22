@@ -709,15 +709,13 @@ export default function App() {
         if(scoredForHome||scoredForAway){
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
-          setMatchNotice(scoredForHome?'GOAL — GREEN UNITED':'GOAL — RED ATHLETIC');noticeRemaining=2.8;
+          setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;
           ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
-          selectedGreenIndex=0;footballer.root.add(selectionMarker);footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
-          teammate.root.position.set(-13,0,7);
-          extraTeammates[0].root.position.set(-18,0,-13);
-          extraTeammates[1].root.position.set(-18,0,13);
-          opponent.root.position.set(8,0,-5);
-          extraOpponents[0].root.position.set(16,0,13);
-          extraOpponents[1].root.position.set(16,0,-14);
+          selectedGreenIndex=0;footballer.root.add(selectionMarker);
+          const greenKickoff=[[-1.8,0],[-13,-8],[-13,8],[-23,-20],[-23,20],[-31,-8],[-31,8],[-42,-20],[-42,20],[-37,0]];
+          const redKickoff=[[1.8,0],[13,-8],[13,8],[23,-20],[23,20],[31,-8],[31,8],[42,-20],[42,20],[37,0]];
+          greenOutfieldPlayers.forEach((player,index)=>{const position=greenKickoff[index];player.root.position.set(position[0],0,position[1]);player.root.rotation.y=0;});
+          redOutfieldPlayers.forEach((player,index)=>{const position=redKickoff[index];player.root.position.set(position[0],0,position[1]);player.root.rotation.y=Math.PI;});
           if(scoredForHome){
             ballState.owner='opponent';ballState.carrierIndex=0;ballState.lastTouch='opponent';
             opponent.root.position.set(1.8,0,0);opponent.root.rotation.y=Math.PI;
