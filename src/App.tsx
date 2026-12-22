@@ -687,7 +687,7 @@ export default function App() {
             ballState.owner='user';ballState.carrierIndex=selectedGreenIndex;ballState.lastTouch='user';
             footballer.root.position.set(-1.8,0,0);matchBall.position.set(-.98,.34,0);
           }
-          goalkeeperSave.remaining=0;homeGoalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;homeGoalkeeper.root.rotation.z=0;homeGoalkeeper.root.position.y=0;
+          goalkeeperSave.remaining=0;homeGoalkeeperSave.remaining=0;goalkeeper.root.rotation.x=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;homeGoalkeeper.root.rotation.x=0;homeGoalkeeper.root.rotation.z=0;homeGoalkeeper.root.position.y=0;
           kickState.active=false;input.kick=false;input.pass=false;
         }
       }
@@ -820,7 +820,7 @@ export default function App() {
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
         <button onClick={toggleFullscreen}>{isFullscreen?'EXIT FULL':'FULLSCREEN'}</button>
       </div>
-      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · F tackle · Q switch · Space shoot · Drag to rotate camera</span></div>}
+      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · F tackle · Q switch · Hold Space to charge shot · Drag to rotate camera</span></div>}
     </section>
     <footer className="footer">
       <div><span className="live-dot"/> LIVE TEAM PLAY</div>
