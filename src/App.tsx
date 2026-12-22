@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createFootballer, createLiteFootballer, animateFootballer, setFootballerIdentity, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
 import CareerMenu from './CareerMenu';
+import { createRapierBallPhysics, type RapierBallPhysics } from './physics';
 import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, getStartingLineup, type CareerSave, type CareerPlayer } from './career';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
@@ -320,6 +321,9 @@ export default function App() {
     scene.add(footballer.root);
     const matchBall=createMatchBall();
     scene.add(matchBall);
+    let rapierBallPhysics:RapierBallPhysics|null=null;
+    let rapierDisposed=false;
+    void createRapierBallPhysics().then(physics=>{if(rapierDisposed)physics.dispose();else rapierBallPhysics=physics;}).catch(()=>{rapierBallPhysics=null;});
     const teammate=createFootballer(10);
     teammate.root.name='Green team supporting teammate';
     teammate.root.position.set(-11,0,5);
@@ -501,6 +505,7 @@ export default function App() {
     let controlStarted=false;
     let matchElapsed=0;
     let homeGoals=0,awayGoals=0;
+    let rapierWasMoving=false;
     let lastClockDisplay=90;
     let matchFinished=false;
     let oppositionPassTimer=0;
@@ -577,7 +582,7 @@ export default function App() {
         const greenShotAttempt=input.kick&&ownerBeforeUpdate==='user';
         const greenPassAttempt=input.pass&&ownerBeforeUpdate==='user';
         const greenTackleAttempt=input.tackle&&ownerBeforeUpdate==='opponent';
-        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current],Number(controlledPlayer.root.userData.rating??75));
+        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current],Number(controlledPlayer.root.userData.rating??75),!!rapierBallPhysics);
         if(greenShotAttempt)setMatchStats(previous=>({...previous,homeShots:previous.homeShots+1}));
         if(greenPassAttempt)setMatchStats(previous=>({...previous,homePasses:previous.homePasses+1}));
         if(greenTackleAttempt&&ballState.owner==='user')setMatchStats(previous=>({...previous,homeTackles:previous.homeTackles+1}));
@@ -717,6 +722,20 @@ export default function App() {
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
       if(!pausedRef.current&&!matchFinished) resolvePlayerSpacing(allOutfieldPlayers);
+      if(rapierBallPhysics){
+        const ballIsMoving=ballState.owner==='loose'&&(ballState.flight>0||ballState.velocity.lengthSq()>.04);
+        if(ballIsMoving){
+          if(!rapierWasMoving)rapierBallPhysics.launch({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z},{x:ballState.velocity.x,y:ballState.velocity.y,z:ballState.velocity.z});
+          const simulated=rapierBallPhysics.step(dt,ballState.gravity>0?ballState.gravity:10.5);
+          matchBall.position.set(simulated.position.x,simulated.position.y,simulated.position.z);
+          ballState.velocity.set(simulated.velocity.x,simulated.velocity.y,simulated.velocity.z);
+          matchBall.rotation.x-=dt*Math.hypot(simulated.velocity.x,simulated.velocity.z)*.24;
+          rapierWasMoving=true;
+        }else{
+          rapierBallPhysics.sync({x:matchBall.position.x,y:matchBall.position.y,z:matchBall.position.z});
+          rapierWasMoving=false;
+        }
+      }
       const carrier=ballState.owner==='user'?(greenOutfieldPlayers[selectedGreenIndex]??footballer):ballState.owner==='teammate'?(greenOutfieldPlayers[ballState.carrierIndex??0]??teammate):ballState.owner==='opponent'?(redOutfieldPlayers[ballState.carrierIndex??0]??opponent):null;
       const follow=carrier?carrier.root.position:matchBall.position;
       target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
@@ -805,6 +824,7 @@ export default function App() {
       updateCamera();
     };
     return ()=>{
+      rapierDisposed=true;rapierBallPhysics?.dispose();
       cancelAnimationFrame(frame);ro.disconnect();
       window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',pauseWhenHidden);
       controlsRef.current=null;switchPlayerRef.current=()=>{};
