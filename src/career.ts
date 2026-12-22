@@ -89,3 +89,10 @@ export function getStartingLineup(save:CareerSave):CareerPlayer[] {
  }
  return selected.slice(0,11);
 }
+
+export function trainPlayer(save:CareerSave,playerId:string):CareerSave|null {
+ const player=save.squad.find(item=>item.id===playerId);
+ const cost=250000;
+ if(!player||player.rating>=95||save.budget<cost)return null;
+ return {...save,budget:save.budget-cost,squad:save.squad.map(item=>item.id===playerId?{...item,rating:item.rating+1,value:item.value+180000}:item)};
+}
