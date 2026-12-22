@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFootballer, animateFootballer, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
-import { updateControlledPlayer, updateGoalkeeper, type MatchInput } from './match';
+import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
 
@@ -299,6 +299,7 @@ export default function App() {
     });
     scene.add(goalkeeper.root);
     const ballState={owner:'user' as 'user'|'teammate'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
+    const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
     const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false,tackle:false};
     controlsRef.current=input;
@@ -366,13 +367,13 @@ export default function App() {
         input.kick=false;input.pass=false;input.tackle=false;
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
         animateFootballer(opponent,'running',elapsed);
-        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52),elapsed);
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
         animateFootballer(teammate,'idle',elapsed);
         animateFootballer(opponent,'idle',elapsed);
-        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52),elapsed);
       }
+      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave);
+      animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
       animateFootballer(footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
     };
