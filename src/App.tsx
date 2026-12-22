@@ -553,7 +553,7 @@ export default function App() {
           if(delta.length()>1.2){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.05*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
-      } else {
+      } else if(!controlStarted){
         animateMatchBall(matchBall, animationRef.current, elapsed);
         animateFootballer(teammate,'idle',elapsed);
         extraTeammates.forEach(player=>animateFootballer(player,'idle',elapsed));
@@ -562,14 +562,16 @@ export default function App() {
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
-      resolvePlayerSpacing(allOutfieldPlayers);
+      if(!pausedRef.current&&!matchFinished) resolvePlayerSpacing(allOutfieldPlayers);
       const carrier=ballState.owner==='user'?footballer:ballState.owner==='teammate'?teammate:ballState.owner==='opponent'?opponent:null;
       const follow=carrier?carrier.root.position:matchBall.position;
       target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
       updateCamera();
-      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
-      tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
-      if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
+      if(!pausedRef.current&&!matchFinished){
+        tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
+        tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
+      }
+      if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>55.2;
         const scoredForAway=matchBall.position.x< -55.2;
         if(scoredForHome||scoredForAway){
