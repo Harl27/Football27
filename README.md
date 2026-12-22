@@ -53,7 +53,7 @@ An original, browser-based 3D football game inspired by the feel of mobile footb
 
 ## Run locally
 
-Requires Node.js 20.19+.
+Requires Node.js 20.19+ (Node 22 recommended).
 
 ```bash
 npm install
