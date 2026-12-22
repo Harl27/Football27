@@ -479,7 +479,6 @@ export default function App() {
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
         animationRef.current=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers);
-        if(ballState.owner==='loose' && ballState.kind==='pass' && ballState.passTarget==='teammate') ballState.carrierIndex=greenOutfieldPlayers.indexOf(supportPlayer);
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
