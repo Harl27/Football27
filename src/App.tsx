@@ -356,6 +356,8 @@ export default function App() {
     let controlStarted=false;
     let matchElapsed=0;
     let lastClockDisplay=90;
+    let oppositionPassTimer=0;
+    let oppositionPassIndex=0;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -396,6 +398,17 @@ export default function App() {
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
         input.kick=false;input.pass=false;input.tackle=false;
+        if(ballState.owner==='opponent' && ballState.flight<=0){
+          oppositionPassTimer+=dt;
+          if(oppositionPassTimer>2.8){
+            const receiver=extraOpponents[oppositionPassIndex];
+            const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
+            ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;
+            ballState.from.copy(matchBall.position);
+            ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.85);
+            oppositionPassTimer=0;oppositionPassIndex=(oppositionPassIndex+1)%extraOpponents.length;
+          }
+        } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
         const supportOffsets=[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
         extraTeammates.forEach((player,index)=>{
