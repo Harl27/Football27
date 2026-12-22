@@ -142,3 +142,10 @@ The opposition passing logic is intentionally lightweight: it uses a fixed delay
 
 ### Current limitations
 This is now an 11-player-per-side scene, but it is not yet a complete professional 11-a-side simulation. The extra players use simplified formation-following and ball-pressure logic; they do not yet have detailed positional roles, realistic passing decisions, offside awareness or collision avoidance. The player models are lightweight procedural low-poly rigs. Goalkeeper handling remains a simple reach check and deflection.
+
+
+## Milestone 13 — Ball flight physics and goal-frame collisions
+- Replaced the straight interpolation pass/shot arcs with velocity-based ballistic movement under gravity.
+- Added different launch velocities for passes and shots so both have distinct flight profiles.
+- Added simple post and crossbar collision responses for shots that strike the goal frame.
+- Kept pass interception, two-way goalkeeper reach checks and goal-line scoring connected to the new ball movement.
