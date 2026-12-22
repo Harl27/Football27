@@ -68,7 +68,7 @@ This is not yet a finished DLS-style game. It is an early playable prototype and
 
 - Team AI uses simplified formation-following and ball-pressure behaviour; it does not yet have advanced tactical roles or realistic decision-making.
 - Ball physics, goal-frame collisions, goalkeeper saves and out-of-play restarts are simplified.
-- There is no full collision physics, foul, referee, substitution, set-piece or penalty system. A basic offside check is present but is not a complete rule implementation.
+- There is no full collision physics, referee, substitution, set-piece or penalty system. Foul detection only covers sprinting tackles from behind; offside checks are basic and not a complete rule implementation.
 - Player models and animations are procedural low-poly assets, not photorealistic or motion-captured.
 - Match presentation, audio, menus and squad management still need development.
 - The project has passed automated TypeScript/Vite build checks at earlier milestones; every newest change must pass CI before being treated as verified.
@@ -92,3 +92,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 28 — Rule feedback
 - Added a visible on-pitch OFFSIDE notice for both green and red attacking passes.
 - Offside decisions award the ball to the defending side and switch the green player selection toward the restart.
+
+
+## Milestone 29 — Foul decisions
+- Added a basic foul call when the controlled player attempts a sprinting tackle from behind.
+- Foul calls retain opposition possession, show a FOUL notice and switch control to the nearest green defender.
+- Non-sprinting or side/front tackles can still win the ball when close enough.
