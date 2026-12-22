@@ -156,3 +156,10 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Added selectable 4-3-3, 4-4-2 and 4-2-3-1 formations before kickoff.
 - The selected formation changes the supporting squad's positional shape during play.
 - Match time begins when the user starts the match, not while the pre-match screen is open.
+
+
+## Milestone 15 — Individual opposition possession
+- Ball possession now tracks which opposition player is carrying the ball, not just a generic opposition state.
+- Passes can transfer possession to the actual receiving red player; the ball remains attached to that player after the pass completes.
+- Any opposition outfielder can collect a loose ball or intercept a green-team pass.
+- Opposition support players now position themselves around the current carrier, and the carrier can progress or shoot toward the green goal.
