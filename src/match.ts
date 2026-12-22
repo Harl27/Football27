@@ -79,7 +79,7 @@ export function updateControlledPlayer(
    }
   }
   if(ballState.flight===0) {
-   if(ballState.kind==='pass') ballState.owner=ballState.passTarget??'teammate';
+   if(ballState.kind==='pass' && ballState.owner==='loose') ballState.owner=ballState.passTarget??'teammate';
    ballState.passTarget=undefined;
    else {ballState.owner='loose';kickState.active=false;}
   }
