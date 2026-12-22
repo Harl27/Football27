@@ -113,3 +113,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - New careers start with an original fictional club, an 18-player squad, a transfer budget and a six-club league table.
 - Career hub includes squad management, formation selection, player sales, a transfer market, league standings and recent results.
 - Playing the next fixture uses the career club and its next scheduled opponent; full-time results update the league table, week, season and budget.
+
+- Career starting elevens are selected from the saved squad by position and rating; selected players' names, shirt numbers and ratings are applied to the 3D team, with ratings affecting the controlled player's pace and shot power.
