@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFootballer, createLiteFootballer, animateFootballer, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
+import CareerMenu from './CareerMenu';
+import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, type CareerSave } from './career';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
@@ -248,7 +250,15 @@ export default function App() {
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
   const [matchStarted,setMatchStarted] = useState(false);
-  const [titleScreen,setTitleScreen] = useState(true);
+  const [titleScreen,setTitleScreen] = useState(()=>{try{return sessionStorage.getItem('f27-return-career')!=='1';}catch{return true;}});
+  const [modeScreen,setModeScreen]=useState(false);
+  const [careerScreen,setCareerScreen]=useState(()=>{try{return sessionStorage.getItem('f27-return-career')==='1';}catch{return false;}});
+  const [careerSave,setCareerSave]=useState<CareerSave|null>(()=>loadCareer());
+  const [isCareerMatch,setIsCareerMatch]=useState(false);
+  const careerSaveRef=useRef<CareerSave|null>(careerSave);
+  const careerMatchActiveRef=useRef(false);
+  const careerOpponentRef=useRef('Red Athletic');
+  const careerResultAppliedRef=useRef(false);
   const [isFullscreen,setIsFullscreen] = useState(false);
   const [paused,setPaused] = useState(false);
   const [halfTime,setHalfTime] = useState(false);
