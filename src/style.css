@@ -76,3 +76,5 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .halftime-overlay{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#06110edb;backdrop-filter:blur(5px)}
 .halftime-overlay>div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:34px 48px;background:linear-gradient(145deg,#10271e,#071710);border:1px solid #8bc5a066;box-shadow:0 22px 70px #000a}
 .halftime-overlay span{font-size:10px;letter-spacing:2.5px;color:#a4edbf}.halftime-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:58px;color:#f2d77c}.halftime-overlay small{font-size:9px;color:#9bb2a4}
+
+.difficulty-picker{display:flex;flex-direction:column;align-items:center;gap:7px;margin:3px 0 4px}.difficulty-picker>span{font-size:8px;letter-spacing:1.6px;color:#8fa99a}.difficulty-picker>div{display:flex;gap:6px}.difficulty-picker button{padding:7px 12px;font-size:8px;border-color:#628a73}.difficulty-picker button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
