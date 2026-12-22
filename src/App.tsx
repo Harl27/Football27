@@ -492,6 +492,13 @@ export default function App() {
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
+        if(ballState.foul){
+          setMatchNotice('FOUL');noticeRemaining=2;ballState.foul=false;
+          const fouledCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
+          let nearestDefender=0,nearestDistance=Infinity;
+          greenOutfieldPlayers.forEach((player,index)=>{const distance=player.root.position.distanceTo(fouledCarrier.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestDefender=index;}});
+          selectedGreenIndex=nearestDefender;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);
+        }
         if(ownerBeforeUpdate!=='opponent' && ballState.owner==='opponent'){
           const redCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
           let nearestIndex=0,nearestDistance=Infinity;
