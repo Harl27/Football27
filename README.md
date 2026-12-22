@@ -125,3 +125,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - The match HUD now identifies the selected player and displays their overall rating; career players keep their names, squad numbers and ratings when control switches.
 
 - Added Rapier kinematic colliders for all outfield players and goalkeepers so fast shots can collide with and be blocked by footballers as well as goal frames.
+
+- Added original synthesised kick, pass, tackle, goal and referee-whistle effects, with a user-controlled sound toggle.
