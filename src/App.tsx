@@ -756,7 +756,10 @@ export default function App() {
         }
         allMatchPlayers.forEach(player=>{
           const position=rapierBallPhysics?.getPlayerPosition(player.root.id);
-          if(position){player.root.position.x=position.x;player.root.position.z=position.z;}
+          if(position){
+            player.root.position.x=THREE.MathUtils.clamp(position.x,player===goalkeeper||player===homeGoalkeeper?-52.5:-49,player===goalkeeper||player===homeGoalkeeper?52.5:49);
+            player.root.position.z=THREE.MathUtils.clamp(position.z,player===goalkeeper||player===homeGoalkeeper?-3.15:-31,player===goalkeeper||player===homeGoalkeeper?3.15:31);
+          }
         });
         rapierWasMoving=ballInMotion;
       }
