@@ -237,6 +237,7 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
+  const [matchStats,setMatchStats]=useState({homeShots:0,awayShots:0,homePasses:0,awayPasses:0,homeTackles:0,homeSaves:0,awaySaves:0});
   const [homeClub,setHomeClub]=useState<ClubName>('Green United');
   const [awayClub,setAwayClub]=useState<ClubName>('Red Athletic');
   const homeClubRef=useRef<ClubName>('Green United');
@@ -550,7 +551,13 @@ export default function App() {
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
+        const greenShotAttempt=input.kick&&ownerBeforeUpdate==='user';
+        const greenPassAttempt=input.pass&&ownerBeforeUpdate==='user';
+        const greenTackleAttempt=input.tackle&&ownerBeforeUpdate==='opponent';
         const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current]);
+        if(greenShotAttempt)setMatchStats(previous=>({...previous,homeShots:previous.homeShots+1}));
+        if(greenPassAttempt)setMatchStats(previous=>({...previous,homePasses:previous.homePasses+1}));
+        if(greenTackleAttempt&&ballState.owner==='user')setMatchStats(previous=>({...previous,homeTackles:previous.homeTackles+1}));
         if(nextAnimation==='tackling'){tackleAnimationTimer=.38;animationRef.current='tackling';}
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
@@ -581,6 +588,7 @@ export default function App() {
             ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
             ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
+            setMatchStats(previous=>({...previous,awayShots:previous.awayShots+1}));
             oppositionShotCooldown=4.5/difficultyScale[difficultyRef.current];oppositionPassTimer=0;
           } else if(oppositionPassTimer>2.8/difficultyScale[difficultyRef.current]){
             let receiverIndex=-1,bestPassScore=Infinity;
@@ -609,6 +617,7 @@ export default function App() {
               ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
               ballState.carrierIndex=receiverIndex;
             }
+            setMatchStats(previous=>({...previous,awayPasses:previous.awayPasses+1}));
             oppositionPassTimer=0;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
@@ -689,8 +698,8 @@ export default function App() {
       target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
       updateCamera();
       if(!pausedRef.current&&!matchFinished){
-        if(tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52)) kickState.active=false;
-        if(tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52)) kickState.active=false;
+        if(tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52)){kickState.active=false;setMatchStats(previous=>({...previous,awaySaves:previous.awaySaves+1}));}
+        if(tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52)){kickState.active=false;setMatchStats(previous=>({...previous,homeSaves:previous.homeSaves+1}));}
       }
       if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.3 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>55.2;
