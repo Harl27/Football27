@@ -266,6 +266,12 @@ export default function App() {
     teammate.root.name='Green team supporting teammate';
     teammate.root.position.set(-11,0,5);
     scene.add(teammate.root);
+    const extraTeammates=[createFootballer(),createFootballer()];
+    extraTeammates.forEach((player,index)=>{
+      player.root.name='Green team supporting player '+(index+2);
+      player.root.position.set(-18+index*8,0,index===0?-13:15);
+      scene.add(player.root);
+    });
     const opponent=createFootballer();
     opponent.root.name='Opposition pressing player';
     opponent.root.position.set(5,0,-5);
@@ -282,6 +288,24 @@ export default function App() {
       }
     });
     scene.add(opponent.root);
+    const extraOpponents=[createFootballer(),createFootballer()];
+    extraOpponents.forEach((player,index)=>{
+      player.root.name='Red team defender '+(index+2);
+      player.root.position.set(16+index*7,0,index===0?13:-14);
+      player.root.rotation.y=Math.PI;
+      player.root.traverse(object=>{
+        if(object instanceof THREE.Mesh){
+          const mats=Array.isArray(object.material)?object.material:[object.material];
+          const copies=mats.map(material=>{
+            const copy=material.clone();
+            if('color' in copy && (copy as THREE.MeshStandardMaterial).color?.getHexString()==='176b50') (copy as THREE.MeshStandardMaterial).color.set('#b83b36');
+            return copy;
+          });
+          object.material=Array.isArray(object.material)?copies:copies[0];
+        }
+      });
+      scene.add(player.root);
+    });
     const goalkeeper=createFootballer();
     goalkeeper.root.name='Opposition goalkeeper';
     goalkeeper.root.position.set(50.5,0,0);
@@ -366,11 +390,31 @@ export default function App() {
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
         input.kick=false;input.pass=false;input.tackle=false;
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
+        const supportOffsets=[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
+        extraTeammates.forEach((player,index)=>{
+          const desired=footballer.root.position.clone().add(supportOffsets[index]);
+          desired.x=THREE.MathUtils.clamp(desired.x,-46,46);
+          desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
+          player.root.position.lerp(desired,Math.min(1,dt*1.15));
+          const delta=desired.clone().sub(player.root.position);
+          if(delta.lengthSq()>.04) player.root.rotation.y=Math.atan2(delta.z,delta.x);
+          animateFootballer(player,delta.length()>.25?'running':'idle',elapsed);
+        });
         animateFootballer(opponent,'running',elapsed);
+        extraOpponents.forEach((player,index)=>{
+          const destination=ballState.owner==='opponent'
+            ? footballer.root.position.clone().add(new THREE.Vector3(index===0?2:-2,0,index===0?3:-3))
+            : matchBall.position.clone().add(new THREE.Vector3(index===0?2:-2,0,index===0?4:-4));
+          const delta=destination.sub(player.root.position);
+          if(delta.length()>1.4){delta.normalize();player.root.position.addScaledVector(delta,2.65*dt);player.root.rotation.y=Math.atan2(delta.z,delta.x);}
+          animateFootballer(player,delta.length()>1.6?'running':'idle',elapsed);
+        });
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
         animateFootballer(teammate,'idle',elapsed);
+        extraTeammates.forEach(player=>animateFootballer(player,'idle',elapsed));
         animateFootballer(opponent,'idle',elapsed);
+        extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
       tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave);
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
@@ -402,11 +446,11 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 07</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 08</small></div></div>
       <div className="status"><i/> 3D ENVIRONMENT</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>07 / MATCH PLAY</span><b>TACKLE & SHOOT</b></div>
+      <div className="stage-label"><span>08 / TEAM SHAPE</span><b>5-A-SIDE PROTOTYPE</b></div>
       <div className="viewport" ref={mountRef}/>
       <div className="touch-controls">
         <div className="move-pad">
