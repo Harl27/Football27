@@ -68,3 +68,5 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .full-time-overlay{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#06110ecb;backdrop-filter:blur(5px)}
 .full-time-overlay>div{min-width:min(390px,86vw);padding:30px 34px;display:flex;flex-direction:column;align-items:center;gap:13px;background:linear-gradient(145deg,#10271e,#071710);border:1px solid #8bc5a066;box-shadow:0 22px 70px #000a}
 .full-time-overlay span{font-size:9px;letter-spacing:2.2px;color:#a4edbf}.full-time-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:clamp(24px,5vw,38px);letter-spacing:1.6px;text-align:center}.full-time-overlay b{font-family:'Barlow Condensed',sans-serif;font-size:30px;color:#f2d77c}.full-time-overlay button{margin-top:7px;padding:13px 24px;background:#a4edbf;color:#102319;border:0;font-weight:800;letter-spacing:1.3px}
+
+@media(max-width:700px){.pause-button{top:48px;right:8px;bottom:auto}.match-hud{top:96px}}
