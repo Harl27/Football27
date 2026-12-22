@@ -728,11 +728,11 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 33</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 34</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>33 / HALF-TIME BREAK</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>34 / FULLSCREEN MODE</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
