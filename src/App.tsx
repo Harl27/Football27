@@ -456,7 +456,7 @@ export default function App() {
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
-        animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
+        animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState,[opponent,...extraOpponents,...redReserves]);
         input.kick=false;input.pass=false;input.tackle=false;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
         if(ballState.owner==='opponent' && ballState.flight<=0){
