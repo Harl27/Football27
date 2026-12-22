@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -49,7 +49,18 @@ export function updateControlledPlayer(
  const facing=new THREE.Vector3(Math.cos(rig.root.rotation.y),0,Math.sin(rig.root.rotation.y));
  const userFoot=rig.root.position.clone().addScaledVector(facing,.82);
 
- if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';mode='tackling'; }
+ if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) {
+  const opponentFacing=new THREE.Vector3(Math.cos(activeOpponent.root.rotation.y),0,Math.sin(activeOpponent.root.rotation.y));
+  const approach=rig.root.position.clone().sub(activeOpponent.root.position).normalize();
+  const fromBehind=approach.dot(opponentFacing)<-.55;
+  mode='tackling';
+  if(input.sprint && fromBehind){
+   ballState.owner='opponent';ballState.carrierIndex=defenders.indexOf(activeOpponent);ballState.lastTouch='opponent';ballState.flight=0;ballState.foul=true;
+   ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82);ball.position.y=.34;
+  } else {
+   ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';
+  }
+ }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   let receiver=teammate,bestScore=Infinity;
   teammates.forEach(candidate=>{
