@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import {
   CAREER_CLUBS, buyPlayer, getNextOpponent, getTransferTargets, sellPlayer,
   sortedTable, trainPlayer, updateCareerFormation, type CareerSave
@@ -18,6 +18,8 @@ export default function CareerMenu({save,onSave,onStart,onPlay,onBack}:Props){
  const [club,setClub]=useState(CAREER_CLUBS[0]);
  const [tab,setTab]=useState<'home'|'squad'|'transfers'|'table'>('home');
  const [notice,setNotice]=useState('');
+ const [showNewCareer,setShowNewCareer]=useState(false);
+ useEffect(()=>{if(save)setClub(save.club);},[save?.club]);
  if(!save){
   return <div className="career-overlay"><div className="career-panel career-new">
    <span className="career-kicker">DLS 27 · CAREER MODE</span><strong>START A CAREER</strong>
@@ -65,6 +67,12 @@ export default function CareerMenu({save,onSave,onStart,onPlay,onBack}:Props){
    <div className="league-row league-head"><span>CLUB</span><b>P</b><b>GD</b><b>PTS</b></div>
    {table.map((team,index)=><div className={'league-row '+(team.name===save.club?'user-team':'')} key={team.name}><span>{index+1}. {team.name}</span><b>{team.played}</b><b>{team.goalsFor-team.goalsAgainst}</b><b>{team.points}</b></div>)}
   </div>}
-  <div className="career-footer"><button className="secondary" onClick={onBack}>BACK TO MODES</button></div>
+  <div className="career-footer"><button className="secondary" onClick={onBack}>BACK TO MODES</button><button className="secondary" onClick={()=>setShowNewCareer(value=>!value)}>NEW CAREER</button></div>
+  {showNewCareer&&<div className="career-new career-new-panel">
+   <strong>START A FRESH SAVE</strong>
+   <p>This replaces your current career save in this browser.</p>
+   <label>CHOOSE YOUR CLUB<select value={club} onChange={event=>setClub(event.target.value)}>{CAREER_CLUBS.map(name=><option key={name}>{name}</option>)}</select></label>
+   <div className="career-actions"><button onClick={()=>{onStart(club);setShowNewCareer(false);setTab('home');setNotice('New career created.');}}>CREATE NEW CAREER</button><button className="secondary" onClick={()=>setShowNewCareer(false)}>CANCEL</button></div>
+  </div>}
  </div></div>;
 }
