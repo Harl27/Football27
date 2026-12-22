@@ -616,7 +616,7 @@ export default function App() {
         if(ballState.aiTackle){setMatchNotice('TACKLED — POSSESSION LOST');noticeRemaining=1.4;audioRef.current?.tackle();setMatchStats(previous=>({...previous,awayTackles:previous.awayTackles+1}));ballState.aiTackle=false;}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ballState.foul){
-          setMatchNotice(ballState.penalty?'PENALTY':'FOUL');noticeRemaining=ballState.penalty?3:2;audioRef.current?.whistle();
+          setMatchNotice(ballState.penalty?'PENALTY':'FREE KICK');noticeRemaining=ballState.penalty?3:2.4;audioRef.current?.whistle();
           if(ballState.foulBy==='user'){
             setMatchStats(previous=>({...previous,homeFouls:previous.homeFouls+1}));
             const fouledCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
