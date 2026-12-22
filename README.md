@@ -172,3 +172,10 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a dedicated goalkeeper save pose with arms extended, body lean and a lateral dive toward the ball.
 - Goalkeepers move slightly across the goalmouth during the save and recover toward their tracking position afterward.
 - Applied the save animation to both goalkeepers and reset dive rotations during post-goal kickoffs.
+
+
+## Milestone 41 — Opposition defensive shape
+- Reworked the red team's reserve-player movement into a shifting defensive block when Green United have possession.
+- The defensive line advances and retreats with the ball while the wider players adjust their lanes toward the ball side.
+- When Red Athletic have possession, reserve players move into support positions around their carrier instead of all collapsing toward the ball.
+- Movement remains difficulty-scaled and respects pitch boundaries.
