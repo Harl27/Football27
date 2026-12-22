@@ -8,7 +8,7 @@ export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
  ball:THREE.Group, input:MatchInput, dt:number,
  kickState:{time:number;active:boolean;direction:THREE.Vector3},
- ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate], aiSpeed=1, playerRating=75
+ ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate], aiSpeed=1, playerRating=75, physicsDriven=false
 ):PlayerAnimation {
  const move=new THREE.Vector3(Number(input.forward)-Number(input.backward),0,Number(input.right)-Number(input.left));
  const moving=move.lengthSq()>0;
@@ -120,15 +120,17 @@ export function updateControlledPlayer(
  }
  if(ballState.flight>0) {
   ballState.flight=Math.max(0,ballState.flight-dt);
-  ball.position.addScaledVector(ballState.velocity,dt);
-  ballState.velocity.y-=ballState.gravity*dt;
-  if(ball.position.y<=.34){
+  if(!physicsDriven){
+   ball.position.addScaledVector(ballState.velocity,dt);
+   ballState.velocity.y-=ballState.gravity*dt;
+  }
+  if(!physicsDriven&&ball.position.y<=.34){
    ball.position.y=.34;
    if(ballState.velocity.y< -1.2) ballState.velocity.y=-ballState.velocity.y*.28;
    else ballState.velocity.y=0;
    ballState.velocity.x*=.985;ballState.velocity.z*=.985;
   }
-  if(ballState.kind==='shot' && ballState.flight>0){
+  if(!physicsDriven&&ballState.kind==='shot' && ballState.flight>0){
    for(const sign of [-1,1]){
     const postX=sign*54.8;
     if(Math.abs(ball.position.x-postX)<.24 && Math.abs(Math.abs(ball.position.z)-3.66)<.48){
@@ -142,7 +144,7 @@ export function updateControlledPlayer(
     }
    }
   }
-  ball.rotation.x-=dt*10;
+  if(!physicsDriven) ball.rotation.x-=dt*10;
   if(ballState.kind==='shot' && ballState.flight>0.05){
    const blockers=ballState.lastTouch==='user'?defenders:teammates;
    let blockerIndex=-1,closestBlock=1.05;
@@ -169,7 +171,7 @@ export function updateControlledPlayer(
    }
   }
   if(ballState.flight===0) {
-   ball.position.y=.34;
+   if(!physicsDriven) ball.position.y=.34;
    if(ballState.kind==='pass'){
     if(ballState.owner==='loose') ballState.owner=ballState.passTarget??'teammate';
     ballState.passTarget=undefined;
@@ -177,7 +179,7 @@ export function updateControlledPlayer(
   }
   return ballState.kind==='pass'?'passing':'shooting';
  }
- if(ballState.owner==='loose' && ballState.flight<=0 && ballState.velocity.lengthSq()>.04){
+ if(!physicsDriven&&ballState.owner==='loose' && ballState.flight<=0 && ballState.velocity.lengthSq()>.04){
   ballState.velocity.y=0;
   ball.position.addScaledVector(ballState.velocity,dt);
   const friction=Math.exp(-2.7*dt);
