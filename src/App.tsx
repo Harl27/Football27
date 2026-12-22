@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFootballer, animateFootballer, type PlayerAnimation } from './player';
+import { createMatchBall, animateMatchBall } from './ball';
 
 type View = 'broadcast' | 'wide' | 'corner';
 
@@ -256,6 +257,8 @@ export default function App() {
     const stadium=createStadium(scene);
     const footballer=createFootballer();
     scene.add(footballer.root);
+    const matchBall=createMatchBall();
+    scene.add(matchBall);
     const clock=new THREE.Clock();
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
@@ -287,7 +290,9 @@ export default function App() {
     let frame=0;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
-      animateFootballer(footballer, animationRef.current, clock.getElapsedTime());
+      const elapsed=clock.getElapsedTime();
+      animateFootballer(footballer, animationRef.current, elapsed);
+      animateMatchBall(matchBall, animationRef.current, elapsed);
       renderer.render(scene,camera);
     };
     animate();
@@ -313,11 +318,11 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>STADIUM + PLAYER · MILESTONE 02</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>PLAYER + BALL · MILESTONE 03</small></div></div>
       <div className="status"><i/> 3D ENVIRONMENT</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>02 / PLAYER RIG</span><b>FIRST TEAM FOOTBALLER</b></div>
+      <div className="stage-label"><span>03 / PLAYER + BALL</span><b>PLAYER & BALL INTERACTION</b></div>
       <div className="viewport" ref={mountRef}/>
       <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>{animationRef.current=mode;setAnimation(mode)}}>{mode.toUpperCase()}</button>)}</div>
       <div className="view-controls">
@@ -328,8 +333,8 @@ export default function App() {
       {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Explore the stadium</b><span>Drag to rotate · Scroll or pinch to zoom · Choose a camera preset</span></div>}
     </section>
     <footer className="footer">
-      <div><span className="live-dot"/> LIVE 3D PLAYER PREVIEW</div>
-      <span>RIGGED PLAYER · 8 ANIMATION STATES</span>
+      <div><span className="live-dot"/> LIVE PLAYER + BALL PREVIEW</div>
+      <span>8 MOVEMENT MODES · BALL TRAJECTORIES</span>
     </footer>
   </main>;
 }
