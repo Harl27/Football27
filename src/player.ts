@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export type PlayerAnimation = 'idle' | 'walking' | 'running' | 'sprinting' | 'turning' | 'kicking' | 'passing' | 'shooting';
 export interface FootballerRig {
   root: THREE.Group; hips: THREE.Group; spine: THREE.Group; head: THREE.Group;
-  leftArm: THREE.Group; rightArm: THREE.Group; leftForearm: THREE.Group; rightForearm: THREE.Group;
+  leftArm: THREE.Group; rightArm: THREE.Group; leftForearm: THREE.Group; rightForearm: THREE.Group; leftHand: THREE.Group; rightHand: THREE.Group;
   leftThigh: THREE.Group; rightThigh: THREE.Group; leftShin: THREE.Group; rightShin: THREE.Group;
   leftFoot: THREE.Group; rightFoot: THREE.Group;
 }
@@ -42,6 +42,20 @@ export function createFootballer():FootballerRig {
  const leftArm=limb(spine,-.29,.66,0,.105,.29,shirt), rightArm=limb(spine,.29,.66,0,.105,.29,shirt);
  const leftForearm=limb(leftArm,0,-.28,0,.078,.27,skin), rightForearm=limb(rightArm,0,-.28,0,.078,.27,skin);
  capsule(leftForearm,.055,.09,skin,-.2); capsule(rightForearm,.055,.09,skin,-.2);
+ const leftHand=new THREE.Group(); leftHand.position.y=-.31; leftForearm.add(leftHand);
+ const rightHand=new THREE.Group(); rightHand.position.y=-.31; rightForearm.add(rightHand);
+ for(const hand of [leftHand,rightHand]) {
+  sphere(hand,.065,skin,0,0,0,new THREE.Vector3(.85,1,.55));
+  for(let finger=0;finger<4;finger++) {
+   const fx=(finger-1.5)*.027;
+   const length=.085-(Math.abs(finger-1.5)*.012);
+   const digit=capsule(hand,.014,length,skin,-.065);
+   digit.position.x=fx;
+   digit.rotation.z=(finger-1.5)*-.11;
+  }
+  const thumb=capsule(hand,.018,.075,skin,-.045);
+  thumb.position.set(.065,-.015,0); thumb.rotation.z=-.85;
+ }
  const leftThigh=limb(hips,-.13,-.06,0,.115,.38,shorts), rightThigh=limb(hips,.13,-.06,0,.115,.38,shorts);
  const leftShin=limb(leftThigh,0,-.38,0,.075,.39,socks), rightShin=limb(rightThigh,0,-.38,0,.075,.39,socks);
  const leftFoot=new THREE.Group(); leftFoot.position.y=-.38; leftShin.add(leftFoot);
@@ -54,22 +68,48 @@ export function createFootballer():FootballerRig {
  return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
 }
 export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:number) {
- const wave=Math.sin(time*(mode==='sprinting'?13:mode==='running'?9:5));
+ const isWalk=mode==='walking'||mode==='running'||mode==='sprinting';
  const stride=mode==='sprinting'?.92:mode==='running'?.68:mode==='walking'?.34:0;
- r.root.position.y=mode==='idle'?0:Math.abs(Math.sin(time*(stride?2.4+stride:2)))*(stride?.045:.012);
- r.hips.rotation.y=mode==='turning'?Math.sin(time*2.2)*.72:Math.sin(time*.7)*.025;
- r.spine.rotation.y=mode==='turning'?-r.hips.rotation.y*.35:Math.sin(time*1.4)*.025;
- r.head.rotation.y=mode==='turning'?Math.sin(time*2.2+.8)*.22:Math.sin(time*.9)*.035;
- r.leftThigh.rotation.x=stride*wave; r.rightThigh.rotation.x=-stride*wave;
- r.leftShin.rotation.x=stride?Math.max(0,-wave)*stride*.85:0;
- r.rightShin.rotation.x=stride?Math.max(0,wave)*stride*.85:0;
- r.leftArm.rotation.x=-r.leftThigh.rotation.x*.7; r.rightArm.rotation.x=-r.rightThigh.rotation.x*.7;
- r.leftForearm.rotation.x=-.35-Math.max(0,wave)*stride*.4; r.rightForearm.rotation.x=-.35-Math.max(0,-wave)*stride*.4;
- r.leftFoot.rotation.x=-r.leftShin.rotation.x*.4; r.rightFoot.rotation.x=-r.rightShin.rotation.x*.4;
+ const speed=mode==='sprinting'?13:mode==='running'?9:5;
+ const wave=Math.sin(time*speed);
+ const bounce=isWalk?Math.abs(Math.sin(time*(speed/2)))*.045:0;
+ r.root.position.y=bounce;
+ r.root.rotation.y=mode==='turning'?Math.sin(time*2.2)*.72:0;
+ r.hips.rotation.y=mode==='turning'?Math.sin(time*2.2)*.18:Math.sin(time*.7)*.018;
+ r.spine.rotation.set(isWalk?Math.cos(time*speed)*.035:0,mode==='turning'?-r.hips.rotation.y*.35:Math.sin(time*1.4)*.018,0);
+ r.head.rotation.set(0,mode==='turning'?Math.sin(time*2.2+.8)*.22:Math.sin(time*.9)*.025,Math.sin(time*1.1)*.012);
+ r.leftThigh.rotation.x=stride*wave;
+ r.rightThigh.rotation.x=-stride*wave;
+ r.leftShin.rotation.x=stride?Math.max(0,-wave)*stride*.9:0;
+ r.rightShin.rotation.x=stride?Math.max(0,wave)*stride*.9:0;
+ r.leftArm.rotation.x=-r.leftThigh.rotation.x*.72;
+ r.rightArm.rotation.x=-r.rightThigh.rotation.x*.72;
+ r.leftArm.rotation.z=.08+Math.sin(time*speed)*.04;
+ r.rightArm.rotation.z=-.08-Math.sin(time*speed)*.04;
+ r.leftForearm.rotation.x=-.28-Math.max(0,wave)*stride*.35;
+ r.rightForearm.rotation.x=-.28-Math.max(0,-wave)*stride*.35;
+ r.leftHand.rotation.x=Math.sin(time*speed+.4)*.08;
+ r.rightHand.rotation.x=Math.sin(time*speed-.4)*.08;
+ r.leftFoot.rotation.x=-r.leftShin.rotation.x*.35;
+ r.rightFoot.rotation.x=-r.rightShin.rotation.x*.35;
  if(mode==='kicking'||mode==='shooting'||mode==='passing') {
-  const power=mode==='shooting'?1.25:mode==='kicking'?1:.72, swing=Math.sin(time*1.7);
-  r.rightThigh.rotation.x=-Math.max(0,swing)*power*1.15; r.rightShin.rotation.x=Math.max(0,swing)*power*1.5;
-  r.leftThigh.rotation.x=-.18; r.leftArm.rotation.x=-.45; r.rightArm.rotation.x=.65;
-  r.spine.rotation.x=-.12*power; r.root.rotation.y=-.08;
- } else r.root.rotation.y=0;
+  const cycle=(time*1.35)%5.2;
+  const active=cycle<.95;
+  const phase=active?cycle/.95:0;
+  const swing=active?Math.sin(Math.PI*phase):0;
+  const power=mode==='shooting'?1.25:mode==='kicking'?1:.72;
+  r.rightThigh.rotation.x=-swing*power*1.12;
+  r.rightShin.rotation.x=swing*power*1.42;
+  r.leftThigh.rotation.x=-swing*.18;
+  r.leftShin.rotation.x=swing*.12;
+  r.leftArm.rotation.x=-.42*swing;
+  r.rightArm.rotation.x=.62*swing;
+  r.leftForearm.rotation.x=-.3;
+  r.rightForearm.rotation.x=-.5;
+  r.spine.rotation.x=-.12*power*swing;
+  r.head.rotation.x=.035*swing;
+  r.root.rotation.y=-.08*swing;
+ } else {
+  r.spine.rotation.x=0;
+ }
 }
