@@ -1,4 +1,4 @@
-# FOOTBALL27 — Stadium, Rigged Player + Ball + Controls (Milestone 04)
+# FOOTBALL27 — Stadium, Player Controls & Team Play (Milestone 05)
 
 A browser-based Three.js stadium environment built from original procedural geometry.
 
@@ -60,5 +60,13 @@ This is the first stadium milestone, not a complete football game. The crowd is 
 - The player is kept within the pitch boundaries and the ball follows near the player's feet while moving.
 - The original animation preview buttons remain available until keyboard control begins.
 
+## Milestone 05 — Team play prototype
+- Added a supporting teammate who moves into a nearby passing lane.
+- Press E or tap PASS to send the ball toward the teammate.
+- Added an opposition player who moves toward the ball to apply basic pressure.
+- Added a separate red opposition kit.
+- Added touch movement, sprint, pass and shoot controls for phone/tablet play.
+- Keyboard controls remain available: WASD/arrows to move, Shift to sprint, E to pass and Space to shoot.
+
 ## Known limitations
-This is an early control prototype, not a complete match. The ball shot uses a scripted arc and is not yet physics-based. There is no opponent, goalkeeper, tackling, passing target selection, possession logic, match clock or score system. The character remains procedural low-poly geometry rather than a photorealistic or motion-captured model.
+This remains an early gameplay prototype, not a complete match. Passing and shooting use simple scripted ball arcs, not full physics. The opponent only presses the ball; it does not yet tackle, intercept intelligently or make tactical decisions. There is one supporting teammate and one opponent, not full teams. There is no goalkeeper, match clock, score system, referee or restart logic. The character is procedural low-poly geometry rather than a photorealistic or motion-captured model.
