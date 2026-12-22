@@ -65,7 +65,7 @@ export function createFootballer():FootballerRig {
   const sole=new THREE.Mesh(new THREE.BoxGeometry(.145,.025,.3),dark); sole.position.set(0,-.08,.095); foot.add(sole);
  }
  for(const shin of [leftShin,rightShin]) { const band=new THREE.Mesh(new THREE.CylinderGeometry(.077,.077,.055,12),trim); band.position.y=-.08; shin.add(band); }
- return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
+ return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
 }
 export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:number) {
  const isWalk=mode==='walking'||mode==='running'||mode==='sprinting';
