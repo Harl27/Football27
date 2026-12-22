@@ -118,3 +118,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 33 — Half-time break
 - Added a five-second half-time pause at the 45-second midpoint of the 90-second match.
 - Match play and the match clock pause during the half-time overlay, then resume automatically for the second half.
+
+
+## Milestone 34 — Fullscreen play
+- Added a fullscreen toggle for desktop and Chromebook browsers.
+- The control reflects browser fullscreen changes, including exiting with the Escape key.
+- Browsers that do not support the Fullscreen API safely fall back to the normal page view.
