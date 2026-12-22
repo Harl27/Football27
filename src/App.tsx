@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { createFootballer, createLiteFootballer, animateFootballer, type PlayerAnimation } from './player';
+import { createFootballer, createLiteFootballer, animateFootballer, setFootballerIdentity, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
 import CareerMenu from './CareerMenu';
-import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, type CareerSave } from './career';
+import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, getStartingLineup, type CareerSave, type CareerPlayer } from './career';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
@@ -430,6 +430,10 @@ export default function App() {
       }
     });
     scene.add(homeGoalkeeper.root);
+    const applyCareerLineup=(lineup:CareerPlayer[])=>{
+      if(lineup[0])setFootballerIdentity(homeGoalkeeper,lineup[0].name,lineup[0].number,lineup[0].rating);
+      greenOutfieldPlayers.forEach((player,index)=>{const squadPlayer=lineup[index+1];if(squadPlayer)setFootballerIdentity(player,squadPlayer.name,squadPlayer.number,squadPlayer.rating);});
+    };
     const allOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves,opponent,...extraOpponents,...redReserves];
     const resolvePlayerSpacing=(players:typeof footballer[])=>{
       for(let i=0;i<players.length;i++) for(let j=i+1;j<players.length;j++){
@@ -573,7 +577,7 @@ export default function App() {
         const greenShotAttempt=input.kick&&ownerBeforeUpdate==='user';
         const greenPassAttempt=input.pass&&ownerBeforeUpdate==='user';
         const greenTackleAttempt=input.tackle&&ownerBeforeUpdate==='opponent';
-        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current]);
+        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current],Number(controlledPlayer.root.userData.rating??75));
         if(greenShotAttempt)setMatchStats(previous=>({...previous,homeShots:previous.homeShots+1}));
         if(greenPassAttempt)setMatchStats(previous=>({...previous,homePasses:previous.homePasses+1}));
         if(greenTackleAttempt&&ballState.owner==='user')setMatchStats(previous=>({...previous,homeTackles:previous.homeTackles+1}));
@@ -793,6 +797,7 @@ export default function App() {
     animate();
 
     (mount as any).__setTeams=applyTeamKits;
+    (mount as any).__setCareerLineup=applyCareerLineup;
     (mount as any).__setView=(v:View)=>{
       if(v==='broadcast'){theta=0.62;phi=1.05;radius=150;}
       if(v==='wide'){theta=0.0;phi=0.92;radius=205;}
@@ -837,6 +842,7 @@ export default function App() {
     changeHomeClub(careerSave.club as ClubName);changeAwayClub(opponent);
     formationRef.current=careerSave.formation;setFormation(careerSave.formation);
     careerOpponentRef.current=opponent;careerMatchActiveRef.current=true;careerResultAppliedRef.current=false;setIsCareerMatch(true);
+    (mountRef.current as any)?.__setCareerLineup?.(getStartingLineup(careerSave));
     setCareerScreen(false);setModeScreen(false);setMatchStarted(true);matchStartedRef.current=true;
   };
   return <main className="app">
