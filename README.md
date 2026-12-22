@@ -129,3 +129,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added original synthesised kick, pass, tackle, goal and referee-whistle effects, with a user-controlled sound toggle.
 
 - Added a low-power rendering profile for phone-sized viewports: lower pixel ratio, disabled antialiasing and reduced/disabled shadow rendering, while retaining higher-quality settings on larger screens.
+
+## Automated checks
+- `npm run build` runs the strict TypeScript check and production Vite build.
+- `npm run test` runs Vitest coverage for career squad selection, transfers, player training, league results and season rollover.
+- GitHub Actions runs both checks for this development branch and its pull request.
