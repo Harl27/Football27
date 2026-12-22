@@ -149,3 +149,10 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Player shots now receive an actual velocity vector and gravity instead of relying only on a target position.
 - Shot flight uses a longer, visible trajectory so the ball travels toward the goal rather than appearing to teleport or remain stationary.
 - Existing goal-frame deflections and goalkeeper checks operate on the moving shot.
+
+
+## Milestone 39 — Charged shooting
+- Hold Space or hold the touchscreen SHOOT control to build shot power.
+- Releasing the control launches the shot with power-dependent speed and lift.
+- Added a live shot-power meter so the player can judge the charge before releasing.
+- The control supports keyboard and pointer/touch input, including cancellation when focus is lost.
