@@ -458,7 +458,7 @@ export default function App() {
     };
     window.addEventListener('keydown',keyDown);
     window.addEventListener('keyup',keyUp);
-    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;sprintHeldRef.current=false;shootHeldRef.current=false;shotCharge=0;input.kick=false;input.pass=false;input.tackle=false;};
+    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;sprintHeldRef.current=false;shootHeldRef.current=false;shotCharge=0;setShotPowerDisplay(0);input.kick=false;input.pass=false;input.tackle=false;};
     window.addEventListener('blur',clearInput);
     const pauseWhenHidden=()=>{if(document.hidden&&matchStartedRef.current&&!matchFinished){pausedRef.current=true;setPaused(true);clearInput();}};
     document.addEventListener('visibilitychange',pauseWhenHidden);
