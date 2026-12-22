@@ -4,6 +4,7 @@ export type PhysicsVector={x:number;y:number;z:number};
 export interface RapierBallPhysics {
  addPlayer(id:number,position:PhysicsVector):void;
  movePlayer(id:number,position:PhysicsVector):void;
+ getPlayerPosition(id:number):PhysicsVector|undefined;
  launch(position:PhysicsVector,velocity:PhysicsVector):void;
  sync(position:PhysicsVector):void;
  step(dt:number,gravity?:number):{position:PhysicsVector;velocity:PhysicsVector};
@@ -43,13 +44,17 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
  return {
   addPlayer(id,position){
    if(playerBodies.has(id))return;
-   const body=world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(position.x,.92,position.z));
-   world.createCollider(RAPIER.ColliderDesc.capsule(.52,.31).setFriction(.68).setRestitution(.08),body);
+   const body=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(position.x,.92,position.z).setGravityScale(0).setLinearDamping(4).setAngularDamping(8).lockRotations());
+   world.createCollider(RAPIER.ColliderDesc.capsule(.52,.31).setDensity(42).setFriction(.82).setRestitution(.025),body);
    playerBodies.set(id,body);
   },
   movePlayer(id,position){
    const body=playerBodies.get(id);
-   if(body)body.setNextKinematicTranslation({x:position.x,y:.92,z:position.z});
+   if(body){body.setTranslation({x:position.x,y:.92,z:position.z},true);body.setLinvel({x:0,y:0,z:0},true);}
+  },
+  getPlayerPosition(id){
+   const body=playerBodies.get(id);if(!body)return undefined;
+   const position=body.translation();return {x:position.x,y:position.y,z:position.z};
   },
   launch(position,velocity){
    ballBody.setTranslation(position,true);
