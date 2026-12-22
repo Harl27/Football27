@@ -219,3 +219,8 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Added simple end-line and touchline restarts based on last touch.
 - Improved pass selection and possession transfer so both teams can pass to and control individual receivers.
 - Improved defensive auto-switching and kept support players moving when the selected player changes.
+
+
+## Milestone 25 — Correct post-goal kickoffs
+- The team that conceded now receives the kickoff after a goal instead of always giving possession back to Green United.
+- Ball velocity is cleared on the restart so the previous shot cannot carry into the next phase.
