@@ -1,4 +1,4 @@
-# FOOTBALL27 — Team Play & Goalkeeper Prototype (Milestone 06)
+# FOOTBALL27 — Tackling & Goalkeeper Saves (Milestone 07)
 
 A browser-based Three.js stadium environment built from original procedural geometry.
 
@@ -81,3 +81,14 @@ This remains an early gameplay prototype, not a complete match. Passing and shoo
 
 ## Current limitations
 The goalkeeper currently tracks the ball but does not yet dive, catch, parry or animate a save. Passing and shooting still use scripted arcs. The opposition player applies basic pressure only. There is no full 11-a-side team, tactical formation, match clock, score, referee or restart system. The footballer models remain procedural low-poly geometry.
+
+## Milestone 07 — Tackling and goalkeeper saves
+- Added opponent possession: the pressing opponent can collect a loose ball and carry it at their feet.
+- Added a close-range tackle action, available with **F** on keyboard and a **TACKLE** touchscreen control.
+- The user can recover the ball by tackling an opponent in close range.
+- Shots now travel further towards the goal rather than stopping in midfield.
+- Added a goalkeeper save check: when a shot reaches the goal area within the keeper's reach, the ball is blocked and deflected back into play.
+- The goalkeeper performs a brief sideways dive reaction and then recovers to the ready position.
+
+### Remaining limitations
+The save is a simple proximity-based block with a procedural body tilt, not a fully animated dive, catch or realistic physics-based parry. Tackling is proximity-based and does not yet include a dedicated tackle animation, foul system or timing window. Only one teammate and one opponent are active; full 11-a-side teams and proper tactical AI remain future work.
