@@ -28,7 +28,17 @@ export function updateControlledPlayer(
 
  const target=ball.position.clone(); target.y=0;
  const toBall=target.sub(opponent.root.position);
- if(ballState.owner==='opponent') { const pressure=rig.root.position.clone().sub(opponent.root.position); if(pressure.length()>1.4){pressure.normalize();opponent.root.position.addScaledVector(pressure,2.5*dt);opponent.root.rotation.y=Math.atan2(pressure.z,pressure.x);} }
+ if(ballState.owner==='opponent') {
+  const goalRun=new THREE.Vector3(-52,0,0).sub(opponent.root.position);
+  const userPressure=rig.root.position.clone().sub(opponent.root.position);
+  if(userPressure.length()<3.2){
+    const escapeSide=new THREE.Vector3(0,0,opponent.root.position.z>=rig.root.position.z?1:-1);
+    goalRun.addScaledVector(escapeSide,5.5);
+  }
+  if(goalRun.lengthSq()>.1){goalRun.normalize();opponent.root.position.addScaledVector(goalRun,2.9*dt);opponent.root.rotation.y=Math.atan2(goalRun.z,goalRun.x);}
+  opponent.root.position.x=THREE.MathUtils.clamp(opponent.root.position.x,-49,49);
+  opponent.root.position.z=THREE.MathUtils.clamp(opponent.root.position.z,-31,31);
+}
  else if(toBall.length()>1.25) {
   toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*dt);
   opponent.root.rotation.y=Math.atan2(toBall.z,toBall.x);
