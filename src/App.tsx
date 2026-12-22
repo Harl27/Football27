@@ -260,8 +260,29 @@ export default function App() {
     scene.add(footballer.root);
     const matchBall=createMatchBall();
     scene.add(matchBall);
+    const teammate=createFootballer();
+    teammate.root.name='Green team supporting teammate';
+    teammate.root.position.set(-11,0,5);
+    scene.add(teammate.root);
+    const opponent=createFootballer();
+    opponent.root.name='Opposition pressing player';
+    opponent.root.position.set(5,0,-5);
+    opponent.root.rotation.y=Math.PI;
+    opponent.root.traverse(object=>{
+      if(object instanceof THREE.Mesh){
+        const original=Array.isArray(object.material)?object.material:[object.material];
+        const copies=original.map(material=>{
+          const copy=material.clone();
+          if('color' in copy && (copy as THREE.MeshStandardMaterial).color?.getHexString()==='176b50') (copy as THREE.MeshStandardMaterial).color.set('#b83b36');
+          return copy;
+        });
+        object.material=Array.isArray(object.material)?copies:copies[0];
+      }
+    });
+    scene.add(opponent.root);
+    const ballState={owner:'user' as 'user'|'teammate'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
     const clock=new THREE.Clock();
-    const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false};
+    const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false};
     const keyDown=(e:KeyboardEvent)=>{
       const k=e.key.toLowerCase();
       if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
@@ -271,6 +292,7 @@ export default function App() {
       if(k==='d'||k==='arrowright') input.right=true;
       if(k==='shift') input.sprint=true;
       if(k===' ') input.kick=true;
+      if(k==='e') input.pass=true;
     };
     const keyUp=(e:KeyboardEvent)=>{
       const k=e.key.toLowerCase();
@@ -316,13 +338,17 @@ export default function App() {
       frame=requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),0.04);
       const elapsed=clock.elapsedTime;
-      const hasInput=input.forward||input.backward||input.left||input.right||input.kick;
+      const hasInput=input.forward||input.backward||input.left||input.right||input.kick||input.pass;
       if(hasInput) controlStarted=true;
       if(controlStarted){
-        animationRef.current=updateControlledPlayer(footballer,matchBall,input,dt,kickState);
-        input.kick=false;
+        animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
+        input.kick=false;input.pass=false;
+        animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
+        animateFootballer(opponent,'running',elapsed);
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
+        animateFootballer(teammate,'idle',elapsed);
+        animateFootballer(opponent,'idle',elapsed);
       }
       animateFootballer(footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
@@ -351,11 +377,11 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>PLAYABLE PLAYER · MILESTONE 04</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 05</small></div></div>
       <div className="status"><i/> 3D ENVIRONMENT</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>04 / PLAYABLE CONTROL</span><b>CONTROL YOUR PLAYER</b></div>
+      <div className="stage-label"><span>05 / TEAM PLAY</span><b>PASS & PRESS</b></div>
       <div className="viewport" ref={mountRef}/>
       <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>{animationRef.current=mode;setAnimation(mode)}}>{mode.toUpperCase()}</button>)}</div>
       <div className="view-controls">
@@ -363,11 +389,11 @@ export default function App() {
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
       </div>
-      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Hold Shift to sprint · Space to shoot · Drag to rotate the camera</span></div>}
+      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Hold Shift to sprint · E to pass · Space to shoot · Drag to rotate the camera</span></div>}
     </section>
     <footer className="footer">
-      <div><span className="live-dot"/> LIVE PLAYER CONTROL</div>
-      <span>WASD / ARROWS · SHIFT SPRINT · SPACE SHOOT</span>
+      <div><span className="live-dot"/> LIVE TEAM PLAY</div>
+      <span>WASD / ARROWS · SHIFT SPRINT · E PASS · SPACE SHOOT</span>
     </footer>
   </main>;
 }
