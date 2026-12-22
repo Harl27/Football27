@@ -510,6 +510,8 @@ export default function App() {
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
+      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
+      tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
       if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>55.2;
         const scoredForAway=matchBall.position.x< -55.2;
@@ -529,8 +531,6 @@ export default function App() {
           kickState.active=false;input.kick=false;input.pass=false;
         }
       }
-      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
-      tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
       animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
       animateFootballer(footballer, animationRef.current, elapsed);
