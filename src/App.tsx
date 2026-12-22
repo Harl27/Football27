@@ -5,6 +5,11 @@ import { createMatchBall, animateMatchBall } from './ball';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
+const FORMATION_OFFSETS={
+  '4-3-3':[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]],
+  '4-4-2':[[-16,-25],[-16,-8],[-16,8],[-16,25],[-38,-18],[-38,18]],
+  '4-2-3-1':[[-23,-22],[-23,22],[-30,-9],[-30,9],[-41,-20],[-41,20]]
+} as const;
 
 function makeLabelTexture(text: string, color: string) {
   const canvas = document.createElement('canvas');
@@ -493,12 +498,7 @@ export default function App() {
           animateFootballer(player,delta.length()>.25?'running':'idle',elapsed);
         });
         greenReserves.forEach((player,index)=>{
-          const formationOffsets={
-            '4-3-3':[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]],
-            '4-4-2':[[-16,-25],[-16,-8],[-16,8],[-16,25],[-38,-18],[-38,18]],
-            '4-2-3-1':[[-23,-22],[-23,22],[-30,-9],[-30,9],[-41,-20],[-41,20]]
-          };
-          const offsets=formationOffsets[formationRef.current];
+          const offsets=FORMATION_OFFSETS[formationRef.current];
           const offset=offsets[index];
           const desired=footballer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
           desired.x=THREE.MathUtils.clamp(desired.x,-47,47);desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
