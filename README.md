@@ -30,7 +30,7 @@ The current development branch is `stage-2-player`. Work is being kept in draft 
 | Move | W / A / S / D or arrow keys | Direction pad |
 | Sprint | Hold Shift | Hold SPRINT |
 | Pass | E | PASS |
-| Shoot | Space | SHOOT |
+| Shoot | Hold Space to charge, release to shoot | Hold SHOOT to charge, release to shoot |
 | Tackle | F | Hold TACKLE |
 | Switch player | Q | SWITCH |
 | Pause / resume | Escape | PAUSE button |
