@@ -563,7 +563,7 @@ export default function App() {
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
       if(!pausedRef.current&&!matchFinished) resolvePlayerSpacing(allOutfieldPlayers);
-      const carrier=ballState.owner==='user'?footballer:ballState.owner==='teammate'?teammate:ballState.owner==='opponent'?opponent:null;
+      const carrier=ballState.owner==='user'?(greenOutfieldPlayers[selectedGreenIndex]??footballer):ballState.owner==='teammate'?(greenOutfieldPlayers[ballState.carrierIndex??0]??teammate):ballState.owner==='opponent'?(redOutfieldPlayers[ballState.carrierIndex??0]??opponent):null;
       const follow=carrier?carrier.root.position:matchBall.position;
       target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
       updateCamera();
