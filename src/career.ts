@@ -66,3 +66,14 @@ export function completeCareerMatch(save:CareerSave,homeScore:number,awayScore:n
 export function sortedTable(table:LeagueTeam[]):LeagueTeam[] {
  return [...table].sort((a,b)=>b.points-a.points||(b.goalsFor-b.goalsAgainst)-(a.goalsFor-a.goalsAgainst)||b.goalsFor-a.goalsFor);
 }
+
+export function getStartingLineup(save:CareerSave):CareerPlayer[] {
+ const ranked=(position:Position,count:number)=>save.squad.filter(player=>player.position===position).sort((a,b)=>b.rating-a.rating).slice(0,count);
+ const selected=[...ranked('GK',1),...ranked('ATT',3),...ranked('MID',3),...ranked('DEF',4)];
+ const used=new Set(selected.map(player=>player.id));
+ for(const player of save.squad.slice().sort((a,b)=>b.rating-a.rating)){
+  if(selected.length>=11)break;
+  if(!used.has(player.id)){selected.push(player);used.add(player.id);}
+ }
+ return selected.slice(0,11);
+}
