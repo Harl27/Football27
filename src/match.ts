@@ -70,10 +70,16 @@ export function updateControlledPlayer(
   if(nearestDefender&&nearestIndex>=0){
    const defenderFacing=new THREE.Vector3(Math.cos(nearestDefender.root.rotation.y),0,Math.sin(nearestDefender.root.rotation.y));
    const approach=carrier.root.position.clone().sub(nearestDefender.root.position).normalize();
-   if(defenderFacing.dot(approach)>.08||nearestDistance<1.2){
-   ballState.owner='opponent';ballState.carrierIndex=nearestIndex;ballState.lastTouch='opponent';ballState.flight=0;
-   ballState.velocity.set(0,0,0);ballState.aiTackle=true;ballState.aiTackleCooldown=2.6/Math.max(.7,aiSpeed);
-   ball.position.copy(nearestDefender.root.position).addScaledVector(defenderFacing,.82);ball.position.y=.34;
+   const carrierFacing=new THREE.Vector3(Math.cos(carrier.root.rotation.y),0,Math.sin(carrier.root.rotation.y));
+   const fromBehind=carrierFacing.dot(approach)>.58;
+   if(fromBehind){
+    ballState.owner=carrier===rig?'user':'teammate';ballState.carrierIndex=teammates.indexOf(carrier);ballState.lastTouch='user';ballState.flight=0;
+    ballState.velocity.set(0,0,0);ballState.foul=true;ballState.aiTackleCooldown=3.2/Math.max(.7,aiSpeed);
+    ball.position.copy(carrier.root.position).addScaledVector(carrierFacing,.82);ball.position.y=.34;
+   }else if(defenderFacing.dot(approach)>.08||nearestDistance<1.2){
+    ballState.owner='opponent';ballState.carrierIndex=nearestIndex;ballState.lastTouch='opponent';ballState.flight=0;
+    ballState.velocity.set(0,0,0);ballState.aiTackle=true;ballState.aiTackleCooldown=2.6/Math.max(.7,aiSpeed);
+    ball.position.copy(nearestDefender.root.position).addScaledVector(defenderFacing,.82);ball.position.y=.34;
    }
   }
  }
