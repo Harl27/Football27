@@ -229,6 +229,8 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [animation,setAnimation] = useState<PlayerAnimation>('idle');
+  const [score,setScore] = useState({home:0,away:0});
+  const [matchSeconds,setMatchSeconds] = useState(90);
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
@@ -322,7 +324,7 @@ export default function App() {
       }
     });
     scene.add(goalkeeper.root);
-    const ballState={owner:'user' as 'user'|'teammate'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
+    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
     const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false,tackle:false};
@@ -352,6 +354,8 @@ export default function App() {
     window.addEventListener('keyup',keyUp);
     const kickState={time:0,active:false,direction:new THREE.Vector3(0,0,1)};
     let controlStarted=false;
+    let matchElapsed=0;
+    let lastClockDisplay=90;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -387,6 +391,9 @@ export default function App() {
       const hasInput=input.forward||input.backward||input.left||input.right||input.kick||input.pass||input.tackle;
       if(hasInput) controlStarted=true;
       if(controlStarted){
+        matchElapsed+=dt;
+        const remaining=Math.max(0,90-Math.floor(matchElapsed));
+        if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
         input.kick=false;input.pass=false;input.tackle=false;
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
@@ -415,6 +422,25 @@ export default function App() {
         extraTeammates.forEach(player=>animateFootballer(player,'idle',elapsed));
         animateFootballer(opponent,'idle',elapsed);
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
+      }
+      if(controlStarted && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
+        const scoredForHome=matchBall.position.x>52.6;
+        const scoredForAway=matchBall.position.x< -52.6;
+        if(scoredForHome||scoredForAway){
+          if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
+          else setScore(previous=>({...previous,away:previous.away+1}));
+          ballState.owner='user';ballState.flight=0;ballState.kind='pass';
+          footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
+          teammate.root.position.set(-13,0,7);
+          extraTeammates[0].root.position.set(-18,0,-13);
+          extraTeammates[1].root.position.set(-18,0,13);
+          opponent.root.position.set(8,0,-5);
+          extraOpponents[0].root.position.set(16,0,13);
+          extraOpponents[1].root.position.set(16,0,-14);
+          matchBall.position.set(-4.15,.34,0);
+          goalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;
+          kickState.active=false;input.kick=false;input.pass=false;
+        }
       }
       tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave);
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
@@ -446,11 +472,12 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 08</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 09</small></div></div>
       <div className="status"><i/> 3D ENVIRONMENT</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>08 / TEAM SHAPE</span><b>SMALL-SIDED TEAM PLAY</b></div>
+      <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
+      <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{Math.floor(matchSeconds/60)}:{String(matchSeconds%60).padStart(2,"0")}</span></div>
       <div className="viewport" ref={mountRef}/>
       <div className="touch-controls">
         <div className="move-pad">
