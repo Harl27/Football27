@@ -6,7 +6,7 @@ import CareerMenu from './CareerMenu';
 import { GameAudio } from './audio';
 import { createRapierBallPhysics, type RapierBallPhysics } from './physics';
 import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, getStartingLineup, type CareerSave, type CareerPlayer } from './career';
-import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
+import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type BallState, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
 type TouchControlKey = 'forward'|'backward'|'left'|'right'|'sprint'|'kick'|'pass'|'tackle';
@@ -472,7 +472,7 @@ export default function App() {
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
     const allMatchPlayers=[...allOutfieldPlayers,goalkeeper,homeGoalkeeper];
-    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined,blocked:undefined as boolean|undefined,aiTackle:false,aiTackleCooldown:0};
+    const ballState:BallState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined,blocked:undefined as boolean|undefined,aiTackle:false,aiTackleCooldown:0};
     switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
