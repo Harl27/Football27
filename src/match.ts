@@ -48,8 +48,6 @@ export function updateControlledPlayer(
 
  const facing=new THREE.Vector3(Math.cos(rig.root.rotation.y),0,Math.sin(rig.root.rotation.y));
  const userFoot=rig.root.position.clone().addScaledVector(facing,.82);
- const mateFacing=new THREE.Vector3(Math.cos(teammate.root.rotation.y),0,Math.sin(teammate.root.rotation.y));
- const mateFoot=teammate.root.position.clone().addScaledVector(mateFacing,.82);
 
  if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user'; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
