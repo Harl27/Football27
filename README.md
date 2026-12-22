@@ -191,3 +191,13 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a stamina meter; sprinting drains stamina and resting restores it.
 - Added charged shots for keyboard and touchscreen controls, with a visible shot-power meter.
 - Shot power adjusts the ball's launch speed and flight profile.
+
+
+## Milestone 43 — Ground bounce and friction
+- Added a low-restitution bounce when a travelling ball contacts the pitch.
+- Horizontal ball speed now loses energy through ground friction rather than remaining unchanged after a bounce.
+
+## Milestone 44 — Rolling loose balls
+- Loose shots continue rolling after their airborne phase ends.
+- Ground friction gradually slows the ball and brings it to rest.
+- Rolling balls can still be collected by nearby players, and normal out-of-play and goal checks continue to apply.
