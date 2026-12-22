@@ -69,6 +69,20 @@ export function updateControlledPlayer(
   ball.position.addScaledVector(ballState.velocity,dt);
   ballState.velocity.y-=ballState.gravity*dt;
   ball.position.y=Math.max(.34,ball.position.y);
+  if(ballState.kind==='shot' && ballState.flight>0){
+   for(const sign of [-1,1]){
+    const postX=sign*54.8;
+    if(Math.abs(ball.position.x-postX)<.24 && Math.abs(Math.abs(ball.position.z)-3.66)<.48){
+     ballState.velocity.x*=-.58;ballState.velocity.z*=-.72;
+     ballState.flight=Math.max(0,ballState.flight-.08);
+    }
+    if(Math.abs(ball.position.x-postX)<.3 && Math.abs(ball.position.z)<3.66 && Math.abs(ball.position.y-2.44)<.22){
+     ballState.velocity.y=-Math.abs(ballState.velocity.y)*.42;
+     ballState.velocity.x*=.72;
+     ballState.flight=Math.max(0,ballState.flight-.08);
+    }
+   }
+  }
   ball.rotation.x-=dt*10;
   if(ballState.kind==='pass' && ballState.flight>0){
    if(ballState.passTarget==='teammate' && defenders.some(defender=>ball.position.distanceTo(defender.root.position)<1.15)){
