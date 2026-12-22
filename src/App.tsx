@@ -682,16 +682,18 @@ export default function App() {
       renderer.dispose();mount.removeChild(renderer.domElement);
       const geometries=new Set<THREE.BufferGeometry>();
       const materials=new Set<THREE.Material>();
+      const textures=new Set<THREE.Texture>();
       scene.traverse(object=>{
         if(object instanceof THREE.Mesh || object instanceof THREE.LineSegments){
           geometries.add(object.geometry);
           const material=object.material;
-          if(Array.isArray(material)) material.forEach(item=>materials.add(item));
-          else materials.add(material);
+          if(Array.isArray(material)) material.forEach(item=>{materials.add(item);if('map' in item && item.map) textures.add(item.map);});
+          else {materials.add(material);if('map' in material && material.map) textures.add(material.map);}
         }
       });
       geometries.forEach(geometry=>geometry.dispose());
       materials.forEach(material=>material.dispose());
+      textures.forEach(texture=>texture.dispose());
     };
   },[]);
 
