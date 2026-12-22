@@ -407,6 +407,7 @@ export default function App() {
     let matchFinished=false;
     let oppositionPassTimer=0;
     let oppositionPassIndex=0;
+    let oppositionShotCooldown=0;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -448,9 +449,15 @@ export default function App() {
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState);
         input.kick=false;input.pass=false;input.tackle=false;
+        oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
         if(ballState.owner==='opponent' && ballState.flight<=0){
           oppositionPassTimer+=dt;
-          if(oppositionPassTimer>2.8){
+          if(opponent.root.position.x< -36 && oppositionShotCooldown===0){
+            const targetZ=THREE.MathUtils.clamp(opponent.root.position.z*.28,-2.1,2.1);
+            ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
+            ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
+            oppositionShotCooldown=4.5;oppositionPassTimer=0;
+          } else if(oppositionPassTimer>2.8){
             const receiver=extraOpponents[oppositionPassIndex];
             const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
             ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;
