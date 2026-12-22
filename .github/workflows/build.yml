@@ -20,4 +20,6 @@ jobs:
       - name: Fail on high or critical dependency vulnerabilities
         run: npm audit --audit-level=high
       - run: npm run build
+      - name: Verify Rapier WebAssembly asset
+        run: test -n "$(find dist/assets -maxdepth 1 -name 'rapier_wasm3d_bg-*.wasm' -print -quit)"
       - run: npm run test
