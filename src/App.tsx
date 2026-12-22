@@ -877,6 +877,7 @@ export default function App() {
   const startCareer=(club:string)=>{const next=createCareer(club);updateCareerSave(next);changeHomeClub(club as ClubName);};
   const startCareerMatch=()=>{
     if(!careerSave)return;
+    audioRef.current?.unlock();
     const opponent=getNextOpponent(careerSave) as ClubName;
     changeHomeClub(careerSave.club as ClubName);changeAwayClub(opponent);
     formationRef.current=careerSave.formation;setFormation(careerSave.formation);
