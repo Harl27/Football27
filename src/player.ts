@@ -74,7 +74,6 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
  const wave=Math.sin(time*speed);
  const bounce=isWalk?Math.abs(Math.sin(time*(speed/2)))*.045:0;
  r.root.position.y=bounce;
- r.root.rotation.y=mode==='turning'?Math.sin(time*2.2)*.72:0;
  r.hips.rotation.y=mode==='turning'?Math.sin(time*2.2)*.18:Math.sin(time*.7)*.018;
  r.spine.rotation.set(isWalk?Math.cos(time*speed)*.035:0,mode==='turning'?-r.hips.rotation.y*.35:Math.sin(time*1.4)*.018,0);
  r.head.rotation.set(0,mode==='turning'?Math.sin(time*2.2+.8)*.22:Math.sin(time*.9)*.025,Math.sin(time*1.1)*.012);
@@ -108,7 +107,6 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
   r.rightForearm.rotation.x=-.5;
   r.spine.rotation.x=-.12*power*swing;
   r.head.rotation.x=.035*swing;
-  r.root.rotation.y=-.08*swing;
  } else {
   r.spine.rotation.x=0;
  }
