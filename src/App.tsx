@@ -267,11 +267,13 @@ export default function App() {
     const teammate=createFootballer();
     teammate.root.name='Green team supporting teammate';
     teammate.root.position.set(-11,0,5);
+    teammate.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(teammate.root);
     const extraTeammates=[createFootballer(),createFootballer()];
     extraTeammates.forEach((player,index)=>{
       player.root.name='Green team supporting player '+(index+2);
       player.root.position.set(-18+index*8,0,index===0?-13:15);
+      player.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
       scene.add(player.root);
     });
     const opponent=createFootballer();
@@ -289,12 +291,14 @@ export default function App() {
         object.material=Array.isArray(object.material)?copies:copies[0];
       }
     });
+    opponent.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(opponent.root);
     const extraOpponents=[createFootballer(),createFootballer()];
     extraOpponents.forEach((player,index)=>{
       player.root.name='Red team defender '+(index+2);
       player.root.position.set(16+index*7,0,index===0?13:-14);
       player.root.rotation.y=Math.PI;
+      player.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
       player.root.traverse(object=>{
         if(object instanceof THREE.Mesh){
           const mats=Array.isArray(object.material)?object.material:[object.material];
@@ -323,6 +327,7 @@ export default function App() {
         object.material=Array.isArray(object.material)?copies:copies[0];
       }
     });
+    goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
     const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
