@@ -87,6 +87,7 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added shirt numbers to detailed and lightweight player models.
 - Improved pass selection to favour forward-facing teammates with more space.
 - Added goal announcements, correct conceding-team kickoffs and a five-second half-time break.
+- Goal announcements use the selected club names, and scoring resets both complete outfield squads into a clean kickoff shape.
 - Added fullscreen support, selectable CPU difficulty and attacking support runs.
 - Added a stamina meter: sprinting drains energy and resting restores it.
 - Added charged shooting with a visible power meter and power-dependent ball launch.
