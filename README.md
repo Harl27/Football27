@@ -39,7 +39,7 @@ An original, browser-based 3D football game inspired by the feel of mobile footb
 ### Career mode
 - Kick Off and Career Mode entry points.
 - Six fictional league clubs.
-- Locally saved career with an 18-player squad, transfer budget, player sales, signings and player training.
+- Locally saved career with an 18-player squad, transfer budget, player sales, signings, player training and a new-career flow that clearly warns before replacing the current save.
 - Formation selection: 4-3-3, 4-4-2 and 4-2-3-1.
 - Starting eleven selected from the saved squad by position, formation and rating.
 - Career player names, shirt numbers and ratings appear in the 3D match; ratings influence the controlled player's pace and shot power.
