@@ -442,7 +442,6 @@ export default function App() {
     let lastClockDisplay=90;
     let matchFinished=false;
     let oppositionPassTimer=0;
-    let oppositionPassIndex=0;
     let oppositionShotCooldown=0;
     let tackleAnimationTimer=0;
     let noticeRemaining=0;
@@ -520,8 +519,16 @@ export default function App() {
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
             oppositionShotCooldown=4.5;oppositionPassTimer=0;
           } else if(oppositionPassTimer>2.8){
-            let receiverIndex=oppositionPassIndex;
-            if(receiverIndex===(ballState.carrierIndex??0)) receiverIndex=receiverIndex+1<redOutfieldPlayers.length?receiverIndex+1:1;
+            let receiverIndex=-1,bestPassScore=Infinity;
+            redOutfieldPlayers.forEach((candidate,index)=>{
+              if(index===(ballState.carrierIndex??0)) return;
+              const distance=candidate.root.position.distanceTo(carrierPlayer.root.position);
+              const nearestPressure=Math.min(...greenOutfieldPlayers.map(player=>player.root.position.distanceTo(candidate.root.position)));
+              const forwardProgress=carrierPlayer.root.position.x-candidate.root.position.x;
+              const score=distance+5/(nearestPressure+.5)-forwardProgress*.25;
+              if(score<bestPassScore){bestPassScore=score;receiverIndex=index;}
+            });
+            if(receiverIndex<0) receiverIndex=(ballState.carrierIndex??0)===0?1:0;
             const receiver=redOutfieldPlayers[receiverIndex];
             const greenDefenderLine=Math.min(...greenOutfieldPlayers.map(player=>player.root.position.x));
             if(receiver.root.position.x<0 && receiver.root.position.x<matchBall.position.x && receiver.root.position.x<greenDefenderLine){
@@ -538,7 +545,7 @@ export default function App() {
               ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
               ballState.carrierIndex=receiverIndex;
             }
-            oppositionPassTimer=0;oppositionPassIndex=receiverIndex+1>=redOutfieldPlayers.length?1:receiverIndex+1;
+            oppositionPassTimer=0;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
         if(teammate!==controlledPlayer && teammate!==supportPlayer){
