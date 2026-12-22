@@ -825,7 +825,7 @@ export default function App() {
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — 0</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
-      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>BUILD YOUR CLUB. PLAY YOUR WAY.</small><button onClick={()=>setTitleScreen(false)}>PLAY NOW <b>▶</b></button></div></div>}
+      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>setTitleScreen(false)}>PLAY NOW <b>▶</b></button></div></div>}
       {!matchStarted && !titleScreen && <div className="pre-match">
         <div className="pre-match-panel">
           <span className="pre-match-kicker">FOOTBALL27 PRESENTS</span>
