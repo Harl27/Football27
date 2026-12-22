@@ -9,6 +9,7 @@ export interface FootballerRig {
 }
 const skin = new THREE.MeshStandardMaterial({color:'#a96f4d',roughness:0.86});
 const shirt = new THREE.MeshStandardMaterial({color:'#176b50',roughness:0.72});
+shirt.name='team-kit-shirt';
 const trim = new THREE.MeshStandardMaterial({color:'#e5c76a',roughness:0.6});
 const shorts = new THREE.MeshStandardMaterial({color:'#142b39',roughness:0.82});
 const socks = new THREE.MeshStandardMaterial({color:'#f0eee4',roughness:0.9});
