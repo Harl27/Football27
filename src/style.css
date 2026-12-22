@@ -151,3 +151,5 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .player-hud strong{font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:.5px;color:#eef4ed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player-hud b{font-size:8px;color:#f1d77d;letter-spacing:1px}
 @media(max-width:700px){.player-hud{left:8px;top:96px;max-width:116px;padding:6px 7px}.player-hud strong{font-size:12px}.player-hud span{font-size:6px}}
+
+.sound-toggle{padding:6px 9px;background:#10271e;border:1px solid #71948266;color:#a4edbf;font-size:8px;font-weight:700;letter-spacing:1px;white-space:nowrap}.sound-toggle:active{transform:scale(.97)}@media(max-width:700px){.sound-toggle{padding:5px 6px;font-size:7px}}
