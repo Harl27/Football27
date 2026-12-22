@@ -235,6 +235,7 @@ export default function App() {
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
   const [stamina,setStamina] = useState(100);
+  const [shotPowerDisplay,setShotPowerDisplay] = useState(0);
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
@@ -253,7 +254,12 @@ export default function App() {
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const sprintHeldRef=useRef(false);
-  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(key==='sprint') sprintHeldRef.current=pressed;if(controlsRef.current) controlsRef.current[key]=pressed;};
+  const shootHeldRef=useRef(false);
+  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{
+    if(key==='sprint') sprintHeldRef.current=pressed;
+    if(key==='kick') {shootHeldRef.current=pressed;if(!pressed&&controlsRef.current) controlsRef.current.kick=true;}
+    if(controlsRef.current&&key!=='kick') controlsRef.current[key]=pressed;
+  };
   useEffect(()=>{
     const updateFullscreen=()=>setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange',updateFullscreen);
@@ -433,7 +439,7 @@ export default function App() {
       if(k==='a'||k==='arrowleft') input.left=true;
       if(k==='d'||k==='arrowright') input.right=true;
       if(k==='shift') sprintHeldRef.current=true;
-      if(k===' ') input.kick=true;
+      if(k===' ') shootHeldRef.current=true;
       if(k==='e') input.pass=true;
       if(k==='f') input.tackle=true;
       if(k==='q') switchPlayerRef.current();
@@ -446,11 +452,12 @@ export default function App() {
       if(k==='a'||k==='arrowleft') input.left=false;
       if(k==='d'||k==='arrowright') input.right=false;
       if(k==='shift') sprintHeldRef.current=false;
+      if(k===' ') {shootHeldRef.current=false;input.kick=true;}
       if(k==='f') input.tackle=false;
     };
     window.addEventListener('keydown',keyDown);
     window.addEventListener('keyup',keyUp);
-    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;sprintHeldRef.current=false;input.kick=false;input.pass=false;input.tackle=false;};
+    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;sprintHeldRef.current=false;shootHeldRef.current=false;shotCharge=0;input.kick=false;input.pass=false;input.tackle=false;};
     window.addEventListener('blur',clearInput);
     const pauseWhenHidden=()=>{if(document.hidden&&matchStartedRef.current&&!matchFinished){pausedRef.current=true;setPaused(true);clearInput();}};
     document.addEventListener('visibilitychange',pauseWhenHidden);
@@ -494,7 +501,7 @@ export default function App() {
     };
     const ro=new ResizeObserver(resize);ro.observe(mount);resize();
     let frame=0;
-    let playerStamina=100,displayedStamina=100;
+    let playerStamina=100,displayedStamina=100,shotCharge=0,displayedShotPower=0;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),0.04);
@@ -511,6 +518,10 @@ export default function App() {
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
+        if(shootHeldRef.current) shotCharge=Math.min(1,shotCharge+dt*.85);
+        if(input.kick){input.shotPower=Math.max(.25,shotCharge);shotCharge=0;}
+        const shotDisplay=shootHeldRef.current?Math.round(shotCharge*100):0;
+        if(shotDisplay!==displayedShotPower){displayedShotPower=shotDisplay;setShotPowerDisplay(shotDisplay);}
         const isMoving=input.forward||input.backward||input.left||input.right;
         if(sprintHeldRef.current&&isMoving&&playerStamina>0) playerStamina=Math.max(0,playerStamina-dt*22);
         else playerStamina=Math.min(100,playerStamina+dt*14);
@@ -539,7 +550,7 @@ export default function App() {
           greenOutfieldPlayers.forEach((player,index)=>{const distance=player.root.position.distanceTo(redCarrier.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestIndex=index;}});
           selectedGreenIndex=nearestIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);
         }
-        input.kick=false;input.pass=false;input.tackle=false;
+        input.kick=false;input.shotPower=undefined;input.pass=false;input.tackle=false;
         if(noticeRemaining>0){noticeRemaining=Math.max(0,noticeRemaining-dt);if(noticeRemaining===0)setMatchNotice('');}
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
@@ -741,12 +752,13 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 37</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 39</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>37 / PLAYER STAMINA</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>39 / CHARGED SHOOTING</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
+      {shotPowerDisplay>0 && <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?'FULL TIME':`${90-matchSeconds}'`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
@@ -772,7 +784,7 @@ export default function App() {
         </div>
         <div className="action-pad">
           <button onPointerDown={()=>setTouchControl('sprint',true)} onPointerUp={()=>setTouchControl('sprint',false)} onPointerCancel={()=>setTouchControl('sprint',false)} onPointerLeave={()=>setTouchControl('sprint',false)}>SPRINT</button>
-          <button className="shoot" onPointerDown={()=>setTouchControl('kick',true)}>SHOOT</button>
+          <button className="shoot" onPointerDown={()=>setTouchControl('kick',true)} onPointerUp={()=>setTouchControl('kick',false)} onPointerCancel={()=>setTouchControl('kick',false)} onPointerLeave={()=>setTouchControl('kick',false)}>SHOOT</button>
           <button className="pass" onPointerDown={()=>setTouchControl('pass',true)}>PASS</button>
           <button onPointerDown={()=>setTouchControl('tackle',true)} onPointerUp={()=>setTouchControl('tackle',false)} onPointerCancel={()=>setTouchControl('tackle',false)} onPointerLeave={()=>setTouchControl('tackle',false)}>TACKLE</button>
           <button onClick={()=>switchPlayerRef.current()}>SWITCH</button>
