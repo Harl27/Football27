@@ -67,10 +67,11 @@ Open the local URL printed by Vite.
 ```bash
 npm run build
 npm run test
+npm run test:e2e
 npm audit --audit-level=high
 ```
 
-GitHub Actions runs the production build, Vitest career tests and a dependency vulnerability check.
+GitHub Actions runs the production build, Rapier asset verification, Vitest tests, Playwright browser smoke tests and a dependency vulnerability check.
 
 ## Current limitations and remaining work
 
