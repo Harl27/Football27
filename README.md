@@ -100,3 +100,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added half-time and full-time statistics for shots, passes, successful user tackles and goalkeeper saves.
 - Added selected-club names to the scoreboard and full-time result.
 
+
+- Added a clean title screen with a PLAY NOW entry into the pre-match setup.
