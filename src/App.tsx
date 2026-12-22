@@ -596,7 +596,7 @@ export default function App() {
         if(scoredForHome||scoredForAway){
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
-          ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;
+          ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
           selectedGreenIndex=0;footballer.root.add(selectionMarker);footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
           teammate.root.position.set(-13,0,7);
           extraTeammates[0].root.position.set(-18,0,-13);
