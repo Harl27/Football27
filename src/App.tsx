@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { createFootballer, updateFootballer, type PlayerAnimation } from './footballer';
 
 type View = 'broadcast' | 'wide' | 'corner';
 
@@ -225,6 +226,8 @@ export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
+  const [playerAnimation,setPlayerAnimation] = useState<PlayerAnimation>('idle');
+  const animationRef = useRef<PlayerAnimation>('idle');
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -251,6 +254,9 @@ export default function App() {
     sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100;
     scene.add(sun);
     const stadium=createStadium(scene);
+    const footballer=createFootballer();
+    scene.add(footballer.group);
+    const clock=new THREE.Clock();
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -281,6 +287,7 @@ export default function App() {
     let frame=0;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
+      updateFootballer(footballer,animationRef.current,clock.elapsedTime);
       renderer.render(scene,camera);
     };
     animate();
@@ -304,6 +311,7 @@ export default function App() {
   },[]);
 
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
+  const changeAnimation=(a:PlayerAnimation)=>{animationRef.current=a;setPlayerAnimation(a);};
   return <main className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>STADIUM DEVELOPMENT · MILESTONE 01</small></div></div>
@@ -312,6 +320,10 @@ export default function App() {
     <section className="stage">
       <div className="stage-label"><span>01 / STADIUM</span><b>THE HOME GROUND</b></div>
       <div className="viewport" ref={mountRef}/>
+      <div className="player-controls">
+        <span>PLAYER ANIMATION</span>
+        {(['idle','walking','running','sprinting','turning','kicking','passing','shooting'] as PlayerAnimation[]).map(a=><button key={a} className={playerAnimation===a?'active':''} onClick={()=>changeAnimation(a)}>{a.toUpperCase()}</button>)}
+      </div>
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
