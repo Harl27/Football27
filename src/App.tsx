@@ -605,8 +605,12 @@ export default function App() {
         ballState.owner='loose';ballState.flight=0;ballState.passTarget=undefined;ballState.velocity.set(0,0,0);ballState.carrierIndex=0;
       }
       if(!pausedRef.current&&!matchFinished){
-        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
-        animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
+        const awayKeeperMode=updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave);
+        animateFootballer(goalkeeper,awayKeeperMode,elapsed);
+        if(goalkeeperSave.remaining>0) goalkeeper.root.position.y=.28;
+        const homeKeeperMode=updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave);
+        animateFootballer(homeGoalkeeper,homeKeeperMode,elapsed);
+        if(homeGoalkeeperSave.remaining>0) homeGoalkeeper.root.position.y=.28;
         animateFootballer(greenOutfieldPlayers[selectedGreenIndex]??footballer, animationRef.current, elapsed);
       }
       renderer.render(scene,camera);
