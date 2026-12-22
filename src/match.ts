@@ -22,7 +22,7 @@ export function updateControlledPlayer(
  const activeOpponent=defenders[ballState.carrierIndex??0]??opponent;
  const activeTeammate=teammates[ballState.carrierIndex??teammates.indexOf(teammate)]??teammate;
 
- const support=new THREE.Vector3(rig.root.position.x-7,0,rig.root.position.z+5);
+ const support=new THREE.Vector3(rig.root.position.x+(rig.root.position.x>15?5:-7),0,rig.root.position.z+5);
  support.x=THREE.MathUtils.clamp(support.x,-47,47);
  support.z=THREE.MathUtils.clamp(support.z,-29,29);
  teammate.root.position.lerp(support,Math.min(1,dt*1.7));
