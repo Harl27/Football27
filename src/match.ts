@@ -18,7 +18,7 @@ export function updateControlledPlayer(
  rig.root.position.x=THREE.MathUtils.clamp(rig.root.position.x,-49,49);
  rig.root.position.z=THREE.MathUtils.clamp(rig.root.position.z,-31,31);
  if(moving) rig.root.rotation.y=Math.atan2(move.z,move.x);
- const mode:PlayerAnimation=moving?(input.sprint?'sprinting':'running'):'idle';
+ let mode:PlayerAnimation=moving?(input.sprint?'sprinting':'running'):'idle';
  const activeOpponent=defenders[ballState.carrierIndex??0]??opponent;
  const activeTeammate=teammates[ballState.carrierIndex??teammates.indexOf(teammate)]??teammate;
 
@@ -49,7 +49,7 @@ export function updateControlledPlayer(
  const facing=new THREE.Vector3(Math.cos(rig.root.rotation.y),0,Math.sin(rig.root.rotation.y));
  const userFoot=rig.root.position.clone().addScaledVector(facing,.82);
 
- if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user'; }
+ if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';mode='tackling'; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   let receiver=teammate,bestScore=Infinity;
   teammates.forEach(candidate=>{
