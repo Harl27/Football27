@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFootballer, updateFootballer, type PlayerAnimation } from './footballer';
 
-type View = 'broadcast' | 'wide' | 'corner';
+type View = 'broadcast' | 'wide' | 'corner' | 'player';
 
 function makeLabelTexture(text: string, color: string) {
   const canvas = document.createElement('canvas');
@@ -262,6 +262,7 @@ export default function App() {
     let dragging=false, lastX=0,lastY=0;
     let theta=0.62, phi=1.05, radius=150;
     const target=new THREE.Vector3(0,7,0);
+    let playerView=false;
     const updateCamera=()=>{
       const x=target.x+radius*Math.sin(phi)*Math.sin(theta);
       const y=target.y+radius*Math.cos(phi);
@@ -272,7 +273,7 @@ export default function App() {
     const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
     const move=(e:PointerEvent)=>{if(!dragging)return;theta-=(e.clientX-lastX)*0.006;phi=Math.max(0.32,Math.min(1.45,phi+(e.clientY-lastY)*0.004));lastX=e.clientX;lastY=e.clientY;updateCamera();};
     const up=()=>{dragging=false;};
-    const wheel=(e:WheelEvent)=>{radius=Math.max(95,Math.min(230,radius+e.deltaY*0.08));updateCamera();};
+    const wheel=(e:WheelEvent)=>{radius=Math.max(playerView?3.2:95,Math.min(230,radius+e.deltaY*0.08));updateCamera();};
     renderer.domElement.addEventListener('pointerdown',down);
     renderer.domElement.addEventListener('pointermove',move);
     renderer.domElement.addEventListener('pointerup',up);
@@ -293,9 +294,9 @@ export default function App() {
     animate();
 
     (mount as any).__setView=(v:View)=>{
-      if(v==='broadcast'){theta=0.62;phi=1.05;radius=150;}
-      if(v==='wide'){theta=0.0;phi=0.92;radius=205;}
-      if(v==='corner'){theta=1.18;phi=0.82;radius=135;}
+      playerView=v==='player';
+      if(v==='player'){target.set(0,1.05,0);theta=0.55;phi=1.22;radius=6.2;}
+      else {target.set(0,7,0);if(v==='broadcast'){theta=0.62;phi=1.05;radius=150;}if(v==='wide'){theta=0.0;phi=0.92;radius=205;}if(v==='corner'){theta=1.18;phi=0.82;radius=135;}}
       updateCamera();
     };
     return ()=>{
@@ -328,6 +329,7 @@ export default function App() {
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
+        <button className={view==='player'?'active':''} onClick={()=>changeView('player')}>PLAYER</button>
       </div>
       {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Explore the stadium</b><span>Drag to rotate · Scroll or pinch to zoom · Choose a camera preset</span></div>}
     </section>
