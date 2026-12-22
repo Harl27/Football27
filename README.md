@@ -105,3 +105,11 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a clean title screen with a PLAY NOW entry into the pre-match setup.
 
 - Opposition outfield players can now tackle and take possession from a green-team ball carrier, with a short cooldown to prevent frame-by-frame repeated steals. AI tackles are shown in match feedback and the match statistics.
+
+
+## Career mode
+- Added a game-mode menu with Kick Off and Career Mode.
+- Career saves are stored locally in the browser and can be continued after reloading the game.
+- New careers start with an original fictional club, an 18-player squad, a transfer budget and a six-club league table.
+- Career hub includes squad management, formation selection, player sales, a transfer market, league standings and recent results.
+- Playing the next fixture uses the career club and its next scheduled opponent; full-time results update the league table, week, season and budget.
