@@ -489,6 +489,12 @@ export default function App() {
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
+        if(ownerBeforeUpdate!=='opponent' && ballState.owner==='opponent'){
+          const redCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
+          let nearestIndex=0,nearestDistance=Infinity;
+          greenOutfieldPlayers.forEach((player,index)=>{const distance=player.root.position.distanceTo(redCarrier.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestIndex=index;}});
+          selectedGreenIndex=nearestIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);
+        }
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
