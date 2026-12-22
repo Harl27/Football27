@@ -213,3 +213,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Players can choose separate home and opposition clubs before kickoff.
 - Outfield kits update to each selected club's original colour, and the selected club names appear on the pre-match screen and scoreboard.
 - The same club cannot be selected for both sides.
+
+
+## Milestone 47 — Original club crests
+- Added simple original shield-style crests to the pre-match club selection panel.
+- Crest colours and initials are generated from each selected fictional club, with no real-world logos.
