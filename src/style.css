@@ -85,3 +85,9 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .stamina-hud i{display:block;height:100%;background:linear-gradient(90deg,#e6c35e,#9ce5b5);transition:width .12s linear}
 .stamina-hud b{font-variant-numeric:tabular-nums;color:#a4edbf;min-width:28px;text-align:right}
 @media(max-width:700px){.stamina-hud{top:147px;padding:5px 8px;gap:6px;font-size:7px}.stamina-hud>div{width:66px}}
+
+.shot-power-hud{position:absolute;z-index:4;left:50%;top:148px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:6px 10px;background:#07140fe8;border:1px solid #e5c56c66;backdrop-filter:blur(8px);font-size:8px;letter-spacing:1px;color:#f0e5c3;white-space:nowrap}
+.shot-power-hud>div{width:92px;height:6px;background:#514a35;overflow:hidden}
+.shot-power-hud i{display:block;height:100%;background:linear-gradient(90deg,#e5c56c,#e76e50)}
+.shot-power-hud b{font-variant-numeric:tabular-nums;color:#f1d77d;min-width:28px;text-align:right}
+@media(max-width:700px){.shot-power-hud{top:176px;padding:5px 8px;gap:6px;font-size:7px}.shot-power-hud>div{width:66px}}
