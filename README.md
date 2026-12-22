@@ -23,7 +23,7 @@ An original, browser-based 3D football game inspired by the feel of mobile footb
 - CPU passing, shooting, pressing, tackling and simplified fouls.
 - Basic offside decisions and possession changes.
 - Goal detection, score, match clock, half-time, full-time and match statistics.
-- Throw-ins, goal kicks, corners and possession restarts.
+- Throw-ins, goal kicks, corners, penalty kicks for penalty-area fouls and possession restarts.
 - Goalkeeper tracking and lateral save animations, plus short team goal celebrations.
 - Stamina and shot-power HUD indicators.
 
