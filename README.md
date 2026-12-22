@@ -26,10 +26,8 @@ npm run build
 npm run preview
 ```
 
-## Deploy free
-Push the project to GitHub, then create a Cloudflare Pages project connected to that repository.
-- Build command: `npm run build`
-- Build output directory: `dist`
+## Deployment status
+Deployment is intentionally deferred until the game is complete and tested. Keep development on the draft pull request; do not publish the current prototype.
 
 ## Current limitations
 This is the first stadium milestone, not a complete football game. The crowd is procedural low-poly geometry, not individually animated spectators. The stands and goals are original procedural meshes. Rapier is not included yet because this milestone has no gameplay physics. No external 3D assets are required.
