@@ -18,7 +18,7 @@ export class GameAudio {
  }
  setEnabled(enabled:boolean){
   this.enabled=enabled;
-  if(this.master&&this.context)this.master.gain.setTargetAtTime(enabled?.28:0,this.context.currentTime,.04);
+  if(this.master&&this.context)this.master.gain.setTargetAtTime(enabled ? 0.28 : 0,this.context.currentTime,.04);
   if(enabled)this.unlock();
  }
  private tone(frequency:number,duration:number,wave:OscillatorType='sine',volume=.12,delay=0){
