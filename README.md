@@ -74,6 +74,7 @@ This remains an early gameplay prototype, not a complete match. Passing and shoo
 ## Milestone 06 — Goalkeeper prototype
 - Added an opposition goalkeeper positioned in front of the goal.
 - The goalkeeper tracks the ball laterally across the goal mouth when it approaches the penalty area.
+- Forward movement and shooting now align with the pitch's goal direction.
 - The keeper recentres when the ball is further away.
 - Added a distinct blue goalkeeper kit.
 - Restored the match controller module after a malformed file caused automated build failures.
