@@ -136,3 +136,10 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 36 — Attacking support runs
 - Supporting green players adjust their positions when the controlled player enters the attacking third.
 - Wide support players push forward into more advanced passing lanes, while deeper players retain their formation spacing.
+
+
+## Milestone 37 — Player stamina
+- Added a stamina meter for the currently controlled player.
+- Sprinting while moving drains stamina; stopping sprinting allows it to recover.
+- Sprint speed is automatically disabled when stamina is exhausted and becomes available again as stamina recovers.
+- The meter is displayed in the match HUD and adapts to narrow mobile screens.
