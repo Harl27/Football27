@@ -227,6 +227,7 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [animation,setAnimation] = useState<PlayerAnimation>('idle');
+  const animationRef = useRef<PlayerAnimation>('idle');
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -286,7 +287,7 @@ export default function App() {
     let frame=0;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
-      animateFootballer(footballer, animation, clock.getElapsedTime());
+      animateFootballer(footballer, animationRef.current, clock.getElapsedTime());
       renderer.render(scene,camera);
     };
     animate();
@@ -307,7 +308,7 @@ export default function App() {
       renderer.dispose();mount.removeChild(renderer.domElement);
       stadium.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});
     };
-  },[animation]);
+  },[]);
 
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
@@ -318,7 +319,7 @@ export default function App() {
     <section className="stage">
       <div className="stage-label"><span>02 / PLAYER RIG</span><b>FIRST TEAM FOOTBALLER</b></div>
       <div className="viewport" ref={mountRef}/>
-      <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>setAnimation(mode)}>{mode.toUpperCase()}</button>)}</div>
+      <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>{animationRef.current=mode;setAnimation(mode)}}>{mode.toUpperCase()}</button>)}</div>
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
