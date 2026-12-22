@@ -26,3 +26,8 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .footer{height:25px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;color:#789187;font-size:8px;letter-spacing:1.1px}
 .footer div{display:flex;align-items:center;gap:8px;color:#b2c8bb}
 @media(max-width:600px){.app{padding:8px;gap:8px}.topbar{height:43px}.brand-mark{width:30px;height:30px;font-size:22px}.brand strong{font-size:20px}.brand small{font-size:7px}.status{font-size:7px}.stage-label{top:10px;left:10px}.stage-label b{font-size:17px}.view-controls{right:7px;top:7px;gap:3px}.view-controls button{padding:8px 7px;font-size:8px}.hint{left:8px;bottom:8px}.footer{font-size:7px;letter-spacing:.5px}}
+
+.player-controls{position:absolute;z-index:3;left:16px;right:16px;top:62px;display:flex;flex-wrap:wrap;gap:5px;max-width:520px}
+.player-controls span{width:100%;font-size:8px;letter-spacing:1.2px;color:#d7eee2;text-shadow:0 1px 5px #000}
+.player-controls button{padding:7px 9px;font-size:8px}
+@media(max-width:600px){.player-controls{left:8px;right:8px;top:53px;max-width:calc(100% - 16px);gap:3px}.player-controls button{padding:6px 7px;font-size:7px}.hint{max-width:60vw}}
