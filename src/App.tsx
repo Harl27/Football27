@@ -441,6 +441,7 @@ export default function App() {
     let oppositionPassTimer=0;
     let oppositionPassIndex=0;
     let oppositionShotCooldown=0;
+    let tackleAnimationTimer=0;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -483,7 +484,10 @@ export default function App() {
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
-        animationRef.current=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers);
+        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers);
+        if(nextAnimation==='tackling'){tackleAnimationTimer=.38;animationRef.current='tackling';}
+        else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
+        else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
