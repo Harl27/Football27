@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type PlayerAnimation = 'idle' | 'walking' | 'running' | 'sprinting' | 'turning' | 'kicking' | 'passing' | 'shooting';
+export type PlayerAnimation = 'idle' | 'walking' | 'running' | 'sprinting' | 'turning' | 'kicking' | 'passing' | 'shooting' | 'tackling';
 export interface FootballerRig {
   root: THREE.Group; hips: THREE.Group; spine: THREE.Group; head: THREE.Group;
   leftArm: THREE.Group; rightArm: THREE.Group; leftForearm: THREE.Group; rightForearm: THREE.Group; leftHand: THREE.Group; rightHand: THREE.Group;
@@ -91,7 +91,13 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
  r.rightHand.rotation.x=Math.sin(time*speed-.4)*.08;
  r.leftFoot.rotation.x=-r.leftShin.rotation.x*.35;
  r.rightFoot.rotation.x=-r.rightShin.rotation.x*.35;
- if(mode==='kicking'||mode==='shooting'||mode==='passing') {
+ if(mode==='tackling'){
+  r.spine.rotation.x=.32;
+  r.leftThigh.rotation.x=-.78;r.rightThigh.rotation.x=.42;
+  r.leftShin.rotation.x=.38;r.rightShin.rotation.x=-.12;
+  r.leftArm.rotation.x=-.62;r.rightArm.rotation.x=.48;
+  r.leftForearm.rotation.x=-.5;r.rightForearm.rotation.x=-.25;
+ } else if(mode==='kicking'||mode==='shooting'||mode==='passing') {
   const cycle=(time*1.35)%5.2;
   const active=cycle<.95;
   const phase=active?cycle/.95:0;
