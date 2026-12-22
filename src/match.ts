@@ -75,7 +75,7 @@ export function updateControlledPlayer(
   ballState.owner='loose'; ballState.kind='shot'; ballState.flight=.62;ballState.lastTouch='user';
   ballState.from.copy(ball.position);
   ballState.to.copy(rig.root.position).addScaledVector(facing,56);
-  ballState.to.x=THREE.MathUtils.clamp(ballState.to.x,-54,54);
+  ballState.to.x=THREE.MathUtils.clamp(ballState.to.x,-58,58);
  }
  if(ballState.flight>0) {
   ballState.flight=Math.max(0,ballState.flight-dt);
