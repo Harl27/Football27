@@ -28,3 +28,14 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 @media(max-width:600px){.app{padding:8px;gap:8px}.topbar{height:43px}.brand-mark{width:30px;height:30px;font-size:22px}.brand strong{font-size:20px}.brand small{font-size:7px}.status{font-size:7px}.stage-label{top:10px;left:10px}.stage-label b{font-size:17px}.view-controls{right:7px;top:7px;gap:3px}.view-controls button{padding:8px 7px;font-size:8px}.hint{left:8px;bottom:8px}.footer{font-size:7px;letter-spacing:.5px}}
 
 .animation-controls{position:absolute;z-index:4;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:62%}.animation-controls button{padding:8px 9px;font-size:8px}.animation-controls button.active{background:#e4c76b;color:#17251c;border-color:#e4c76b}@media(max-width:700px){.animation-controls{top:54px;left:8px;right:8px;transform:none;max-width:none;justify-content:flex-start;gap:3px}.animation-controls button{padding:6px 7px;font-size:7px}.view-controls{top:auto;bottom:8px;right:8px}}
+/* On-screen controls for touch devices */
+.touch-controls{position:absolute;z-index:5;left:16px;right:16px;bottom:62px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.move-pad,.action-pad{display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+.move-pad>div{display:flex;gap:5px}
+.move-pad button{width:42px;height:38px;padding:0;font-size:15px;background:#081b15c9;border-color:#a9cdb577;touch-action:none}
+.action-pad{display:grid;grid-template-columns:repeat(2,auto);align-items:end;gap:6px}
+.action-pad button{min-width:56px;height:38px;padding:0 9px;font-size:8px;touch-action:none}
+.action-pad .shoot{background:#b93e37e8;border-color:#ed9a8f}
+.action-pad .pass{background:#d5b64ee8;color:#1b2116;border-color:#e8d68b}
+@media(min-width:701px){.touch-controls{opacity:.75}.move-pad button{width:36px;height:32px}}
+@media(max-width:700px){.touch-controls{left:8px;right:8px;bottom:56px}.move-pad button{width:36px;height:32px}.action-pad button{height:34px;min-width:52px}.hint{bottom:8px;max-width:48vw;left:50%;transform:translateX(-50%);padding:7px 25px 7px 9px}.hint b{font-size:9px}.hint span{font-size:7px}}
