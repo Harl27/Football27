@@ -354,6 +354,15 @@ export default function App() {
       }
     });
     scene.add(homeGoalkeeper.root);
+    const allOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves,opponent,...extraOpponents,...redReserves];
+    const resolvePlayerSpacing=(players:typeof footballer[])=>{
+      for(let i=0;i<players.length;i++) for(let j=i+1;j<players.length;j++){
+        const a=players[i].root.position,b=players[j].root.position;
+        const dx=b.x-a.x,dz=b.z-a.z,distance=Math.hypot(dx,dz),minimum=1.12;
+        if(distance>0.001&&distance<minimum){const push=(minimum-distance)*.32/distance;a.x-=dx*push;a.z-=dz*push;b.x+=dx*push;b.z+=dz*push;}
+      }
+      players.forEach(player=>{player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-49,49);player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,-31,31);});
+    };
     const goalkeeper=createFootballer();
     goalkeeper.root.name='Opposition goalkeeper';
     goalkeeper.root.position.set(50.5,0,0);
@@ -517,6 +526,11 @@ export default function App() {
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
+      resolvePlayerSpacing(allOutfieldPlayers);
+      const carrier=ballState.owner==='user'?footballer:ballState.owner==='teammate'?teammate:ballState.owner==='opponent'?opponent:null;
+      const follow=carrier?carrier.root.position:matchBall.position;
+      target.lerp(new THREE.Vector3(follow.x,4.2,follow.z),Math.min(1,dt*1.8));
+      updateCamera();
       tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
       tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
       if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
