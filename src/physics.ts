@@ -4,7 +4,7 @@ export type PhysicsVector={x:number;y:number;z:number};
 export interface RapierBallPhysics {
  launch(position:PhysicsVector,velocity:PhysicsVector):void;
  sync(position:PhysicsVector):void;
- step(dt:number):{position:PhysicsVector;velocity:PhysicsVector};
+ step(dt:number,gravity?:number):{position:PhysicsVector;velocity:PhysicsVector};
  dispose():void;
 }
 
@@ -49,7 +49,8 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
    ballBody.setLinvel({x:0,y:0,z:0},true);
    ballBody.setAngvel({x:0,y:0,z:0},true);
   },
-  step(dt){
+  step(dt,gravity=10.5){
+   world.gravity.y=-Math.max(0,gravity);
    world.timestep=Math.max(1/240,Math.min(dt,1/30));
    world.step();
    const p=ballBody.translation(),v=ballBody.linvel();
