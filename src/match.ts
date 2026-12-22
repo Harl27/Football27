@@ -69,6 +69,15 @@ export function updateControlledPlayer(
   ball.position.lerpVectors(ballState.from,ballState.to,t);
   ball.position.y=.34+Math.sin(Math.PI*t)*(ballState.kind==='pass'?.75:2.1);
   ball.rotation.x-=dt*10;
+  if(ballState.kind==='pass' && ballState.flight>0){
+   if(ballState.passTarget==='teammate' && ball.position.distanceTo(opponent.root.position)<1.15){
+    ballState.flight=0;ballState.owner='opponent';ballState.passTarget=undefined;
+   } else if(ballState.passTarget==='opponent' && ball.position.distanceTo(userFoot)<1.2){
+    ballState.flight=0;ballState.owner='user';ballState.passTarget=undefined;
+   } else if(ballState.passTarget==='opponent' && ball.position.distanceTo(mateFoot)<1.2){
+    ballState.flight=0;ballState.owner='teammate';ballState.passTarget=undefined;
+   }
+  }
   if(ballState.flight===0) {
    if(ballState.kind==='pass') ballState.owner=ballState.passTarget??'teammate';
    ballState.passTarget=undefined;
