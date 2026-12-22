@@ -256,8 +256,8 @@ export default function App() {
 
     const camera = new THREE.PerspectiveCamera(43,1,0.1,500);
     const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6));
-    renderer.shadowMap.enabled=true;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.innerWidth<700?1.15:1.5));
+    renderer.shadowMap.enabled=window.innerWidth>=700;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -431,6 +431,8 @@ export default function App() {
     window.addEventListener('keyup',keyUp);
     const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;input.kick=false;input.pass=false;input.tackle=false;};
     window.addEventListener('blur',clearInput);
+    const pauseWhenHidden=()=>{if(document.hidden&&matchStartedRef.current&&!matchFinished){pausedRef.current=true;setPaused(true);clearInput();}};
+    document.addEventListener('visibilitychange',pauseWhenHidden);
     const kickState={time:0,active:false,direction:new THREE.Vector3(0,0,1)};
     let controlStarted=false;
     let matchElapsed=0;
@@ -605,7 +607,7 @@ export default function App() {
     };
     return ()=>{
       cancelAnimationFrame(frame);ro.disconnect();
-      window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);
+      window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',pauseWhenHidden);
       controlsRef.current=null;switchPlayerRef.current=()=>{};
       renderer.domElement.removeEventListener('pointerdown',down);
       renderer.domElement.removeEventListener('pointermove',move);
