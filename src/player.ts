@@ -91,7 +91,6 @@ export function createFootballer(number=9):FootballerRig {
 }
 export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:number) {
  if(mode==='saving'){
-  r.root.position.y=.15;
   r.spine.rotation.x=-.28;
   r.leftArm.rotation.x=-.35;r.rightArm.rotation.x=-.35;
   r.leftArm.rotation.z=-1.15;r.rightArm.rotation.z=1.15;
