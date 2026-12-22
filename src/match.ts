@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean; shotPower?:number };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; blocked?:boolean };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -122,6 +122,18 @@ export function updateControlledPlayer(
    }
   }
   ball.rotation.x-=dt*10;
+  if(ballState.kind==='shot' && ballState.flight>0.05){
+   const blockers=ballState.lastTouch==='user'?defenders:teammates;
+   let blockerIndex=-1,closestBlock=1.05;
+   blockers.forEach((player,index)=>{
+    const distance=Math.hypot(ball.position.x-player.root.position.x,ball.position.z-player.root.position.z);
+    if(distance<closestBlock&&ball.position.y<2.15){closestBlock=distance;blockerIndex=index;}
+   });
+   if(blockerIndex>=0){
+    ballState.flight=0;ballState.owner='loose';ballState.velocity.set(0,0,0);
+    ballState.lastTouch=ballState.lastTouch==='user'?'opponent':'user';ballState.blocked=true;
+   }
+  }
   if(ballState.kind==='pass' && ballState.flight>0){
    if(ballState.passTarget==='teammate' && defenders.some(defender=>ball.position.distanceTo(defender.root.position)<1.15)){
     ballState.flight=0;ballState.owner='opponent';ballState.carrierIndex=defenders.findIndex(defender=>ball.position.distanceTo(defender.root.position)<1.15);ballState.passTarget=undefined;ballState.lastTouch='opponent';
