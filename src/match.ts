@@ -49,7 +49,7 @@ export function updateControlledPlayer(
  const facing=new THREE.Vector3(Math.cos(rig.root.rotation.y),0,Math.sin(rig.root.rotation.y));
  const userFoot=rig.root.position.clone().addScaledVector(facing,.82);
 
- if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';mode='tackling'; }
+ if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';mode='tackling'; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   let receiver=teammate,bestScore=Infinity;
   teammates.forEach(candidate=>{
@@ -105,7 +105,7 @@ export function updateControlledPlayer(
     const interceptorIndex=teammates.findIndex(player=>ball.position.distanceTo(player.root.position)<1.2);
     if(interceptorIndex>=0){
      ballState.flight=0;
-     if(teammates[interceptorIndex]===rig){ballState.owner='user';ballState.carrierIndex=0;}
+     if(teammates[interceptorIndex]===rig){ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);}
      else {ballState.owner='teammate';ballState.carrierIndex=interceptorIndex;}
      ballState.passTarget=undefined;ballState.lastTouch='user';
     }
@@ -123,9 +123,9 @@ export function updateControlledPlayer(
  if(ballState.owner==='teammate') {
   const carrierFacing=new THREE.Vector3(Math.cos(activeTeammate.root.rotation.y),0,Math.sin(activeTeammate.root.rotation.y));
   ball.position.copy(activeTeammate.root.position).addScaledVector(carrierFacing,.82); ball.position.y=.34;
-  if(ball.position.distanceTo(userFoot)<1.25){ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';}
+  if(ball.position.distanceTo(userFoot)<1.25){ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';}
  } else if(ballState.owner==='loose') {
-  if(ball.position.distanceTo(userFoot)<1.15){ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';}
+  if(ball.position.distanceTo(userFoot)<1.15){ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';}
   else {
    let nearestMateIndex=-1,nearestMateDistance=1.15;
    teammates.forEach((player,index)=>{if(player===rig)return;const distance=ball.position.distanceTo(player.root.position);if(distance<nearestMateDistance){nearestMateDistance=distance;nearestMateIndex=index;}});
@@ -139,7 +139,7 @@ export function updateControlledPlayer(
  } else if(ballState.owner==='opponent') {
   const opponentFacing=new THREE.Vector3(Math.cos(activeOpponent.root.rotation.y),0,Math.sin(activeOpponent.root.rotation.y));
   ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82); ball.position.y=.34;
-  if(ball.position.distanceTo(userFoot)<1.75 && input.tackle){ballState.owner='user';ballState.carrierIndex=0;}
+  if(ball.position.distanceTo(userFoot)<1.75 && input.tackle){ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';}
  }
  if(ballState.owner==='user') {
   ball.position.copy(userFoot); ball.position.y=.34;
