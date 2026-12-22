@@ -244,6 +244,8 @@ export default function App() {
   const halfTimeRef=useRef(false);
   const pausedRef=useRef(false);
   const [formation,setFormation] = useState<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
+  const [difficulty,setDifficulty] = useState<'EASY'|'NORMAL'|'HARD'>('NORMAL');
+  const difficultyRef=useRef<'EASY'|'NORMAL'|'HARD'>('NORMAL');
   const formationRef=useRef<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
   const matchStartedRef=useRef(false);
   const switchPlayerRef=useRef<()=>void>(()=>{});
@@ -457,6 +459,7 @@ export default function App() {
     let matchFinished=false;
     let oppositionPassTimer=0;
     let oppositionShotCooldown=0;
+    const difficultyScale={EASY:.82,NORMAL:1,HARD:1.18};
     let tackleAnimationTimer=0;
     let noticeRemaining=0;
     let halfTimeRemaining=0;
@@ -508,7 +511,7 @@ export default function App() {
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
-        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers);
+        const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current]);
         if(nextAnimation==='tackling'){tackleAnimationTimer=.38;animationRef.current='tackling';}
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
@@ -538,8 +541,8 @@ export default function App() {
             ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
             ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
-            oppositionShotCooldown=4.5;oppositionPassTimer=0;
-          } else if(oppositionPassTimer>2.8){
+            oppositionShotCooldown=4.5/difficultyScale[difficultyRef.current];oppositionPassTimer=0;
+          } else if(oppositionPassTimer>2.8/difficultyScale[difficultyRef.current]){
             let receiverIndex=-1,bestPassScore=Infinity;
             redOutfieldPlayers.forEach((candidate,index)=>{
               if(index===(ballState.carrierIndex??0)) return;
@@ -619,7 +622,7 @@ export default function App() {
             : matchBall.position.clone().add(new THREE.Vector3(8+Math.floor(index/2)*3,0,lane*(8+Math.floor(index/2)*4)));
           destination.x=THREE.MathUtils.clamp(destination.x,-46,46);destination.z=THREE.MathUtils.clamp(destination.z,-29,29);
           const delta=destination.sub(player.root.position);
-          if(delta.length()>1.2){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.05*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
+          if(delta.length()>1.2){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.05*difficultyScale[difficultyRef.current]*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
       } else if(!controlStarted){
@@ -743,6 +746,7 @@ export default function App() {
           <strong>DLS <em>27</em></strong>
           <span className="pre-match-subtitle">11-A-SIDE · EXHIBITION MATCH</span>
           <div className="pre-match-teams"><b>GREEN UNITED</b><span>VS</span><b>RED ATHLETIC</b></div>
+          <div className="difficulty-picker"><span>CPU DIFFICULTY</span><div>{(['EASY','NORMAL','HARD'] as const).map(option=><button key={option} className={difficulty===option?'active':''} onClick={()=>{difficultyRef.current=option;setDifficulty(option);}}>{option}</button>)}</div></div>
           <div className="formation-picker"><span>YOUR FORMATION</span><div>
             {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} key={option} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
           </div></div>
