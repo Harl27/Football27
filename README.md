@@ -1,4 +1,4 @@
-# FOOTBALL27 — Stadium + First Rigged Player (Milestone 02)
+# FOOTBALL27 — Stadium, Rigged Player + Ball (Milestone 03)
 
 A browser-based Three.js stadium environment built from original procedural geometry.
 
@@ -45,5 +45,13 @@ This is the first stadium milestone, not a complete football game. The crowd is 
 - Kept the original stadium and camera controls.
 - The player is procedural geometry and requires no paid external model assets.
 
+## Milestone 03 — Player and ball interaction
+- Added a separate reusable match-ball module with a textured-looking panel layout.
+- Walking, running and sprinting modes now move the ball with the player.
+- Passing, kicking and shooting modes preview a travelling ball arc.
+- Added simple hand and finger geometry to the player rig.
+- Timed the kicking pose to the ball's launch cycle.
+- Added a GitHub Actions build check for TypeScript and Vite.
+
 ## Known limitations
-This is the first procedural character pass, not a photorealistic player or a motion-captured animation set. The animation states are procedural previews. Foot contact, detailed hands, ball interaction and match gameplay remain future work.
+The player is still a procedural low-poly model, not a photorealistic or motion-captured asset. Ball trajectories are scripted previews rather than physics-based passes or shots. There is no opponent, goalkeeper, possession system or match gameplay yet.
