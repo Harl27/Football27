@@ -112,3 +112,13 @@ This is a small-sided team-play prototype, not a complete 5-a-side match: the go
 
 ### Current limitations
 The match clock is a short prototype timer, not a full 90-minute simulation. Goal detection is geometric and does not yet model posts, crossbar rebounds, offside, fouls or referee decisions. The restart is an immediate positional reset rather than a full kickoff animation. The opponent team still uses simple movement rather than a complete tactical AI system.
+
+
+## Milestone 10 — Opposition attacking and support behaviour
+- Opposition ball-carrier now advances toward the user's goal rather than simply retreating from the controlled player.
+- When pressured closely, the carrier attempts a lateral escape route.
+- The two additional opposition players now occupy staggered support/defensive lanes instead of converging on the exact same ball position.
+- Opposition possession can trigger a timed pass to one of its supporting players; ball flight records which side should receive the pass.
+
+### Current limitations
+The opposition passing logic is intentionally lightweight: it uses a fixed delay and alternates between two receivers rather than evaluating pressure, passing lanes or player attributes. There is no interception trajectory, tactical formation engine, collision system or realistic ball physics yet. These behaviours are groundwork for a more complete team AI system.
