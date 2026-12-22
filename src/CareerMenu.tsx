@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   CAREER_CLUBS, buyPlayer, getNextOpponent, getTransferTargets, sellPlayer,
-  sortedTable, updateCareerFormation, type CareerSave
+  sortedTable, trainPlayer, updateCareerFormation, type CareerSave
 } from './career';
 
 type Props={
@@ -39,6 +39,7 @@ export default function CareerMenu({save,onSave,onStart,onPlay,onBack}:Props){
   if(next){onSave(next);setNotice('Player sold.');}
   else setNotice('Keep at least 11 players in your squad.');
  };
+ const train=(id:string)=>{const next=trainPlayer(save,id);if(next){onSave(next);const player=next.squad.find(item=>item.id===id);setNotice(player?player.name+' improved to '+player.rating+'.':'Training complete.');}else setNotice('Training costs £250k; player must be below 95 rating.');};
  return <div className="career-overlay"><div className="career-panel">
   <div className="career-header"><div><span className="career-kicker">CAREER MODE</span><strong>{save.club.toUpperCase()}</strong><small>SEASON {save.season} · WEEK {save.week}</small></div><b>{money(save.budget)}</b></div>
   <nav className="career-tabs">
@@ -53,7 +54,7 @@ export default function CareerMenu({save,onSave,onStart,onPlay,onBack}:Props){
   </div>}
   {tab==='squad'&&<div className="career-listing">
    <div className="career-toolbar"><span>FIRST-TEAM SQUAD · {save.squad.length} PLAYERS</span><select value={save.formation} onChange={event=>onSave(updateCareerFormation(save,event.target.value as CareerSave['formation']))}><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option></select></div>
-   {save.squad.slice().sort((a,b)=>b.rating-a.rating).map(player=><div className="career-player" key={player.id}><b>{player.rating}</b><span><strong>{player.name}</strong><small>{player.position} · AGE {player.age} · #{player.number}</small></span><small>{money(player.value)}</small><button disabled={save.squad.length<=11} onClick={()=>sell(player.id)}>SELL</button></div>)}
+   {save.squad.slice().sort((a,b)=>b.rating-a.rating).map(player=><div className="career-player" key={player.id}><b>{player.rating}</b><span><strong>{player.name}</strong><small>{player.position} · AGE {player.age} · #{player.number}</small></span><small>{money(player.value)}</small><button disabled={player.rating>=95||save.budget<250000} onClick={()=>train(player.id)}>TRAIN</button><button disabled={save.squad.length<=11} onClick={()=>sell(player.id)}>SELL</button></div>)}
   </div>}
   {tab==='transfers'&&<div className="career-listing">
    <div className="career-toolbar"><span>TRANSFER MARKET · {targets.length} AVAILABLE</span><b>{money(save.budget)}</b></div>
