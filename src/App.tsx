@@ -6,6 +6,8 @@ import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type Match
 
 type View = 'broadcast' | 'wide' | 'corner';
 type TouchControlKey = 'forward'|'backward'|'left'|'right'|'sprint'|'kick'|'pass'|'tackle';
+const CLUBS=[{name:'Green United',color:'#176b50'},{name:'Red Athletic',color:'#b83b36'},{name:'Blue City',color:'#2865b8'},{name:'Gold County',color:'#c79a32'},{name:'Violet Town',color:'#7547a5'},{name:'Coastal FC',color:'#168b9a'}] as const;
+type ClubName=typeof CLUBS[number]['name'];
 const FORMATION_OFFSETS={
   '4-3-3':[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]],
   '4-4-2':[[-16,-25],[-16,-8],[-16,8],[-16,25],[-38,-18],[-38,18]],
@@ -235,6 +237,10 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
+  const [homeClub,setHomeClub]=useState<ClubName>('Green United');
+  const [awayClub,setAwayClub]=useState<ClubName>('Red Athletic');
+  const homeClubRef=useRef<ClubName>('Green United');
+  const awayClubRef=useRef<ClubName>('Red Athletic');
   const [stamina,setStamina] = useState(100);
   const [shotPowerDisplay,setShotPowerDisplay] = useState(0);
   const [matchSeconds,setMatchSeconds] = useState(90);
@@ -378,6 +384,18 @@ export default function App() {
     });
     const redOutfieldPlayers=[opponent,...extraOpponents,...redReserves];
     const greenOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves];
+    const applyTeamKits=(home:ClubName,away:ClubName)=>{
+      const homeColor=CLUBS.find(club=>club.name===home)?.color??'#176b50';
+      const awayColor=CLUBS.find(club=>club.name===away)?.color??'#b83b36';
+      const recolor=(players:typeof footballer[],color:string)=>players.forEach(player=>player.root.traverse(object=>{
+        if(object instanceof THREE.Mesh){
+          const materials=Array.isArray(object.material)?object.material:[object.material];
+          materials.forEach(material=>{if(material.name==='team-kit-shirt'&&'color' in material)(material as THREE.MeshStandardMaterial).color.set(color);});
+        }
+      }));
+      recolor(greenOutfieldPlayers,homeColor);recolor(redOutfieldPlayers,awayColor);
+    };
+    applyTeamKits(homeClubRef.current,awayClubRef.current);
     let selectedGreenIndex=0;
     const selectionMarker=new THREE.Mesh(new THREE.RingGeometry(.56,.72,32),new THREE.MeshBasicMaterial({color:'#f3d66d',side:THREE.DoubleSide,transparent:true,opacity:.9}));
     selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.y=.045;
@@ -747,6 +765,7 @@ export default function App() {
     };
     animate();
 
+    (mount as any).__setTeams=applyTeamKits;
     (mount as any).__setView=(v:View)=>{
       if(v==='broadcast'){theta=0.62;phi=1.05;radius=150;}
       if(v==='wide'){theta=0.0;phi=0.92;radius=205;}
@@ -781,16 +800,18 @@ export default function App() {
   },[]);
 
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
+  const changeHomeClub=(club:ClubName)=>{homeClubRef.current=club;setHomeClub(club);(mountRef.current as any)?.__setTeams?.(club,awayClubRef.current);};
+  const changeAwayClub=(club:ClubName)=>{awayClubRef.current=club;setAwayClub(club);(mountRef.current as any)?.__setTeams?.(homeClubRef.current,club);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 39</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 46</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>39 / CHARGED SHOOTING</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>46 / CLUB SELECTION</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
-      <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
+      <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
@@ -799,7 +820,7 @@ export default function App() {
           <span className="pre-match-kicker">FOOTBALL27 PRESENTS</span>
           <strong>DLS <em>27</em></strong>
           <span className="pre-match-subtitle">11-A-SIDE · EXHIBITION MATCH</span>
-          <div className="pre-match-teams"><b>GREEN UNITED</b><span>VS</span><b>RED ATHLETIC</b></div>
+          <div className="club-picker"><label>YOUR CLUB<select value={homeClub} onChange={event=>changeHomeClub(event.target.value as ClubName)}>{CLUBS.map(club=><option key={club.name} value={club.name} disabled={club.name===awayClub}>{club.name}</option>)}</select></label><label>OPPOSITION<select value={awayClub} onChange={event=>changeAwayClub(event.target.value as ClubName)}>{CLUBS.map(club=><option key={club.name} value={club.name} disabled={club.name===homeClub}>{club.name}</option>)}</select></label></div><div className="pre-match-teams"><b>{homeClub.toUpperCase()}</b><span>VS</span><b>{awayClub.toUpperCase()}</b></div>
           <div className="difficulty-picker"><span>CPU DIFFICULTY</span><div>{(['EASY','NORMAL','HARD'] as const).map(option=><button key={option} className={difficulty===option?'active':''} onClick={()=>{difficultyRef.current=option;setDifficulty(option);}}>{option}</button>)}</div></div>
           <div className="formation-picker"><span>YOUR FORMATION</span><div>
             {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} key={option} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
