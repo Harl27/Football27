@@ -355,7 +355,7 @@ export default function App() {
     const selectionMarker=new THREE.Mesh(new THREE.RingGeometry(.56,.72,32),new THREE.MeshBasicMaterial({color:'#f3d66d',side:THREE.DoubleSide,transparent:true,opacity:.9}));
     selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.y=.045;
     greenOutfieldPlayers[0].root.add(selectionMarker);
-    switchPlayerRef.current=()=>{selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
+    switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const homeGoalkeeper=createLiteFootballer();
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
@@ -609,7 +609,7 @@ export default function App() {
             opponent.root.position.set(1.8,0,0);opponent.root.rotation.y=Math.PI;
             matchBall.position.set(2.62,.34,0);
           } else {
-            ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';
+            ballState.owner='user';ballState.carrierIndex=selectedGreenIndex;ballState.lastTouch='user';
             footballer.root.position.set(-1.8,0,0);matchBall.position.set(-.98,.34,0);
           }
           goalkeeperSave.remaining=0;homeGoalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;homeGoalkeeper.root.rotation.z=0;homeGoalkeeper.root.position.y=0;
