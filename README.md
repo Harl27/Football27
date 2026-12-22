@@ -156,3 +156,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Releasing the control launches the shot with power-dependent speed and lift.
 - Added a live shot-power meter so the player can judge the charge before releasing.
 - The control supports keyboard and pointer/touch input, including cancellation when focus is lost.
+
+
+## Milestone 37 — Restart possession
+- Throw-in-like, goal-kick-like and corner-like restarts now award possession to the side that did not touch the ball last.
+- The nearest player on the receiving team is moved into the restart position and becomes the ball carrier.
