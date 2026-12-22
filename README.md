@@ -179,3 +179,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - The defensive line advances and retreats with the ball while the wider players adjust their lanes toward the ball side.
 - When Red Athletic have possession, reserve players move into support positions around their carrier instead of all collapsing toward the ball.
 - Movement remains difficulty-scaled and respects pitch boundaries.
+
+
+## Milestone 42 — Outfield shot blocks
+- Defenders can now block shots while the ball is travelling through the outfield.
+- The defending team is selected from the side that did not take the shot, and blocks are limited to reachable, low shots near a player.
+- A short SHOT BLOCKED notice gives feedback when an outfield player gets in the way.
