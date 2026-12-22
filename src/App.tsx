@@ -239,6 +239,8 @@ export default function App() {
   const [matchNotice,setMatchNotice] = useState('');
   const [matchStarted,setMatchStarted] = useState(false);
   const [paused,setPaused] = useState(false);
+  const [halfTime,setHalfTime] = useState(false);
+  const halfTimeRef=useRef(false);
   const pausedRef=useRef(false);
   const [formation,setFormation] = useState<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
   const formationRef=useRef<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
@@ -420,7 +422,7 @@ export default function App() {
       if(k==='e') input.pass=true;
       if(k==='f') input.tackle=true;
       if(k==='q') switchPlayerRef.current();
-      if(k==='escape'){pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);clearInput();}
+      if(k==='escape'&&!halfTimeRef.current){pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);clearInput();}
     };
     const keyUp=(e:KeyboardEvent)=>{
       const k=e.key.toLowerCase();
@@ -446,6 +448,8 @@ export default function App() {
     let oppositionShotCooldown=0;
     let tackleAnimationTimer=0;
     let noticeRemaining=0;
+    let halfTimeRemaining=0;
+    let halfTimeTriggered=false;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -478,10 +482,15 @@ export default function App() {
       frame=requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),0.04);
       const elapsed=clock.elapsedTime;
+      if(halfTimeRef.current){
+        halfTimeRemaining=Math.max(0,halfTimeRemaining-dt);
+        if(halfTimeRemaining===0){halfTimeRef.current=false;pausedRef.current=false;setHalfTime(false);setPaused(false);}
+      }
       const hasInput=input.forward||input.backward||input.left||input.right||input.kick||input.pass||input.tackle;
       if(matchStartedRef.current||hasInput) controlStarted=true;
       if(controlStarted && !matchFinished && !pausedRef.current){
         matchElapsed+=dt;
+        if(!halfTimeTriggered && matchElapsed>=45){halfTimeTriggered=true;halfTimeRef.current=true;halfTimeRemaining=5;pausedRef.current=true;setHalfTime(true);}
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
@@ -743,8 +752,9 @@ export default function App() {
           <button onClick={()=>switchPlayerRef.current()}>SWITCH</button>
         </div>
       </div>
-      {matchStarted && <button className="pause-button" onClick={()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);}}> {paused?'RESUME':'PAUSE'} </button>}
-      {paused && <div className="pause-overlay"><div><span>FOOTBALL27</span><strong>PAUSED</strong><button onClick={()=>{pausedRef.current=false;setPaused(false);}}>RESUME MATCH</button><small>Press ESC to continue</small></div></div>}
+      {matchStarted && !halfTime && <button className="pause-button" onClick={()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);}}> {paused?'RESUME':'PAUSE'} </button>}
+      {paused && <div className="pause-overlay"><div><span>FOOTBALL27</span><strong>PAUSED</strong><button onClick={()=>{pausedRef.current=false;setPaused(false);}}>RESUME MATCH</button><small>Press ESC to continue</small></div></div>
+      {halfTime && <div className="halftime-overlay"><div><span>HALF TIME</span><strong>45'</strong><small>Second half starts in a moment</small></div></div>}
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
