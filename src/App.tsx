@@ -1,0 +1,341 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { createFootballer, updateFootballer, type PlayerAnimation } from './footballer';
+
+type View = 'broadcast' | 'wide' | 'corner' | 'player';
+
+function makeLabelTexture(text: string, color: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = color; ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 64);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function addBox(group: THREE.Group, x: number, y: number, z: number,
+  w: number, h: number, d: number, color: THREE.ColorRepresentation,
+  material?: THREE.Material) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    material ?? new THREE.MeshStandardMaterial({ color, roughness: 0.82 })
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+function createStadium(scene: THREE.Scene) {
+  const stadium = new THREE.Group();
+  scene.add(stadium);
+
+  // Ground and pitch
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(260, 210),
+    new THREE.MeshStandardMaterial({ color: '#17251f', roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.18;
+  ground.receiveShadow = true; stadium.add(ground);
+
+  const pitchW = 105, pitchD = 68;
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(pitchW, pitchD),
+    new THREE.MeshStandardMaterial({ color: '#277b43', roughness: 1 })
+  );
+  grass.rotation.x = -Math.PI / 2; grass.position.y = 0;
+  grass.receiveShadow = true; stadium.add(grass);
+
+  // Alternating mowing stripes
+  for (let i = 0; i < 10; i++) {
+    const stripe = new THREE.Mesh(
+      new THREE.PlaneGeometry(pitchW / 10, pitchD),
+      new THREE.MeshStandardMaterial({ color: i % 2 ? '#2b8548' : '#24743e', roughness: 1 })
+    );
+    stripe.rotation.x = -Math.PI / 2;
+    stripe.position.set(-pitchW / 2 + pitchW / 20 + i * pitchW / 10, 0.012, 0);
+    stadium.add(stripe);
+  }
+
+  // Pitch markings drawn as thin 3D strips
+  const lineMat = new THREE.MeshBasicMaterial({ color: '#f4f5e9' });
+  function line(x1: number, z1: number, x2: number, z2: number, thickness = 0.16) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const length = Math.hypot(dx, dz);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, 0.025, thickness), lineMat);
+    mesh.position.set((x1+x2)/2, 0.035, (z1+z2)/2);
+    mesh.rotation.y = -Math.atan2(dz, dx);
+    stadium.add(mesh);
+  }
+  const x0 = -pitchW/2, x1 = pitchW/2, z0 = -pitchD/2, z1 = pitchD/2;
+  line(x0,z0,x1,z0); line(x1,z0,x1,z1); line(x1,z1,x0,z1); line(x0,z1,x0,z0);
+  line(0,z0,0,z1);
+  const circle = new THREE.Mesh(new THREE.RingGeometry(9.05, 9.22, 96), lineMat);
+  circle.rotation.x = -Math.PI/2; circle.position.y = 0.045; stadium.add(circle);
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), lineMat);
+  spot.rotation.x = -Math.PI/2; spot.position.set(0,0.05,0); stadium.add(spot);
+
+  // Penalty and six-yard boxes, spots, arcs and corner marks
+  for (const sign of [-1, 1]) {
+    const goalX = sign * pitchW/2;
+    const boxX = goalX - sign * 16.5;
+    line(goalX, -20.16, boxX, -20.16); line(boxX,-20.16,boxX,20.16); line(boxX,20.16,goalX,20.16);
+    const sixX = goalX - sign * 5.5;
+    line(goalX,-9.16,sixX,-9.16); line(sixX,-9.16,sixX,9.16); line(sixX,9.16,goalX,9.16);
+    const p = new THREE.Mesh(new THREE.CircleGeometry(0.25, 16), lineMat);
+    p.rotation.x = -Math.PI/2; p.position.set(sign * 41.5,0.05,0); stadium.add(p);
+    const arc = new THREE.Mesh(new THREE.RingGeometry(9.0,9.17,64,1, sign===1?Math.PI/2: -Math.PI/2, Math.PI), lineMat);
+    arc.rotation.x = -Math.PI/2; arc.position.set(sign*41.5,0.04,0); stadium.add(arc);
+  }
+
+  // Goals: posts, crossbar and net grid
+  for (const sign of [-1,1]) {
+    const gx = sign * (pitchW/2 + 2.3);
+    const postMat = new THREE.MeshStandardMaterial({ color: '#f4f4ee', roughness: 0.35, metalness: 0.1 });
+    addBox(stadium, gx, 1.22, -3.66, 0.18, 2.44, 0.18, '#ffffff', postMat);
+    addBox(stadium, gx, 1.22, 3.66, 0.18, 2.44, 0.18, '#ffffff', postMat);
+    addBox(stadium, gx, 2.44, 0, 0.18, 0.18, 7.32, '#ffffff', postMat);
+    const netMat = new THREE.LineBasicMaterial({ color: '#d9e4dc', transparent: true, opacity: 0.65 });
+    const pts: THREE.Vector3[] = [];
+    const backX = gx + sign * 2.0;
+    for (let z=-3.66; z<=3.67; z+=0.5) {
+      pts.push(new THREE.Vector3(gx,0.05,z),new THREE.Vector3(backX,0.05,z));
+      pts.push(new THREE.Vector3(backX,0.05,z),new THREE.Vector3(backX,2.42,z));
+    }
+    for (let y=0.1; y<=2.45; y+=0.4) {
+      pts.push(new THREE.Vector3(backX,y,-3.66),new THREE.Vector3(backX,y,3.66));
+    }
+    stadium.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),netMat));
+  }
+
+  // Stands: four continuous tiers around the pitch, with open corner access gaps
+  const tierColors = ['#263b48','#304a59','#38586a','#263f4b'];
+  const sides = [
+    { along: 'long', sign: -1 }, { along: 'long', sign: 1 },
+    { along: 'end', sign: -1 }, { along: 'end', sign: 1 }
+  ] as const;
+  for (const side of sides) {
+    for (let tier=0; tier<4; tier++) {
+      const y = 4.1 + tier * 3.05;
+      const rise = 2.7;
+      const depth = 8.8;
+      const inner = 39 + tier * 8;
+      if (side.along === 'long') {
+        const z = side.sign * (inner + depth/2);
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(137 + tier*3, rise, depth),
+          new THREE.MeshStandardMaterial({ color: tierColors[tier], roughness: 0.9 })
+        );
+        block.position.set(0,y,z); block.castShadow=true; block.receiveShadow=true; stadium.add(block);
+        // Roof fascia and support columns
+        addBox(stadium,0,y+rise/2+0.15,z,140+tier*3,0.35,depth+0.5,'#17242c');
+      } else {
+        const x = side.sign * (57 + tier*8);
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(depth, rise, 88 + tier*2),
+          new THREE.MeshStandardMaterial({ color: tierColors[tier], roughness: 0.9 })
+        );
+        block.position.set(x,y,0); block.castShadow=true; block.receiveShadow=true; stadium.add(block);
+      }
+    }
+  }
+
+  // Crowd: thousands of low-poly coloured spectator forms using InstancedMesh
+  const crowdColors = ['#d9e1e5','#e2b84b','#c84b4b','#397fba','#52a477','#202a38','#ece7d8'];
+  const crowdMat = crowdColors.map(c => new THREE.MeshStandardMaterial({ color:c, roughness:1 }));
+  const crowdGeo = new THREE.CapsuleGeometry(0.22,0.48,2,5);
+  const dummy = new THREE.Object3D();
+  const crowdPositions: Array<{x:number,y:number,z:number,rot:number,color:number}> = [];
+  let seed = 927;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed-1)/2147483646; };
+  // Rows on the long stands
+  for (const sign of [-1,1]) {
+    for (let row=0; row<4; row++) {
+      for (let i=0; i<250; i++) {
+        crowdPositions.push({x:-65+i*0.52,y:5.1+row*3.02,z:sign*(43+row*8.8),rot:(rand()-0.5)*0.12,color:Math.floor(rand()*crowdMat.length)});
+      }
+    }
+  }
+  // Rows on the end stands
+  for (const sign of [-1,1]) {
+    for (let row=0; row<4; row++) {
+      for (let i=0; i<150; i++) {
+        crowdPositions.push({x:sign*(61+row*8.8),y:5.1+row*3.02,z:-34+i*0.46,rot:(rand()-0.5)*0.12,color:Math.floor(rand()*crowdMat.length)});
+      }
+    }
+  }
+  const crowdInstances = crowdMat.map((mat,ci) => {
+    const list = crowdPositions.filter(p=>p.color===ci);
+    const inst = new THREE.InstancedMesh(crowdGeo,mat,list.length);
+    list.forEach((p,i)=>{
+      dummy.position.set(p.x,p.y,p.z); dummy.rotation.set(0,p.rot,0); dummy.scale.set(1,1,1); dummy.updateMatrix();
+      inst.setMatrixAt(i,dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate=true; stadium.add(inst); return inst;
+  });
+
+  // Advertising boards on both touchlines and behind goals
+  const boardY = 1.0;
+  const boardMat = new THREE.MeshStandardMaterial({ color:'#071b25', emissive:'#071b25', roughness:0.55 });
+  for (const sign of [-1,1]) {
+    const z = sign * 37.5;
+    addBox(stadium,0,boardY,z,108,1.15,0.35,'#071b25',boardMat);
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(18,0.8), new THREE.MeshBasicMaterial({map:makeLabelTexture('DLS 27  •  PLAY THE GAME','#102e3a')}));
+    label.position.set(0,boardY+0.04,z+sign*0.19); label.rotation.y = sign===1?Math.PI:0; stadium.add(label);
+    const sideX = sign * 55.5;
+    addBox(stadium,sideX,boardY,0,0.35,1.15,67,'#071b25',boardMat);
+  }
+
+  // Dugouts
+  for (const sign of [-1,1]) {
+    const x = sign * 12;
+    addBox(stadium,x,1.0,sign*43,12,1.9,3.4,'#263d49');
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(12.5,0.25,3.8),
+      new THREE.MeshStandardMaterial({color:'#9fb4bd',transparent:true,opacity:0.65,roughness:0.2}));
+    roof.position.set(x,2.05,sign*43); stadium.add(roof);
+    for(let seat=0;seat<8;seat++) addBox(stadium,x-5+seat*1.4,0.65,sign*42.5,0.8,0.65,0.8,'#e4e9e8');
+  }
+
+  // Four floodlight towers
+  for (const x of [-1,1]) for (const z of [-1,1]) {
+    const px=x*78, pz=z*59;
+    const poleMat = new THREE.MeshStandardMaterial({color:'#7e9299',metalness:0.65,roughness:0.35});
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.48,25,8),poleMat);
+    pole.position.set(px,12.5,pz); pole.castShadow=true; stadium.add(pole);
+    addBox(stadium,px,25.2,pz,7,1.1,2.2,'#dce9ed');
+    for(let j=0;j<5;j++){
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.45,0.35),
+        new THREE.MeshBasicMaterial({color:'#fff4d4'}));
+      lamp.position.set(px-2.5+j*1.25,25.2,pz); stadium.add(lamp);
+    }
+  }
+
+  // A small centre ball to establish scale
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.34,20,16),
+    new THREE.MeshStandardMaterial({color:'#f5f5ed',roughness:0.55}));
+  ball.position.set(0,0.34,0); stadium.add(ball);
+
+  return stadium;
+}
+
+export default function App() {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const [view,setView] = useState<View>('broadcast');
+  const [showHelp,setShowHelp] = useState(true);
+  const [playerAnimation,setPlayerAnimation] = useState<PlayerAnimation>('idle');
+  const animationRef = useRef<PlayerAnimation>('idle');
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#9bb8c5');
+    scene.fog = new THREE.Fog('#9bb8c5',180,330);
+
+    const camera = new THREE.PerspectiveCamera(43,1,0.1,500);
+    const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6));
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.08;
+    mount.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight('#e6f3ff','#26372b',2.0));
+    const sun = new THREE.DirectionalLight('#fff0d5',2.7);
+    sun.position.set(-55,95,35); sun.castShadow=true;
+    sun.shadow.mapSize.set(2048,2048);
+    sun.shadow.camera.left=-100; sun.shadow.camera.right=100;
+    sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100;
+    scene.add(sun);
+    const stadium=createStadium(scene);
+    const footballer=createFootballer();
+    scene.add(footballer.group);
+    const clock=new THREE.Clock();
+
+    // Drag-to-orbit controls, deliberately lightweight and dependency-free.
+    let dragging=false, lastX=0,lastY=0;
+    let theta=0.62, phi=1.05, radius=150;
+    const target=new THREE.Vector3(0,7,0);
+    let playerView=false;
+    const updateCamera=()=>{
+      const x=target.x+radius*Math.sin(phi)*Math.sin(theta);
+      const y=target.y+radius*Math.cos(phi);
+      const z=target.z+radius*Math.sin(phi)*Math.cos(theta);
+      camera.position.set(x,y,z); camera.lookAt(target);
+    };
+    updateCamera();
+    const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
+    const move=(e:PointerEvent)=>{if(!dragging)return;theta-=(e.clientX-lastX)*0.006;phi=Math.max(0.32,Math.min(1.45,phi+(e.clientY-lastY)*0.004));lastX=e.clientX;lastY=e.clientY;updateCamera();};
+    const up=()=>{dragging=false;};
+    const wheel=(e:WheelEvent)=>{radius=Math.max(playerView?3.2:95,Math.min(230,radius+e.deltaY*0.08));updateCamera();};
+    renderer.domElement.addEventListener('pointerdown',down);
+    renderer.domElement.addEventListener('pointermove',move);
+    renderer.domElement.addEventListener('pointerup',up);
+    renderer.domElement.addEventListener('pointercancel',up);
+    renderer.domElement.addEventListener('wheel',wheel,{passive:true});
+
+    const resize=()=>{
+      const w=mount.clientWidth,h=mount.clientHeight;
+      camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+    };
+    const ro=new ResizeObserver(resize);ro.observe(mount);resize();
+    let frame=0;
+    const animate=()=>{
+      frame=requestAnimationFrame(animate);
+      updateFootballer(footballer,animationRef.current,clock.elapsedTime);
+      renderer.render(scene,camera);
+    };
+    animate();
+
+    (mount as any).__setView=(v:View)=>{
+      playerView=v==='player';
+      if(v==='player'){target.set(0,1.05,0);theta=0.55;phi=1.22;radius=6.2;}
+      else {target.set(0,7,0);if(v==='broadcast'){theta=0.62;phi=1.05;radius=150;}if(v==='wide'){theta=0.0;phi=0.92;radius=205;}if(v==='corner'){theta=1.18;phi=0.82;radius=135;}}
+      updateCamera();
+    };
+    return ()=>{
+      cancelAnimationFrame(frame);ro.disconnect();
+      renderer.domElement.removeEventListener('pointerdown',down);
+      renderer.domElement.removeEventListener('pointermove',move);
+      renderer.domElement.removeEventListener('pointerup',up);
+      renderer.domElement.removeEventListener('pointercancel',up);
+      renderer.domElement.removeEventListener('wheel',wheel);
+      renderer.dispose();mount.removeChild(renderer.domElement);
+      stadium.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});
+    };
+  },[]);
+
+  const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
+  const changeAnimation=(a:PlayerAnimation)=>{animationRef.current=a;setPlayerAnimation(a);};
+  return <main className="app">
+    <header className="topbar">
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>STADIUM DEVELOPMENT · MILESTONE 01</small></div></div>
+      <div className="status"><i/> 3D ENVIRONMENT</div>
+    </header>
+    <section className="stage">
+      <div className="stage-label"><span>01 / STADIUM</span><b>THE HOME GROUND</b></div>
+      <div className="viewport" ref={mountRef}/>
+      <div className="player-controls">
+        <span>PLAYER ANIMATION</span>
+        {(['idle','walking','running','sprinting','turning','kicking','passing','shooting'] as PlayerAnimation[]).map(a=><button key={a} className={playerAnimation===a?'active':''} onClick={()=>changeAnimation(a)}>{a.toUpperCase()}</button>)}
+      </div>
+      <div className="view-controls">
+        <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
+        <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
+        <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
+        <button className={view==='player'?'active':''} onClick={()=>changeView('player')}>PLAYER</button>
+      </div>
+      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Explore the stadium</b><span>Drag to rotate · Scroll or pinch to zoom · Choose a camera preset</span></div>}
+    </section>
+    <footer className="footer">
+      <div><span className="live-dot"/> LIVE 3D PREVIEW</div>
+      <span>ORIGINAL GEOMETRY · CHROMEBOOK OPTIMISED</span>
+    </footer>
+  </main>;
+}
