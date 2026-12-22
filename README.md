@@ -198,3 +198,10 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Tracks which side last touched the ball.
 - Adds simple out-of-play handling for touchlines and end lines, repositioning the ball for throw-in-like, goal-kick-like or corner-like restarts.
 - Clears residual flight velocity during restarts so the ball does not continue moving after being placed.
+
+
+## Milestone 22 — Tackle animation and finishing improvements
+- Added a dedicated procedural tackle pose that plays briefly when the controlled player wins possession.
+- Improved shot targeting so a shot aimed toward either goal can reach the goal plane from different areas of the pitch.
+- Corrected last-touch tracking for passes, interceptions, goalkeeper saves and loose-ball collection so restarts use the right side.
+- Added interception checks for all green outfield players on opposition passes.
