@@ -33,3 +33,14 @@ test('creates a career and opens the saved career hub',async({page})=>{
  await expect(page.locator('.career-next')).toContainText('NEXT FIXTURE');
  await expect(page.locator('.career-primary')).toContainText('PLAY NEXT FIXTURE');
 });
+
+test('shows touch controls in a landscape phone-sized viewport',async({page})=>{
+ await page.setViewportSize({width:852,height:393});
+ await page.goto('/');
+ await page.getByRole('button',{name:/PLAY NOW/}).click();
+ await page.locator('.mode-screen').getByRole('button',{name:/KICK OFF/}).click();
+ await page.locator('.pre-match').getByRole('button',{name:/KICK OFF/}).click();
+ await expect(page.locator('.touch-controls')).toBeVisible();
+ const viewport=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}));
+ expect(viewport.width).toBeGreaterThan(viewport.height);
+});
