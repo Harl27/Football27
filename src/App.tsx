@@ -596,7 +596,7 @@ export default function App() {
         if(scoredForHome||scoredForAway){
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
-          ballState.owner='user';ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;
+          ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;
           selectedGreenIndex=0;footballer.root.add(selectionMarker);footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
           teammate.root.position.set(-13,0,7);
           extraTeammates[0].root.position.set(-18,0,-13);
@@ -604,7 +604,14 @@ export default function App() {
           opponent.root.position.set(8,0,-5);
           extraOpponents[0].root.position.set(16,0,13);
           extraOpponents[1].root.position.set(16,0,-14);
-          matchBall.position.set(-4.15,.34,0);
+          if(scoredForHome){
+            ballState.owner='opponent';ballState.carrierIndex=0;ballState.lastTouch='opponent';
+            opponent.root.position.set(1.8,0,0);opponent.root.rotation.y=Math.PI;
+            matchBall.position.set(2.62,.34,0);
+          } else {
+            ballState.owner='user';ballState.carrierIndex=0;ballState.lastTouch='user';
+            footballer.root.position.set(-1.8,0,0);matchBall.position.set(-.98,.34,0);
+          }
           goalkeeperSave.remaining=0;homeGoalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;homeGoalkeeper.root.rotation.z=0;homeGoalkeeper.root.position.y=0;
           kickState.active=false;input.kick=false;input.pass=false;
         }
