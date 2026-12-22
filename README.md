@@ -102,3 +102,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 
 
 - Added a clean title screen with a PLAY NOW entry into the pre-match setup.
+
+- Opposition outfield players can now tackle and take possession from a green-team ball carrier, with a short cooldown to prevent frame-by-frame repeated steals. AI tackles are shown in match feedback and the match statistics.
