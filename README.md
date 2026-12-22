@@ -76,3 +76,8 @@ This is not yet a finished DLS-style game. It is an early playable prototype and
 ## Deployment
 
 Deployment is intentionally deferred until the game is complete and tested. Do not publish the current prototype.
+
+
+## Milestone 26 — Possession-aware loose-ball control
+- Automatic green-team player switching now triggers when a teammate collects a loose ball as well as when a pass reaches its receiver.
+- Scene resources are disposed on unmount to avoid retaining player, ball or stadium geometry/materials after leaving the match.
