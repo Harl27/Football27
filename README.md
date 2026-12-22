@@ -163,3 +163,9 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Passes can transfer possession to the actual receiving red player; the ball remains attached to that player after the pass completes.
 - Any opposition outfielder can collect a loose ball or intercept a green-team pass.
 - Opposition support players now position themselves around the current carrier, and the carrier can progress or shoot toward the green goal.
+
+
+## Milestone 16 — Player switching
+- Added player switching across the green outfield squad using Q or the on-screen SWITCH button.
+- The selected player becomes the controlled footballer; the remaining players continue to hold supporting positions.
+- The ball-carrier camera follows the currently controlled player or the active possession holder.
