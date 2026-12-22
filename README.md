@@ -206,3 +206,10 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 45 — Landscape-first mobile play
 - Added a portrait-mode overlay that asks phone players to rotate into landscape before playing.
 - Keeps the match controls and camera unobstructed in landscape orientation.
+
+
+## Milestone 46 — Fictional club selection
+- Added six original fictional clubs to the pre-match setup.
+- Players can choose separate home and opposition clubs before kickoff.
+- Outfield kits update to each selected club's original colour, and the selected club names appear on the pre-match screen and scoreboard.
+- The same club cannot be selected for both sides.
