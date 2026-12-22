@@ -496,6 +496,7 @@ export default function App() {
     const kickState={time:0,active:false,direction:new THREE.Vector3(0,0,1)};
     let controlStarted=false;
     let matchElapsed=0;
+    let homeGoals=0,awayGoals=0;
     let lastClockDisplay=90;
     let matchFinished=false;
     let oppositionPassTimer=0;
@@ -549,7 +550,13 @@ export default function App() {
         if(!halfTimeTriggered && matchElapsed>=45){halfTimeTriggered=true;halfTimeRef.current=true;halfTimeRemaining=5;pausedRef.current=true;setHalfTime(true);}
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
-        if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
+        if(remaining===0 && !matchFinished){
+          matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;
+          if(careerMatchActiveRef.current&&!careerResultAppliedRef.current&&careerSaveRef.current){
+            const nextCareer=completeCareerMatch(careerSaveRef.current,homeGoals,awayGoals,careerOpponentRef.current);
+            careerSaveRef.current=nextCareer;setCareerSave(nextCareer);saveCareer(nextCareer);careerResultAppliedRef.current=true;
+          }
+        }
         if(shootHeldRef.current) shotCharge=Math.min(1,shotCharge+dt*.85);
         if(input.kick){input.shotPower=Math.max(.25,shotCharge);shotCharge=0;}
         const shotDisplay=shootHeldRef.current?Math.round(shotCharge*100):0;
@@ -718,8 +725,8 @@ export default function App() {
         const scoredForHome=matchBall.position.x>55.2;
         const scoredForAway=matchBall.position.x< -55.2;
         if(scoredForHome||scoredForAway){
-          if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
-          else setScore(previous=>({...previous,away:previous.away+1}));
+          if(scoredForHome){homeGoals++;setScore(previous=>({...previous,home:previous.home+1}));}
+          else {awayGoals++;setScore(previous=>({...previous,away:previous.away+1}));}
           setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;
           ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
           selectedGreenIndex=0;footballer.root.add(selectionMarker);
