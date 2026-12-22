@@ -8,7 +8,7 @@ export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
  ball:THREE.Group, input:MatchInput, dt:number,
  kickState:{time:number;active:boolean;direction:THREE.Vector3},
- ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate]
+ ballState:BallState, defenders:FootballerRig[]=[opponent], teammates:FootballerRig[]=[rig,teammate], aiSpeed=1
 ):PlayerAnimation {
  const move=new THREE.Vector3(Number(input.forward)-Number(input.backward),0,Number(input.right)-Number(input.left));
  const moving=move.lengthSq()>0;
@@ -37,12 +37,12 @@ export function updateControlledPlayer(
     const escapeSide=new THREE.Vector3(0,0,activeOpponent.root.position.z>=rig.root.position.z?1:-1);
     goalRun.addScaledVector(escapeSide,5.5);
   }
-  if(goalRun.lengthSq()>.1){goalRun.normalize();activeOpponent.root.position.addScaledVector(goalRun,2.9*dt);activeOpponent.root.rotation.y=Math.atan2(goalRun.z,goalRun.x);}
+  if(goalRun.lengthSq()>.1){goalRun.normalize();activeOpponent.root.position.addScaledVector(goalRun,2.9*aiSpeed*dt);activeOpponent.root.rotation.y=Math.atan2(goalRun.z,goalRun.x);}
   activeOpponent.root.position.x=THREE.MathUtils.clamp(activeOpponent.root.position.x,-49,49);
   activeOpponent.root.position.z=THREE.MathUtils.clamp(activeOpponent.root.position.z,-31,31);
 }
  else if(toBall.length()>1.25) {
-  toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*dt);
+  toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*aiSpeed*dt);
   opponent.root.rotation.y=Math.atan2(toBall.z,toBall.x);
  }
 
