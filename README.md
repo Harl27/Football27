@@ -92,3 +92,13 @@ The goalkeeper currently tracks the ball but does not yet dive, catch, parry or 
 
 ### Remaining limitations
 The save is a simple proximity-based block with a procedural body tilt, not a fully animated dive, catch or realistic physics-based parry. Tackling is proximity-based and does not yet include a dedicated tackle animation, foul system or timing window. Only one teammate and one opponent are active; full 11-a-side teams and proper tactical AI remain future work.
+
+
+## Milestone 08 — Five-a-side team shape
+- Expanded the playable scene from one supporting teammate and one opponent to three outfield players per side, plus the controlled player and opposition goalkeeper.
+- Added two extra green-kit teammates that move into support positions relative to the controlled player.
+- Added two extra red-kit opponents that move to pressure the ball or close down the controlled player when the opposition has possession.
+- Kept the keyboard and touchscreen controls focused on the main player.
+
+### Current limitations
+This is a small-sided team-play prototype, not a complete 5-a-side match: the goalkeeper is additional to the three outfield players, and players do not yet follow a complete formation or pass autonomously. The extra defenders use simple ball-chasing behaviour, and player-to-player collisions are not implemented. Goalkeeper saves and tackling remain simplified proximity-based mechanics.
