@@ -1,4 +1,4 @@
-# DLS 27 — Stadium Prototype (Milestone 01)
+# FOOTBALL27 — Stadium Prototype (Milestone 01)
 
 A browser-based Three.js stadium environment built from original procedural geometry.
 
