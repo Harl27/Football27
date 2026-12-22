@@ -607,7 +607,7 @@ export default function App() {
           <span className="pre-match-subtitle">11-A-SIDE · EXHIBITION MATCH</span>
           <div className="pre-match-teams"><b>GREEN UNITED</b><span>VS</span><b>RED ATHLETIC</b></div>
           <div className="formation-picker"><span>YOUR FORMATION</span><div>
-            {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
+            {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} key={option} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
           </div></div>
           <button onClick={()=>{matchStartedRef.current=true;setMatchStarted(true);}}>KICK OFF <span>▶</span></button>
           <small>WASD / ARROWS · E PASS · SPACE SHOOT · F TACKLE</small>
