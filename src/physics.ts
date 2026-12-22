@@ -1,6 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 
 export type PhysicsVector={x:number;y:number;z:number};
+let rapierInitialization:Promise<void>|null=null;
+async function initialiseRapier(){if(!rapierInitialization)rapierInitialization=RAPIER.init();await rapierInitialization;}
 export interface RapierBallPhysics {
  addPlayer(id:number,position:PhysicsVector):void;
  movePlayer(id:number,position:PhysicsVector):void;
@@ -12,7 +14,7 @@ export interface RapierBallPhysics {
 }
 
 export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
- await RAPIER.init();
+ await initialiseRapier();
  const world=new RAPIER.World({x:0,y:-10.5,z:0});
  const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.1,0));
  world.createCollider(RAPIER.ColliderDesc.cuboid(55,.1,35).setFriction(.82).setRestitution(.22),ground);
