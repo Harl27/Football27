@@ -87,3 +87,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a basic offside-position check for forward green-team passes and opposition passes.
 - An offside call awards possession to the other side and displays a short OFFSIDE notice.
 - The rule uses the current outfield defensive line and is intentionally simplified; it does not yet handle every restart or judgement case.
+
+
+## Milestone 28 — Rule feedback
+- Added a visible on-pitch OFFSIDE notice for both green and red attacking passes.
+- Offside decisions award the ball to the defending side and switch the green player selection toward the restart.
