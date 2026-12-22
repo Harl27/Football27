@@ -2,6 +2,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 
 export type PhysicsVector={x:number;y:number;z:number};
 export interface RapierBallPhysics {
+ addPlayer(id:number,position:PhysicsVector):void;
+ movePlayer(id:number,position:PhysicsVector):void;
  launch(position:PhysicsVector,velocity:PhysicsVector):void;
  sync(position:PhysicsVector):void;
  step(dt:number,gravity?:number):{position:PhysicsVector;velocity:PhysicsVector};
@@ -23,6 +25,7 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
   addBox(gx,1.22,3.66,.09,1.22,.09);
   addBox(gx,2.44,0,.09,.09,3.66);
  }
+ const playerBodies=new Map<number,any>();
  const ballBody=world.createRigidBody(
   RAPIER.RigidBodyDesc.dynamic()
    .setTranslation(0,.34,0)
@@ -38,6 +41,16 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
   ballBody
  );
  return {
+  addPlayer(id,position){
+   if(playerBodies.has(id))return;
+   const body=world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(position.x,.92,position.z));
+   world.createCollider(RAPIER.ColliderDesc.capsule(.52,.31).setFriction(.68).setRestitution(.08),body);
+   playerBodies.set(id,body);
+  },
+  movePlayer(id,position){
+   const body=playerBodies.get(id);
+   if(body)body.setNextKinematicTranslation({x:position.x,y:.92,z:position.z});
+  },
   launch(position,velocity){
    ballBody.setTranslation(position,true);
    ballBody.setLinvel(velocity,true);
