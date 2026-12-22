@@ -410,11 +410,13 @@ export default function App() {
         animateFootballer(opponent,'running',elapsed);
         extraOpponents.forEach((player,index)=>{
           const destination=ballState.owner==='opponent'
-            ? footballer.root.position.clone().add(new THREE.Vector3(index===0?2:-2,0,index===0?3:-3))
-            : matchBall.position.clone().add(new THREE.Vector3(index===0?2:-2,0,index===0?4:-4));
+            ? opponent.root.position.clone().add(new THREE.Vector3(index===0?-9:-13,0,index===0?-7:7))
+            : matchBall.position.clone().add(new THREE.Vector3(index===0?7:10,0,index===0?-7:7));
+          destination.x=THREE.MathUtils.clamp(destination.x,-46,46);
+          destination.z=THREE.MathUtils.clamp(destination.z,-28,28);
           const delta=destination.sub(player.root.position);
-          if(delta.length()>1.4){delta.normalize();player.root.position.addScaledVector(delta,2.65*dt);player.root.rotation.y=Math.atan2(delta.z,delta.x);}
-          animateFootballer(player,delta.length()>1.6?'running':'idle',elapsed);
+          if(delta.length()>1.25){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.55*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
+          animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
