@@ -134,3 +134,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - `npm run build` runs the strict TypeScript check and production Vite build.
 - `npm run test` runs Vitest coverage for career squad selection, transfers, player training, league results and season rollover.
 - GitHub Actions runs both checks for this development branch and its pull request.
+
+- Upgraded the Rapier player colliders to dynamic rigid bodies with mass and locked rotation, so players physically separate and the ball reacts to player contact during live play.
