@@ -53,9 +53,21 @@ export function updateControlledPlayer(
 
  if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
-  ballState.owner='loose'; ballState.kind='pass'; ballState.passTarget='teammate'; ballState.flight=.72;
-  ballState.from.copy(ball.position); ballState.to.copy(mateFoot);
-   ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.72);ballState.velocity.y=4.2;ballState.gravity=11.67;
+  let receiver=teammate,bestScore=Infinity;
+  teammates.forEach(candidate=>{
+   if(candidate===rig)return;
+   const route=candidate.root.position.clone().sub(rig.root.position);
+   const distance=route.length();
+   if(distance<.01)return;
+   const alignment=1-facing.dot(route.normalize());
+   const score=distance+alignment*5;
+   if(score<bestScore){bestScore=score;receiver=candidate;}
+  });
+  const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
+  ballState.owner='loose';ballState.kind='pass';ballState.passTarget='teammate';ballState.flight=.72;
+  ballState.carrierIndex=teammates.indexOf(receiver);
+  ballState.from.copy(ball.position);ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.82);
+  ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.72);ballState.velocity.y=4.2;ballState.gravity=11.67;
  }
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
   kickState.active=true; kickState.time=0;
