@@ -635,15 +635,23 @@ export default function App() {
           if(delta.length()>1.25){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.55*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
+        const redDefensiveLine=THREE.MathUtils.clamp(matchBall.position.x+10,-39,45);
+        const redShape=[
+          [2,-22],[2,22],[-4,-12],[-4,12],[-14,-20],[-14,20],[-10,0]
+        ];
         redReserves.forEach((player,index)=>{
-          const lane=index%2===0?-1:1;
-          const depth=7+Math.floor(index/2)*5;
-          const destination=ballState.owner==='opponent'
-            ? carrierPlayer.root.position.clone().add(new THREE.Vector3(index<3?-depth:depth*.35,0,lane*(7+Math.floor(index/2)*3)))
-            : matchBall.position.clone().add(new THREE.Vector3(8+Math.floor(index/2)*3,0,lane*(8+Math.floor(index/2)*4)));
+          const [roleX,roleZ]=redShape[index]??[-8,0];
+          let destination:THREE.Vector3;
+          if(ballState.owner==='opponent'){
+            destination=carrierPlayer.root.position.clone().add(new THREE.Vector3(roleX,0,roleZ));
+          } else {
+            const shiftedLane=roleZ*.72+matchBall.position.z*.28;
+            destination=new THREE.Vector3(redDefensiveLine+roleX,0,shiftedLane);
+          }
           destination.x=THREE.MathUtils.clamp(destination.x,-46,46);destination.z=THREE.MathUtils.clamp(destination.z,-29,29);
           const delta=destination.sub(player.root.position);
-          if(delta.length()>1.2){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.05*difficultyScale[difficultyRef.current]*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
+          const movementSpeed=ballState.owner==='opponent'?2.25:2.45;
+          if(delta.length()>1.15){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,movementSpeed*difficultyScale[difficultyRef.current]*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
       } else if(!controlStarted){
