@@ -306,9 +306,10 @@ export default function App() {
     scene.fog = new THREE.Fog('#9bb8c5',180,330);
 
     const camera = new THREE.PerspectiveCamera(43,1,0.1,500);
-    const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,window.innerWidth<700?1.15:1.5));
-    renderer.shadowMap.enabled=window.innerWidth>=700;
+    const lowPowerDevice=window.innerWidth<950||window.innerHeight<560;
+    const renderer = new THREE.WebGLRenderer({antialias:!lowPowerDevice,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,lowPowerDevice?1.1:1.5));
+    renderer.shadowMap.enabled=!lowPowerDevice;
     renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -317,8 +318,8 @@ export default function App() {
 
     scene.add(new THREE.HemisphereLight('#e6f3ff','#26372b',2.0));
     const sun = new THREE.DirectionalLight('#fff0d5',2.7);
-    sun.position.set(-55,95,35); sun.castShadow=true;
-    sun.shadow.mapSize.set(2048,2048);
+    sun.position.set(-55,95,35); sun.castShadow=!lowPowerDevice;
+    sun.shadow.mapSize.set(lowPowerDevice?512:1024,lowPowerDevice?512:1024);
     sun.shadow.camera.left=-100; sun.shadow.camera.right=100;
     sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100;
     scene.add(sun);
