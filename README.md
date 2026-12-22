@@ -143,3 +143,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Sprinting while moving drains stamina; stopping sprinting allows it to recover.
 - Sprint speed is automatically disabled when stamina is exhausted and becomes available again as stamina recovers.
 - The meter is displayed in the match HUD and adapts to narrow mobile screens.
+
+
+## Milestone 38 — Player shot ballistics
+- Player shots now receive an actual velocity vector and gravity instead of relying only on a target position.
+- Shot flight uses a longer, visible trajectory so the ball travels toward the goal rather than appearing to teleport or remain stationary.
+- Existing goal-frame deflections and goalkeeper checks operate on the moving shot.
