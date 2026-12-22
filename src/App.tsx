@@ -240,6 +240,7 @@ export default function App() {
   const [formation,setFormation] = useState<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
   const formationRef=useRef<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
   const matchStartedRef=useRef(false);
+  const switchPlayerRef=useRef<()=>void>(()=>{});
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
@@ -347,6 +348,9 @@ export default function App() {
       scene.add(player.root);return player;
     });
     const redOutfieldPlayers=[opponent,...extraOpponents,...redReserves];
+    const greenOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves];
+    let selectedGreenIndex=0;
+    switchPlayerRef.current=()=>{selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;};
     const homeGoalkeeper=createLiteFootballer();
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
@@ -406,6 +410,7 @@ export default function App() {
       if(k===' ') input.kick=true;
       if(k==='e') input.pass=true;
       if(k==='f') input.tackle=true;
+      if(k==='q') switchPlayerRef.current();
     };
     const keyUp=(e:KeyboardEvent)=>{
       const k=e.key.toLowerCase();
@@ -585,7 +590,7 @@ export default function App() {
     return ()=>{
       cancelAnimationFrame(frame);ro.disconnect();
       window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);
-      controlsRef.current=null;
+      controlsRef.current=null;switchPlayerRef.current=()=>{};
       renderer.domElement.removeEventListener('pointerdown',down);
       renderer.domElement.removeEventListener('pointermove',move);
       renderer.domElement.removeEventListener('pointerup',up);
