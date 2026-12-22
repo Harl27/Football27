@@ -1,4 +1,4 @@
-# FOOTBALL27 — Stadium, Player Controls & Team Play (Milestone 05)
+# FOOTBALL27 — Team Play & Goalkeeper Prototype (Milestone 06)
 
 A browser-based Three.js stadium environment built from original procedural geometry.
 
@@ -70,3 +70,13 @@ This is the first stadium milestone, not a complete football game. The crowd is 
 
 ## Known limitations
 This remains an early gameplay prototype, not a complete match. Passing and shooting use simple scripted ball arcs, not full physics. The opponent only presses the ball; it does not yet tackle, intercept intelligently or make tactical decisions. There is one supporting teammate and one opponent, not full teams. There is no goalkeeper, match clock, score system, referee or restart logic. The character is procedural low-poly geometry rather than a photorealistic or motion-captured model.
+
+## Milestone 06 — Goalkeeper prototype
+- Added an opposition goalkeeper positioned in front of the goal.
+- The goalkeeper tracks the ball laterally across the goal mouth when it approaches the penalty area.
+- The keeper recentres when the ball is further away.
+- Added a distinct blue goalkeeper kit.
+- Restored the match controller module after a malformed file caused automated build failures.
+
+## Current limitations
+The goalkeeper currently tracks the ball but does not yet dive, catch, parry or animate a save. Passing and shooting still use scripted arcs. The opposition player applies basic pressure only. There is no full 11-a-side team, tactical formation, match clock, score, referee or restart system. The footballer models remain procedural low-poly geometry.
