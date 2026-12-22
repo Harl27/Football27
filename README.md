@@ -136,3 +136,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - GitHub Actions runs both checks for this development branch and its pull request.
 
 - Upgraded the Rapier player colliders to dynamic rigid bodies with mass and locked rotation, so players physically separate and the ball reacts to player contact during live play.
+
+- Opposition players can also commit a simplified foul when attempting a tackle from behind; the whistle feedback awards possession back to the green team.
