@@ -40,7 +40,8 @@ function limb(parent:THREE.Object3D,x:number,y:number,z:number,r:number,len:numb
  const p=new THREE.Group(); p.position.set(x,y,z); parent.add(p); capsule(p,r,len,mat,-len*.5); return p;
 }
 export function createFootballer(number=9):FootballerRig {
- const root=new THREE.Group(); root.name='Original Footballer — No. '+number; root.position.set(-4,0,0);
+ const root=new THREE.Group(); root.name='Original Footballer — No. '+number; root.position.set(-4,0,0);root.userData.rating=75;root.userData.shirtNumber=number;
+ const playerSkin=skinForNumber(number),playerHair=hairForNumber(number),playerBoots=bootsForNumber(number);
  const hips=new THREE.Group(); hips.position.y=.96; root.add(hips);
  const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.42,.25,.25),shorts); pelvis.position.y=.02; pelvis.castShadow=true; hips.add(pelvis);
  const spine=new THREE.Group(); spine.position.y=.13; hips.add(spine);
