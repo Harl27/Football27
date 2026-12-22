@@ -115,3 +115,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Playing the next fixture uses the career club and its next scheduled opponent; full-time results update the league table, week, season and budget.
 
 - Career starting elevens are selected from the saved squad by position and rating; selected players' names, shirt numbers and ratings are applied to the 3D team, with ratings affecting the controlled player's pace and shot power.
+
+- Career leagues now simulate the other clubs' fixtures each week, and the squad screen includes paid training that increases player ratings and market value.
