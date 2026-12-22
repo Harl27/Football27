@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent' };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -61,6 +61,12 @@ export function updateControlledPlayer(
    const score=distance+alignment*5;
    if(score<bestScore){bestScore=score;receiver=candidate;}
   });
+  const defenderLine=Math.max(...defenders.map(defender=>defender.root.position.x));
+  if(facing.x>.15 && receiver.root.position.x>0 && receiver.root.position.x>ball.position.x && receiver.root.position.x>defenderLine){
+   ballState.owner='opponent';ballState.carrierIndex=0;ballState.lastTouch='opponent';ballState.flight=0;ballState.passTarget=undefined;ballState.offside=true;
+   ball.position.copy(receiver.root.position);ball.position.y=.34;
+   return 'passing';
+  }
   const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
   ballState.owner='loose';ballState.kind='pass';ballState.passTarget='teammate';ballState.flight=.72;ballState.lastTouch='user';
   ballState.carrierIndex=teammates.indexOf(receiver);
