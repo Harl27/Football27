@@ -56,3 +56,5 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .pre-match-panel>button span{margin-left:12px}
 .pre-match-panel>small{margin-top:8px;color:#91a99b;font-size:8px;letter-spacing:.8px;line-height:1.6}
 @media(max-width:700px){.pre-match-panel{width:min(360px,88vw);gap:9px;padding:22px 18px}.pre-match-teams{gap:10px;font-size:13px}.pre-match-panel>button{padding:12px 18px}}
+
+.formation-picker{display:flex;flex-direction:column;align-items:center;gap:7px;margin:3px 0 8px}.formation-picker>span{font-size:8px;letter-spacing:1.6px;color:#8fa99a}.formation-picker>div{display:flex;gap:6px}.formation-picker button{padding:8px 12px;font-size:9px;border-color:#628a73}.formation-picker button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
