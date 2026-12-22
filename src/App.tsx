@@ -273,16 +273,16 @@ export default function App() {
     sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100;
     scene.add(sun);
     const stadium=createStadium(scene);
-    const footballer=createFootballer();
+    const footballer=createFootballer(9);
     scene.add(footballer.root);
     const matchBall=createMatchBall();
     scene.add(matchBall);
-    const teammate=createFootballer();
+    const teammate=createFootballer(10);
     teammate.root.name='Green team supporting teammate';
     teammate.root.position.set(-11,0,5);
     teammate.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(teammate.root);
-    const extraTeammates=[createFootballer(),createFootballer()];
+    const extraTeammates=[createFootballer(7),createFootballer(11)];
     extraTeammates.forEach((player,index)=>{
       player.root.name='Green team supporting player '+(index+2);
       player.root.position.set(-18+index*8,0,index===0?-13:15);
@@ -291,12 +291,13 @@ export default function App() {
     });
     const greenReservePositions=[[-24,-22],[-24,22],[-32,-12],[-32,12],[-42,-20],[-42,20]];
     const greenReserves=greenReservePositions.map((position,index)=>{
-      const player=createLiteFootballer();player.root.name='Green squad player '+(index+5);
+      const greenNumbers=[2,3,4,5,6,8];
+      const player=createLiteFootballer(greenNumbers[index]);player.root.name='Green squad player '+(index+5);
       player.root.position.set(position[0],0,position[1]);
       player.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
       scene.add(player.root);return player;
     });
-    const opponent=createFootballer();
+    const opponent=createFootballer(9);
     opponent.root.name='Opposition pressing player';
     opponent.root.position.set(5,0,-5);
     opponent.root.rotation.y=Math.PI;
@@ -313,7 +314,7 @@ export default function App() {
     });
     opponent.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(opponent.root);
-    const extraOpponents=[createFootballer(),createFootballer()];
+    const extraOpponents=[createFootballer(7),createFootballer(11)];
     extraOpponents.forEach((player,index)=>{
       player.root.name='Red team defender '+(index+2);
       player.root.position.set(16+index*7,0,index===0?13:-14);
@@ -334,7 +335,8 @@ export default function App() {
     });
     const redReservePositions=[[15,-22],[15,22],[25,-12],[25,12],[35,-20],[35,20],[27,0]];
     const redReserves=redReservePositions.map((position,index)=>{
-      const player=createLiteFootballer();player.root.name='Red squad player '+(index+4);
+      const redNumbers=[2,3,4,5,6,8,10];
+      const player=createLiteFootballer(redNumbers[index]);player.root.name='Red squad player '+(index+4);
       player.root.position.set(position[0],0,position[1]);player.root.rotation.y=Math.PI;
       player.root.traverse(object=>{
         if(object instanceof THREE.Mesh){
@@ -357,7 +359,7 @@ export default function App() {
     selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.y=.045;
     greenOutfieldPlayers[0].root.add(selectionMarker);
     switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
-    const homeGoalkeeper=createLiteFootballer();
+    const homeGoalkeeper=createLiteFootballer(1);
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
     homeGoalkeeper.root.traverse(object=>{
@@ -382,7 +384,7 @@ export default function App() {
       }
       players.forEach(player=>{player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-49,49);player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,-31,31);});
     };
-    const goalkeeper=createFootballer();
+    const goalkeeper=createFootballer(1);
     goalkeeper.root.name='Opposition goalkeeper';
     goalkeeper.root.position.set(50.5,0,0);
     goalkeeper.root.rotation.y=-Math.PI/2;
