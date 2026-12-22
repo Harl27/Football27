@@ -64,3 +64,7 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .pause-overlay>div{display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 44px;background:#0b1d15;border:1px solid #8bc5a066;box-shadow:0 20px 60px #0009}
 .pause-overlay span{font-size:9px;letter-spacing:2px;color:#a4edbf}.pause-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:42px;letter-spacing:3px}.pause-overlay button{padding:13px 20px;background:#a4edbf;color:#102319;border:0;font-weight:800}.pause-overlay small{font-size:8px;color:#8ca296}
 @media(max-width:700px){.pause-button{right:8px;bottom:8px;padding:8px 10px}.pause-overlay>div{padding:26px 30px}}
+
+.full-time-overlay{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#06110ecb;backdrop-filter:blur(5px)}
+.full-time-overlay>div{min-width:min(390px,86vw);padding:30px 34px;display:flex;flex-direction:column;align-items:center;gap:13px;background:linear-gradient(145deg,#10271e,#071710);border:1px solid #8bc5a066;box-shadow:0 22px 70px #000a}
+.full-time-overlay span{font-size:9px;letter-spacing:2.2px;color:#a4edbf}.full-time-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:clamp(24px,5vw,38px);letter-spacing:1.6px;text-align:center}.full-time-overlay b{font-family:'Barlow Condensed',sans-serif;font-size:30px;color:#f2d77c}.full-time-overlay button{margin-top:7px;padding:13px 24px;background:#a4edbf;color:#102319;border:0;font-weight:800;letter-spacing:1.3px}
