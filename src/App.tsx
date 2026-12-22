@@ -282,6 +282,7 @@ export default function App() {
   useEffect(()=>{
     const updateFullscreen=()=>setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange',updateFullscreen);
+    try{sessionStorage.removeItem('f27-return-career');}catch{}
     return ()=>document.removeEventListener('fullscreenchange',updateFullscreen);
   },[]);
   const toggleFullscreen=async()=>{
