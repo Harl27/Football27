@@ -205,3 +205,9 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Improved shot targeting so a shot aimed toward either goal can reach the goal plane from different areas of the pitch.
 - Corrected last-touch tracking for passes, interceptions, goalkeeper saves and loose-ball collection so restarts use the right side.
 - Added interception checks for all green outfield players on opposition passes.
+
+
+## Milestone 23 — Defensive auto-switching
+- When the opposition wins possession, control automatically switches to the nearest green-team defender.
+- When a green teammate receives a completed pass, control switches to that receiver.
+- Manual player switching remains available at all times.
