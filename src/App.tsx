@@ -233,6 +233,8 @@ export default function App() {
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
   const [matchStarted,setMatchStarted] = useState(false);
+  const [formation,setFormation] = useState<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
+  const formationRef=useRef<'4-3-3'|'4-4-2'|'4-2-3-1'>('4-3-3');
   const matchStartedRef=useRef(false);
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
@@ -491,7 +493,12 @@ export default function App() {
           animateFootballer(player,delta.length()>.25?'running':'idle',elapsed);
         });
         greenReserves.forEach((player,index)=>{
-          const offsets=[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]];
+          const formationOffsets={
+            '4-3-3':[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]],
+            '4-4-2':[[-16,-25],[-16,-8],[-16,8],[-16,25],[-38,-18],[-38,18]],
+            '4-2-3-1':[[-23,-22],[-23,22],[-30,-9],[-30,9],[-41,-20],[-41,20]]
+          };
+          const offsets=formationOffsets[formationRef.current];
           const offset=offsets[index];
           const desired=footballer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
           desired.x=THREE.MathUtils.clamp(desired.x,-47,47);desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
@@ -599,6 +606,9 @@ export default function App() {
           <strong>DLS <em>27</em></strong>
           <span className="pre-match-subtitle">11-A-SIDE · EXHIBITION MATCH</span>
           <div className="pre-match-teams"><b>GREEN UNITED</b><span>VS</span><b>RED ATHLETIC</b></div>
+          <div className="formation-picker"><span>YOUR FORMATION</span><div>
+            {(['4-3-3','4-4-2','4-2-3-1'] as const).map(option=><button className={formation===option?'active':''} onClick={()=>{formationRef.current=option;setFormation(option);}}>{option}</button>)}
+          </div></div>
           <button onClick={()=>{matchStartedRef.current=true;setMatchStarted(true);}}>KICK OFF <span>▶</span></button>
           <small>WASD / ARROWS · E PASS · SPACE SHOOT · F TACKLE</small>
         </div>
