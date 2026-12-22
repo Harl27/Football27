@@ -103,10 +103,14 @@ export function updateControlledPlayer(
   if(ballState.kind==='pass' && ballState.flight>0){
    if(ballState.passTarget==='teammate' && defenders.some(defender=>ball.position.distanceTo(defender.root.position)<1.15)){
     ballState.flight=0;ballState.owner='opponent';ballState.carrierIndex=defenders.findIndex(defender=>ball.position.distanceTo(defender.root.position)<1.15);ballState.passTarget=undefined;ballState.lastTouch='opponent';
-   } else if(ballState.passTarget==='opponent' && ball.position.distanceTo(userFoot)<1.2){
-    ballState.flight=0;ballState.owner='user';ballState.passTarget=undefined;ballState.lastTouch='user';
-   } else if(ballState.passTarget==='opponent' && ball.position.distanceTo(mateFoot)<1.2){
-    ballState.flight=0;ballState.owner='teammate';ballState.carrierIndex=teammates.indexOf(teammate);ballState.passTarget=undefined;ballState.lastTouch='user';
+   } else if(ballState.passTarget==='opponent'){
+    const interceptorIndex=teammates.findIndex(player=>ball.position.distanceTo(player.root.position)<1.2);
+    if(interceptorIndex>=0){
+     ballState.flight=0;
+     if(teammates[interceptorIndex]===rig){ballState.owner='user';ballState.carrierIndex=0;}
+     else {ballState.owner='teammate';ballState.carrierIndex=interceptorIndex;}
+     ballState.passTarget=undefined;ballState.lastTouch='user';
+    }
    }
   }
   if(ballState.flight===0) {
