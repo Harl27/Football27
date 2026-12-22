@@ -469,6 +469,15 @@ export default function App() {
           if(delta.lengthSq()>.04) player.root.rotation.y=Math.atan2(delta.z,delta.x);
           animateFootballer(player,delta.length()>.25?'running':'idle',elapsed);
         });
+        greenReserves.forEach((player,index)=>{
+          const offsets=[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]];
+          const offset=offsets[index];
+          const desired=footballer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
+          desired.x=THREE.MathUtils.clamp(desired.x,-47,47);desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
+          const delta=desired.clone().sub(player.root.position);
+          if(delta.length()>1.1){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.2*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
+          animateFootballer(player,delta.length()>1.4?'running':'idle',elapsed);
+        });
         animateFootballer(opponent,'running',elapsed);
         extraOpponents.forEach((player,index)=>{
           const destination=ballState.owner==='opponent'
@@ -480,12 +489,25 @@ export default function App() {
           if(delta.length()>1.25){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.55*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
         });
+        redReserves.forEach((player,index)=>{
+          const lane=index%2===0?-1:1;
+          const depth=7+Math.floor(index/2)*5;
+          const destination=ballState.owner==='opponent'
+            ? opponent.root.position.clone().add(new THREE.Vector3(index<3?-depth:depth*.35,0,lane*(7+Math.floor(index/2)*3)))
+            : matchBall.position.clone().add(new THREE.Vector3(8+Math.floor(index/2)*3,0,lane*(8+Math.floor(index/2)*4)));
+          destination.x=THREE.MathUtils.clamp(destination.x,-46,46);destination.z=THREE.MathUtils.clamp(destination.z,-29,29);
+          const delta=destination.sub(player.root.position);
+          if(delta.length()>1.2){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.05*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
+          animateFootballer(player,delta.length()>1.5?'running':'idle',elapsed);
+        });
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
         animateFootballer(teammate,'idle',elapsed);
         extraTeammates.forEach(player=>animateFootballer(player,'idle',elapsed));
+        greenReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
         animateFootballer(opponent,'idle',elapsed);
         extraOpponents.forEach(player=>animateFootballer(player,'idle',elapsed));
+        redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
       if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>52.6;
@@ -508,6 +530,7 @@ export default function App() {
       }
       tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave);
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
+      animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52),elapsed);
       animateFootballer(footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
     };
