@@ -1,142 +1,89 @@
-# FOOTBALL27 — 11-a-side browser football prototype
+# FOOTBALL27 — Browser Football Game
 
-FOOTBALL27 is an original browser-based 3D football game prototype inspired by the feel of mobile football games. It uses fictional teams and players, original procedural stadium geometry and no licensed club/player assets.
+An original, browser-based 3D football game inspired by the feel of mobile football games. It uses fictional clubs and players, original procedural stadium/player assets and a free, browser-first technology stack.
 
-## Development status
+**Development status:** playable prototype under active development. The draft pull request is not merged and the game is not deployed. Do not publish until the required features and device testing are complete.
 
-**Playable prototype — still in development.**
+## Technology
 
-The current development branch is `stage-2-player`. Work is being kept in draft pull request [#2](https://github.com/Harl27/Football27/pull/2). The project has intentionally **not** been merged into `main` or deployed. Publishing is deferred until the game is complete and has been tested.
+- React and TypeScript
+- Three.js for the 3D match, stadium, camera and player rigs
+- Rapier 3D for ball and player rigid-body collision
+- Vite for development and production builds
+- Vitest for automated logic tests
+- Browser local storage for career saves
 
-## Current gameplay
+## Current features
 
-- Full 11-player-per-side scene: ten outfield players and one goalkeeper for each team.
-- Fictional Green United and Red Athletic teams.
-- Pre-match kickoff screen with selectable 4-3-3, 4-4-2 and 4-2-3-1 formations.
-- Manual player switching, a visible selected-player ring and automatic switching to pass receivers or the nearest defender.
-- Teammate support movement and opposition pressure, passing, possession and attacking shots.
-- Receiver-aware passes, pass interceptions, shooting, tackling and a short tackle animation.
-- Ballistic pass and shot movement under gravity, with basic post and crossbar collision responses.
-- Goalkeeper tracking and simplified saves at both ends.
-- Scoreboard, goal detection, post-goal kickoffs, out-of-play placement, match clock, pause/resume, full-time result and replay.
-- Ball-carrier-following camera with broadcast, wide and corner presets.
-- Touchscreen controls and keyboard support.
-- Mobile rendering adjustments and automatic pause when the browser tab is hidden.
+### Match gameplay
+- Full 11-versus-11 scene: ten outfield players and a goalkeeper per side.
+- Six fictional clubs with selectable teams, original initials-based crests and dynamically recoloured kits.
+- Player switching, dribbling, sprinting, passing, charged shooting and tackling.
+- Supporting teammate runs and a shifting opposition defensive block.
+- CPU passing, shooting, pressing, tackling and simplified fouls.
+- Basic offside decisions and possession changes.
+- Goal detection, score, match clock, half-time, full-time and match statistics.
+- Throw-ins, goal kicks, corners and possession restarts.
+- Goalkeeper tracking and lateral save animations.
+- Stamina and shot-power HUD indicators.
 
-## Controls
+### 3D visuals and physics
+- Original procedural footballer rigs with varied skin, hair and boot materials, face details, shirt numbers, crests, kit trim and boot studs.
+- Lightweight player rigs for the wider teams to reduce rendering cost.
+- Procedural stadium with pitch markings, goals, multi-tier stands, instanced crowd, advertising boards, dugouts and floodlights.
+- Three camera presets, camera orbit/zoom and ball-carrier follow.
+- Rapier rigid bodies for the ball and players, including player-player separation, ball-player contact and goal-frame collisions.
+- Adaptive lower-power rendering profile for phone-sized screens.
 
-| Action | Keyboard | Touchscreen |
-|---|---|---|
-| Move | W / A / S / D or arrow keys | Direction pad |
-| Sprint | Hold Shift | Hold SPRINT |
-| Pass | E | PASS |
-| Shoot | Hold Space to charge, release to shoot | Hold SHOOT to charge, release to shoot |
-| Tackle | F | Hold TACKLE |
-| Switch player | Q | SWITCH |
-| Pause / resume | Escape | PAUSE button |
-| Camera | Drag and mouse wheel | Drag |
-| Fullscreen | FULLSCREEN button | FULLSCREEN button (if supported) |
+### Career mode
+- Kick Off and Career Mode entry points.
+- Six fictional league clubs.
+- Locally saved career with an 18-player squad, transfer budget, player sales, signings and player training.
+- Formation selection: 4-3-3, 4-4-2 and 4-2-3-1.
+- Starting eleven selected from the saved squad by position, formation and rating.
+- Career player names, shirt numbers and ratings appear in the 3D match; ratings influence the controlled player's pace and shot power.
+- Simulated league fixtures, table, results, budget rewards and season rollover.
+
+### Sound and controls
+- Original synthesised kick, pass, tackle, goal and referee-whistle effects with a sound toggle.
+- Keyboard: WASD or arrow keys to move, Shift to sprint, E to pass, Space to shoot, F to tackle, Q to switch player, Escape to pause.
+- Touch controls for movement, sprint, passing, shooting and tackling.
+- Landscape-first mobile layout and fullscreen support.
 
 ## Run locally
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-For a production build:
+Open the local URL printed by Vite.
+
+## Build and automated checks
 
 ```bash
 npm run build
-npm run preview
+npm run test
+npm audit --audit-level=high
 ```
 
-## Technology
+GitHub Actions runs the production build, Vitest career tests and a dependency vulnerability check.
 
-- React
-- TypeScript
-- Three.js
-- Vite
-- GitHub Actions build checks
+## Current limitations and remaining work
 
-The players, ball and stadium are built from original procedural geometry. Lightweight player rigs are used for squad members to reduce rendering cost on mobile and Chromebook hardware.
+- Tactical AI is functional but still simplified; player decision-making, team shape and opponent variety need further refinement.
+- Refereeing is incomplete: fouls and basic offside are present, but cards, penalties and full restart/rule coverage are not.
+- Player movement and goalkeeper reactions are procedural, not motion-captured; animation quality still needs substantial work.
+- Player-to-player collision response is active but requires gameplay tuning and broader edge-case testing.
+- Audio is synthesised rather than recorded stadium/football sound.
+- The game has not yet been physically tested across real iPhone and Chromebook devices.
+- Career saves are local to the browser and do not sync between devices.
 
-## Known limitations
+## Development policy
 
-This is not yet a finished DLS-style game. It is an early playable prototype and still needs substantial development:
-
-- Team AI uses simplified formation-following and ball-pressure behaviour; it does not yet have advanced tactical roles or realistic decision-making.
-- Ball physics, goal-frame collisions, goalkeeper saves and out-of-play restarts are simplified.
-- There is no full collision physics, referee, substitution, set-piece or penalty system. Foul detection only covers sprinting tackles from behind; offside checks are basic and not a complete rule implementation.
-- Player models and animations are procedural low-poly assets, not photorealistic or motion-captured.
-- Match presentation, audio, menus and squad management still need development.
-- The project has passed automated TypeScript/Vite build checks at earlier milestones; every newest change must pass CI before being treated as verified.
-
-## Deployment
-
-Deployment is intentionally deferred until the game is complete and tested. Do not publish the current prototype.
-
-
-## Recent gameplay and presentation additions
-
-- Loose-ball possession automatically switches control to the player who collects the ball.
-- Added basic offside decisions and visible offside feedback for both teams.
-- Added a simplified foul call for sprinting tackles from behind.
-- Added shirt numbers to detailed and lightweight player models.
-- Improved pass selection to favour forward-facing teammates with more space.
-- Added goal announcements, correct conceding-team kickoffs and a five-second half-time break.
-- Goal announcements use the selected club names, and scoring resets both complete outfield squads into a clean kickoff shape.
-- Added fullscreen support, selectable CPU difficulty and attacking support runs.
-- Added a stamina meter: sprinting drains energy and resting restores it.
-- Added charged shooting with a visible power meter and power-dependent ball launch.
-- Added goalkeeper lateral diving-save poses for both ends of the pitch.
-- Added outfield shot blocks with on-screen feedback.
-- Improved ball movement with ballistic flight, post/crossbar deflections, ground bounce, friction and rolling loose shots.
-- Added restart decisions and announcements for throw-ins, goal kicks and corners, awarding possession to the correct side based on last touch.
-- Added a shifting opposition defensive block and support positions when Red Athletic have possession.
-- Added landscape-first mobile presentation and a portrait rotation prompt.
-- Added six fictional clubs, selectable home/away sides, dynamic kit colours and original initials-based club crests.
-- Added half-time and full-time statistics for shots, passes, successful user tackles and goalkeeper saves.
-- Added selected-club names to the scoreboard and full-time result.
-
-
-- Added a clean title screen with a PLAY NOW entry into the pre-match setup.
-
-- Opposition outfield players can now tackle and take possession from a green-team ball carrier, with a short cooldown to prevent frame-by-frame repeated steals. AI tackles are shown in match feedback and the match statistics.
-
-
-## Career mode
-- Added a game-mode menu with Kick Off and Career Mode.
-- Career saves are stored locally in the browser and can be continued after reloading the game.
-- New careers start with an original fictional club, an 18-player squad, a transfer budget and a six-club league table.
-- Career hub includes squad management, formation selection, player sales, a transfer market, league standings and recent results.
-- Playing the next fixture uses the career club and its next scheduled opponent; full-time results update the league table, week, season and budget.
-
-- Career starting elevens are selected from the saved squad by position and rating; selected players' names, shirt numbers and ratings are applied to the 3D team, with ratings affecting the controlled player's pace and shot power.
-
-- Career leagues now simulate the other clubs' fixtures each week, and the squad screen includes paid training that increases player ratings and market value.
-
-- Integrated Rapier 3D physics for the match ball, including a dynamic rigid body, pitch contact, ground friction, restitution and goal-post/crossbar colliders. The previous lightweight trajectory remains as a fallback if the physics module cannot initialize.
-
-- Enhanced the original procedural footballers with varied skin tones and hair colours, face details, shirt crests and trim, sock bands, and boot soles/studs.
-
-- The match HUD now identifies the selected player and displays their overall rating; career players keep their names, squad numbers and ratings when control switches.
-
-- Added Rapier kinematic colliders for all outfield players and goalkeepers so fast shots can collide with and be blocked by footballers as well as goal frames.
-
-- Added original synthesised kick, pass, tackle, goal and referee-whistle effects, with a user-controlled sound toggle.
-
-- Added a low-power rendering profile for phone-sized viewports: lower pixel ratio, disabled antialiasing and reduced/disabled shadow rendering, while retaining higher-quality settings on larger screens.
-
-## Automated checks
-- `npm run build` runs the strict TypeScript check and production Vite build.
-- `npm run test` runs Vitest coverage for career squad selection, transfers, player training, league results and season rollover.
-- GitHub Actions runs both checks for this development branch and its pull request.
-
-- Upgraded the Rapier player colliders to dynamic rigid bodies with mass and locked rotation, so players physically separate and the ball reacts to player contact during live play.
-
-- Opposition players can also commit a simplified foul when attempting a tackle from behind; the whistle feedback awards possession back to the green team.
-
-- Match statistics include fouls committed by each side, with half-time and full-time summaries.
+- Keep development on the `stage-2-player` branch and the draft pull request.
+- Keep all teams, player names, kits, crests and visual assets original and fictional.
+- Keep the project free to run; do not add paid assets or services.
+- Do not merge to `main`, publish a public game URL or deploy until the game is complete and tested.
