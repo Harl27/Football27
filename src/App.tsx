@@ -238,6 +238,7 @@ export default function App() {
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
   const [matchStarted,setMatchStarted] = useState(false);
+  const [isFullscreen,setIsFullscreen] = useState(false);
   const [paused,setPaused] = useState(false);
   const [halfTime,setHalfTime] = useState(false);
   const halfTimeRef=useRef(false);
@@ -249,6 +250,16 @@ export default function App() {
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
+  useEffect(()=>{
+    const updateFullscreen=()=>setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange',updateFullscreen);
+    return ()=>document.removeEventListener('fullscreenchange',updateFullscreen);
+  },[]);
+  const toggleFullscreen=async()=>{
+    try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
+    catch{}
+    setIsFullscreen(!!document.fullscreenElement);
+  };
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -759,6 +770,7 @@ export default function App() {
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
+        <button onClick={toggleFullscreen}>{isFullscreen?'EXIT FULL':'FULLSCREEN'}</button>
       </div>
       {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · F tackle · Q switch · Space shoot · Drag to rotate camera</span></div>}
     </section>
