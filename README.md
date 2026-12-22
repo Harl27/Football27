@@ -169,3 +169,10 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Added player switching across the green outfield squad using Q or the on-screen SWITCH button.
 - The selected player becomes the controlled footballer; the remaining players continue to hold supporting positions.
 - The ball-carrier camera follows the currently controlled player or the active possession holder.
+
+
+## Milestone 17 — Possession-aware player selection
+- Green-team possession now tracks the actual receiver independently from the currently selected player.
+- The on-screen selection ring moves with the selected footballer.
+- Completing a pass automatically switches control to the receiving teammate, while manual Q/SWITCH selection remains available.
+- Switching away from a teammate who has the ball no longer changes which player carries the ball.
