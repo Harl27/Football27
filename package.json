@@ -11,17 +11,18 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
-    "three": "^0.171.0",
+    "three": "^0.188.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@dimforge/rapier3d-compat": "^0.17.3"
+    "@dimforge/rapier3d-compat": "^0.21.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "@types/three": "^0.171.0",
-    "typescript": "^5.7.3",
-    "vite": "^6.0.7",
-    "vitest": "^2.1.8"
+    "@types/three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "@vitejs/plugin-react": "^6.3.1"
   }
 }
