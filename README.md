@@ -79,7 +79,7 @@ GitHub Actions runs the production build, Rapier asset verification, Vitest test
 ## Current limitations and remaining work
 
 - Tactical AI is functional but still simplified; player decision-making, team shape and opponent variety need further refinement.
-- Refereeing is incomplete: fouls and basic offside are present, but cards, penalties and full restart/rule coverage are not.
+- Refereeing is incomplete: fouls, basic offside, free kicks and penalties are present, but cards and full restart/rule coverage are not.
 - Player movement and goalkeeper reactions are procedural, not motion-captured; animation quality still needs substantial work.
 - Player-to-player collision response is active but requires gameplay tuning and broader edge-case testing.
 - Audio is synthesised rather than recorded stadium/football sound.
