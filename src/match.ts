@@ -161,6 +161,15 @@ export function updateControlledPlayer(
   }
   return ballState.kind==='pass'?'passing':'shooting';
  }
+ if(ballState.owner==='loose' && ballState.flight<=0 && ballState.velocity.lengthSq()>.04){
+  ballState.velocity.y=0;
+  ball.position.addScaledVector(ballState.velocity,dt);
+  const friction=Math.exp(-2.7*dt);
+  ballState.velocity.x*=friction;ballState.velocity.z*=friction;
+  if(Math.hypot(ballState.velocity.x,ballState.velocity.z)<.32) ballState.velocity.set(0,0,0);
+  ball.position.y=.34;
+  ball.rotation.z+=ballState.velocity.x*dt*.22;
+ }
  if(ballState.owner==='teammate') {
   const carrierFacing=new THREE.Vector3(Math.cos(activeTeammate.root.rotation.y),0,Math.sin(activeTeammate.root.rotation.y));
   ball.position.copy(activeTeammate.root.position).addScaledVector(carrierFacing,.82); ball.position.y=.34;
