@@ -90,13 +90,16 @@ export function updateControlledPlayer(
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
   kickState.active=true; kickState.time=0;
   kickState.direction.copy(facing);
-  ballState.owner='loose'; ballState.kind='shot'; ballState.flight=.62;ballState.lastTouch='user';
+  ballState.owner='loose'; ballState.kind='shot'; ballState.flight=1.05;ballState.lastTouch='user';
   ballState.from.copy(ball.position);
   const goalPlane=facing.x>=0?58:-58;
   const goalDistance=Math.abs(facing.x)>.15?(goalPlane-rig.root.position.x)/facing.x:56;
   const shotDistance=goalDistance>0?goalDistance:56;
   ballState.to.copy(rig.root.position).addScaledVector(facing,shotDistance);
   ballState.to.x=THREE.MathUtils.clamp(ballState.to.x,-58,58);
+  ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(ballState.flight);
+  ballState.velocity.y=5.8;
+  ballState.gravity=11.05;
  }
  if(ballState.flight>0) {
   ballState.flight=Math.max(0,ballState.flight-dt);
