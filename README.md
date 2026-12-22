@@ -113,3 +113,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 32 — Match event feedback
 - Added short goal announcements for both teams.
 - Post-goal kickoffs are awarded to the team that conceded, with the ball's previous shot velocity cleared.
+
+
+## Milestone 33 — Half-time break
+- Added a five-second half-time pause at the 45-second midpoint of the 90-second match.
+- Match play and the match clock pause during the half-time overlay, then resume automatically for the second half.
