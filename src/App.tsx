@@ -350,7 +350,10 @@ export default function App() {
     const redOutfieldPlayers=[opponent,...extraOpponents,...redReserves];
     const greenOutfieldPlayers=[footballer,teammate,...extraTeammates,...greenReserves];
     let selectedGreenIndex=0;
-    switchPlayerRef.current=()=>{selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;};
+    const selectionMarker=new THREE.Mesh(new THREE.RingGeometry(.56,.72,32),new THREE.MeshBasicMaterial({color:'#f3d66d',side:THREE.DoubleSide,transparent:true,opacity:.9}));
+    selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.y=.045;
+    greenOutfieldPlayers[0].root.add(selectionMarker);
+    switchPlayerRef.current=()=>{selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const homeGoalkeeper=createLiteFootballer();
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
@@ -477,7 +480,7 @@ export default function App() {
         const ownerBeforeUpdate=ballState.owner;
         animationRef.current=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers);
         if(ballState.owner==='loose' && ballState.kind==='pass' && ballState.passTarget==='teammate') ballState.carrierIndex=greenOutfieldPlayers.indexOf(supportPlayer);
-        if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass') selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;
+        if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
@@ -571,7 +574,7 @@ export default function App() {
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
           ballState.owner='user';ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;
-          selectedGreenIndex=0;footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
+          selectedGreenIndex=0;footballer.root.add(selectionMarker);footballer.root.position.set(-5,0,0);footballer.root.rotation.y=0;
           teammate.root.position.set(-13,0,7);
           extraTeammates[0].root.position.set(-18,0,-13);
           extraTeammates[1].root.position.set(-18,0,13);
