@@ -117,3 +117,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Career starting elevens are selected from the saved squad by position and rating; selected players' names, shirt numbers and ratings are applied to the 3D team, with ratings affecting the controlled player's pace and shot power.
 
 - Career leagues now simulate the other clubs' fixtures each week, and the squad screen includes paid training that increases player ratings and market value.
+
+- Integrated Rapier 3D physics for the match ball, including a dynamic rigid body, pitch contact, ground friction, restitution and goal-post/crossbar colliders. The previous lightweight trajectory remains as a fallback if the physics module cannot initialize.
