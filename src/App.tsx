@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createFootballer, createLiteFootballer, animateFootballer, setFootballerIdentity, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
 import CareerMenu from './CareerMenu';
+import { GameAudio } from './audio';
 import { createRapierBallPhysics, type RapierBallPhysics } from './physics';
 import { createCareer, loadCareer, saveCareer, completeCareerMatch, getNextOpponent, getStartingLineup, type CareerSave, type CareerPlayer } from './career';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
@@ -237,6 +238,9 @@ function createStadium(scene: THREE.Scene) {
 
 export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
+  const audioRef=useRef<GameAudio|null>(null);
+  if(!audioRef.current)audioRef.current=new GameAudio();
+  const [soundEnabled,setSoundEnabled]=useState(true);
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
@@ -563,7 +567,7 @@ export default function App() {
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){
-          matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;
+          matchFinished=true;setFullTime(true);audioRef.current?.whistle();input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;
           if(careerMatchActiveRef.current&&!careerResultAppliedRef.current&&careerSaveRef.current){
             const nextCareer=completeCareerMatch(careerSaveRef.current,homeGoals,awayGoals,careerOpponentRef.current);
             careerSaveRef.current=nextCareer;setCareerSave(nextCareer);saveCareer(nextCareer);careerResultAppliedRef.current=true;
@@ -587,18 +591,18 @@ export default function App() {
         const greenPassAttempt=input.pass&&ownerBeforeUpdate==='user';
         const greenTackleAttempt=input.tackle&&ownerBeforeUpdate==='opponent';
         const nextAnimation=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers,greenOutfieldPlayers,difficultyScale[difficultyRef.current],Number(controlledPlayer.root.userData.rating??75),!!rapierBallPhysics);
-        if(greenShotAttempt)setMatchStats(previous=>({...previous,homeShots:previous.homeShots+1}));
-        if(greenPassAttempt)setMatchStats(previous=>({...previous,homePasses:previous.homePasses+1}));
-        if(greenTackleAttempt&&ballState.owner==='user')setMatchStats(previous=>({...previous,homeTackles:previous.homeTackles+1}));
+        if(greenShotAttempt){setMatchStats(previous=>({...previous,homeShots:previous.homeShots+1}));audioRef.current?.kick(input.shotPower??.65);}
+        if(greenPassAttempt){setMatchStats(previous=>({...previous,homePasses:previous.homePasses+1}));audioRef.current?.pass();}
+        if(greenTackleAttempt&&ballState.owner==='user'){setMatchStats(previous=>({...previous,homeTackles:previous.homeTackles+1}));audioRef.current?.tackle();}
         if(nextAnimation==='tackling'){tackleAnimationTimer=.38;animationRef.current='tackling';}
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
-        if(ballState.blocked){setMatchNotice('SHOT BLOCKED');noticeRemaining=1.4;ballState.blocked=false;}
-        if(ballState.aiTackle){setMatchNotice('TACKLED — POSSESSION LOST');noticeRemaining=1.4;setMatchStats(previous=>({...previous,awayTackles:previous.awayTackles+1}));ballState.aiTackle=false;}
+        if(ballState.blocked){setMatchNotice('SHOT BLOCKED');noticeRemaining=1.4;audioRef.current?.tackle();ballState.blocked=false;}
+        if(ballState.aiTackle){setMatchNotice('TACKLED — POSSESSION LOST');noticeRemaining=1.4;audioRef.current?.tackle();setMatchStats(previous=>({...previous,awayTackles:previous.awayTackles+1}));ballState.aiTackle=false;}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ballState.foul){
-          setMatchNotice('FOUL');noticeRemaining=2;ballState.foul=false;
+          setMatchNotice('FOUL');noticeRemaining=2;audioRef.current?.whistle();ballState.foul=false;
           const fouledCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
           let nearestDefender=0,nearestDistance=Infinity;
           greenOutfieldPlayers.forEach((player,index)=>{const distance=player.root.position.distanceTo(fouledCarrier.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestDefender=index;}});
@@ -621,7 +625,7 @@ export default function App() {
             ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
             ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
-            setMatchStats(previous=>({...previous,awayShots:previous.awayShots+1}));
+            setMatchStats(previous=>({...previous,awayShots:previous.awayShots+1}));audioRef.current?.kick(.8);
             oppositionShotCooldown=4.5/difficultyScale[difficultyRef.current];oppositionPassTimer=0;
           } else if(oppositionPassTimer>2.8/difficultyScale[difficultyRef.current]){
             let receiverIndex=-1,bestPassScore=Infinity;
@@ -650,7 +654,7 @@ export default function App() {
               ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
               ballState.carrierIndex=receiverIndex;
             }
-            setMatchStats(previous=>({...previous,awayPasses:previous.awayPasses+1}));
+            setMatchStats(previous=>({...previous,awayPasses:previous.awayPasses+1}));audioRef.current?.pass();
             oppositionPassTimer=0;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
@@ -764,7 +768,7 @@ export default function App() {
         if(scoredForHome||scoredForAway){
           if(scoredForHome){homeGoals++;setScore(previous=>({...previous,home:previous.home+1}));}
           else {awayGoals++;setScore(previous=>({...previous,away:previous.away+1}));}
-          setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;
+          setMatchNotice(scoredForHome?'GOAL — '+homeClubRef.current.toUpperCase():'GOAL — '+awayClubRef.current.toUpperCase());noticeRemaining=2.8;audioRef.current?.goal();
           ballState.flight=0;ballState.kind='pass';ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
           selectedGreenIndex=0;footballer.root.add(selectionMarker);
           const greenKickoff=[[-1.8,0],[-13,-8],[-13,8],[-23,-20],[-23,20],[-31,-8],[-31,8],[-42,-20],[-42,20],[-37,0]];
@@ -838,7 +842,7 @@ export default function App() {
       updateCamera();
     };
     return ()=>{
-      rapierDisposed=true;rapierBallPhysics?.dispose();
+      rapierDisposed=true;rapierBallPhysics?.dispose();audioRef.current?.dispose();
       cancelAnimationFrame(frame);ro.disconnect();
       window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',pauseWhenHidden);
       controlsRef.current=null;switchPlayerRef.current=()=>{};
@@ -866,6 +870,7 @@ export default function App() {
   },[]);
 
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
+  const toggleSound=()=>{const next=!soundEnabled;setSoundEnabled(next);audioRef.current?.setEnabled(next);};
   const changeHomeClub=(club:ClubName)=>{homeClubRef.current=club;setHomeClub(club);(mountRef.current as any)?.__setTeams?.(club,awayClubRef.current);};
   const changeAwayClub=(club:ClubName)=>{awayClubRef.current=club;setAwayClub(club);(mountRef.current as any)?.__setTeams?.(homeClubRef.current,club);};
   const updateCareerSave=(next:CareerSave)=>{careerSaveRef.current=next;setCareerSave(next);saveCareer(next);};
@@ -882,6 +887,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MAIN MENU</small></div></div>
+      <button className="sound-toggle" onClick={toggleSound}>{soundEnabled?'SOUND ON':'SOUND OFF'}</button>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':careerScreen?'CAREER HUB':modeScreen?'CHOOSE MODE':'MATCH READY'}</div>
     </header>
     <section className="stage">
@@ -893,8 +899,8 @@ export default function App() {
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — {matchStats.awayTackles}</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>{if(isCareerMatch){try{sessionStorage.setItem('f27-return-career','1');}catch{}}window.location.reload();}}>{isCareerMatch?'CAREER HUB':'PLAY AGAIN'}</button></div></div>}
       <div className="viewport" ref={mountRef}/>
-      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>{setTitleScreen(false);setModeScreen(true);}}>PLAY NOW <b>▶</b></button></div></div>}
-      {modeScreen && <div className="mode-screen"><div className="mode-panel"><span>CHOOSE YOUR GAME</span><strong>DLS <em>27</em></strong><button onClick={()=>setModeScreen(false)}>KICK OFF <b>▶</b></button><button onClick={()=>{setModeScreen(false);setCareerScreen(true);}}>CAREER MODE <b>›</b></button><button className="mode-back" onClick={()=>{setModeScreen(false);setTitleScreen(true);}}>BACK</button></div></div>}
+      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>PICK YOUR SIDE. TAKE THE PITCH.</small><button onClick={()=>{audioRef.current?.unlock();setTitleScreen(false);setModeScreen(true);}}>PLAY NOW <b>▶</b></button></div></div>}
+      {modeScreen && <div className="mode-screen"><div className="mode-panel"><span>CHOOSE YOUR GAME</span><strong>DLS <em>27</em></strong><button onClick={()=>{audioRef.current?.unlock();setModeScreen(false);}}>KICK OFF <b>▶</b></button><button onClick={()=>{audioRef.current?.unlock();setModeScreen(false);setCareerScreen(true);}}>CAREER MODE <b>›</b></button><button className="mode-back" onClick={()=>{setModeScreen(false);setTitleScreen(true);}}>BACK</button></div></div>}
       {careerScreen && <CareerMenu save={careerSave} onSave={updateCareerSave} onStart={startCareer} onPlay={startCareerMatch} onBack={()=>{setCareerScreen(false);setModeScreen(true);}}/>}
       {!matchStarted && !titleScreen && !modeScreen && !careerScreen && <div className="pre-match">
         <div className="pre-match-panel">
