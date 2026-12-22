@@ -218,3 +218,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 47 — Original club crests
 - Added simple original shield-style crests to the pre-match club selection panel.
 - Crest colours and initials are generated from each selected fictional club, with no real-world logos.
+
+
+## Milestone 47 — Match statistics
+- Tracks shots, completed pass attempts, successful user tackles and goalkeeper saves for both teams where applicable.
+- Displays the current score and match statistics at half-time and full-time.
+- The full-time winner label now uses the selected fictional club names rather than fixed team labels.
