@@ -22,6 +22,14 @@ function numberMaterial(number:number){
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  return new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide});
 }
+
+const skinPalette=['#a96f4d','#7c503b','#c88f69','#e0ad86','#925f49','#b77c5b'];
+const hairPalette=['#241b18','#3a2820','#161b20','#6b452c','#8b5a36'];
+function skinForNumber(number:number){const material=skin.clone();material.color.set(skinPalette[Math.abs(number)%skinPalette.length]);return material;}
+function hairForNumber(number:number){const material=dark.clone();material.color.set(hairPalette[Math.abs(number*3)%hairPalette.length]);return material;}
+function bootsForNumber(number:number){const material=boots.clone();const colors=['#d64a35','#e8e8e2','#e0b73e','#273dba','#1d2428'];material.color.set(colors[Math.abs(number*5)%colors.length]);return material;}
+const eyeWhite=new THREE.MeshStandardMaterial({color:'#f5eee2',roughness:.5});
+
 function capsule(parent:THREE.Object3D,r:number,length:number,mat:THREE.Material,y:number) {
  const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,4,8),mat); m.position.y=y; m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
 }
@@ -39,29 +47,33 @@ export function createFootballer(number=9):FootballerRig {
  capsule(spine,.255,.55,shirt,.28); sphere(spine,.26,shirt,0,.54,0,new THREE.Vector3(1.05,.72,.82));
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,20),trim); collar.rotation.x=Math.PI/2; collar.position.set(0,.76,.02); spine.add(collar);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.012),trim); stripe.position.set(0,.31,.238); spine.add(stripe);
+ const crest=new THREE.Mesh(new THREE.CircleGeometry(.07,6),trim);crest.position.set(.17,.48,.245);spine.add(crest);
+ const crestCore=new THREE.Mesh(new THREE.CircleGeometry(.033,6),dark);crestCore.position.set(.17,.48,.251);spine.add(crestCore);
+ const sideStripeMat=new THREE.MeshBasicMaterial({color:'#e5c76a'});
+ for(const side of [-1,1]){const sideStripe=new THREE.Mesh(new THREE.BoxGeometry(.018,.43,.012),sideStripeMat);sideStripe.position.set(side*.2,.31,.22);spine.add(sideStripe);}
  const numberBadge=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); numberBadge.name='shirt-number';numberBadge.position.set(0,.36,.252); spine.add(numberBadge);
- const neck=new THREE.Group(); neck.position.y=.78; spine.add(neck); capsule(neck,.105,.14,skin,.04);
+ const neck=new THREE.Group(); neck.position.y=.78; spine.add(neck); capsule(neck,.105,.14,playerSkin,.04);
  const head=new THREE.Group(); head.position.y=.19; neck.add(head);
- sphere(head,.19,skin,0,.04,0,new THREE.Vector3(.9,1.15,.88));
- sphere(head,.045,skin,-.17,.04,0); sphere(head,.045,skin,.17,.04,0);
- sphere(head,.035,skin,0,.005,.17,new THREE.Vector3(.8,.8,1.2));
- sphere(head,.19,dark,0,.17,-.015,new THREE.Vector3(1,.48,.92));
+ sphere(head,.19,playerSkin,0,.04,0,new THREE.Vector3(.9,1.15,.88));
+ sphere(head,.045,playerSkin,-.17,.04,0); sphere(head,.045,playerSkin,.17,.04,0);
+ sphere(head,.035,playerSkin,0,.005,.17,new THREE.Vector3(.8,.8,1.2));
+ sphere(head,.19,playerHair,0,.17,-.015,new THREE.Vector3(1,.48,.92));
  for(const x of [-.07,.07]) { sphere(head,.018,new THREE.MeshStandardMaterial({color:'#f6eee0'}),x,.075,.16); sphere(head,.009,dark,x,.075,.176); }
  const leftArm=limb(spine,-.29,.66,0,.105,.29,shirt), rightArm=limb(spine,.29,.66,0,.105,.29,shirt);
- const leftForearm=limb(leftArm,0,-.28,0,.078,.27,skin), rightForearm=limb(rightArm,0,-.28,0,.078,.27,skin);
- capsule(leftForearm,.055,.09,skin,-.2); capsule(rightForearm,.055,.09,skin,-.2);
+ const leftForearm=limb(leftArm,0,-.28,0,.078,.27,playerSkin), rightForearm=limb(rightArm,0,-.28,0,.078,.27,playerSkin);
+ capsule(leftForearm,.055,.09,playerSkin,-.2); capsule(rightForearm,.055,.09,playerSkin,-.2);
  const leftHand=new THREE.Group(); leftHand.position.y=-.31; leftForearm.add(leftHand);
  const rightHand=new THREE.Group(); rightHand.position.y=-.31; rightForearm.add(rightHand);
  for(const hand of [leftHand,rightHand]) {
-  sphere(hand,.065,skin,0,0,0,new THREE.Vector3(.85,1,.55));
+  sphere(hand,.065,playerSkin,0,0,0,new THREE.Vector3(.85,1,.55));
   for(let finger=0;finger<4;finger++) {
    const fx=(finger-1.5)*.027;
    const length=.085-(Math.abs(finger-1.5)*.012);
-   const digit=capsule(hand,.014,length,skin,-.065);
+   const digit=capsule(hand,.014,length,playerSkin,-.065);
    digit.position.x=fx;
    digit.rotation.z=(finger-1.5)*-.11;
   }
-  const thumb=capsule(hand,.018,.075,skin,-.045);
+  const thumb=capsule(hand,.018,.075,playerSkin,-.045);
   thumb.position.set(.065,-.015,0); thumb.rotation.z=-.85;
  }
  const leftThigh=limb(hips,-.13,-.06,0,.115,.38,shorts), rightThigh=limb(hips,.13,-.06,0,.115,.38,shorts);
@@ -69,8 +81,9 @@ export function createFootballer(number=9):FootballerRig {
  const leftFoot=new THREE.Group(); leftFoot.position.y=-.38; leftShin.add(leftFoot);
  const rightFoot=new THREE.Group(); rightFoot.position.y=-.38; rightShin.add(rightFoot);
  for(const foot of [leftFoot,rightFoot]) {
-  const b=new THREE.Mesh(new THREE.BoxGeometry(.14,.105,.29),boots); b.position.set(0,-.025,.095); b.castShadow=true; foot.add(b);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.14,.105,.29),playerBoots); b.position.set(0,-.025,.095); b.castShadow=true; foot.add(b);
   const sole=new THREE.Mesh(new THREE.BoxGeometry(.145,.025,.3),dark); sole.position.set(0,-.08,.095); foot.add(sole);
+  for(let stud=0;stud<3;stud++){const spike=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.026,6),dark);spike.position.set((stud-1)*.045,-.095,.18);foot.add(spike);}
  }
  for(const shin of [leftShin,rightShin]) { const band=new THREE.Mesh(new THREE.CylinderGeometry(.077,.077,.055,12),trim); band.position.y=-.08; shin.add(band); }
  return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
@@ -139,30 +152,41 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
 
 export function createLiteFootballer(number=10):FootballerRig {
  const root=new THREE.Group(); root.name='Lightweight fictional footballer — No. '+number;root.userData.rating=70;root.userData.shirtNumber=number;
+ const playerSkin=skinForNumber(number),playerHair=hairForNumber(number),playerBoots=bootsForNumber(number);
  const hips=new THREE.Group(); hips.position.y=.96; root.add(hips);
  const pelvis=new THREE.Group(); hips.add(pelvis);
  const spine=new THREE.Group(); spine.position.y=.13; hips.add(spine);
  capsule(spine,.25,.58,shirt,.32);
+ const crest=new THREE.Mesh(new THREE.CircleGeometry(.065,6),trim);crest.position.set(.16,.42,.245);spine.add(crest);
+ const crestCore=new THREE.Mesh(new THREE.CircleGeometry(.03,6),dark);crestCore.position.set(.16,.42,.251);spine.add(crestCore);
+ const sideStripeMat=new THREE.MeshBasicMaterial({color:'#e5c76a'});
+ for(const side of [-1,1]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.018,.43,.012),sideStripeMat);stripe.position.set(side*.19,.29,.22);spine.add(stripe);}
  const shirtNumber=new THREE.Mesh(new THREE.PlaneGeometry(.19,.22),numberMaterial(number));shirtNumber.name='shirt-number';shirtNumber.position.set(0,.32,.252);spine.add(shirtNumber);
  const head=new THREE.Group(); head.position.set(0,.86,0); spine.add(head);
- sphere(head,.18,skin,0,.04,0,new THREE.Vector3(.92,1.12,.9));
- sphere(head,.17,dark,0,.16,-.02,new THREE.Vector3(1,.42,.9));
+ sphere(head,.18,playerSkin,0,.04,0,new THREE.Vector3(.92,1.12,.9));
+ sphere(head,.035,playerSkin,-.16,.03,0);sphere(head,.035,playerSkin,.16,.03,0);
+ for(const x of [-.065,.065]){sphere(head,.015,eyeWhite,x,.075,.15);sphere(head,.008,dark,x,.075,.165);}
+ sphere(head,.028,playerSkin,0,.015,.16,new THREE.Vector3(.8,.8,1.1));
+ sphere(head,.17,playerHair,0,.16,-.02,new THREE.Vector3(1,.42,.9));
  const leftArm=limb(spine,-.3,.65,0,.085,.48,shirt);
  const rightArm=limb(spine,.3,.65,0,.085,.48,shirt);
  const leftForearm=new THREE.Group(); leftArm.add(leftForearm);
  const rightForearm=new THREE.Group(); rightArm.add(rightForearm);
- capsule(leftForearm,.065,.25,skin, -.34);
- capsule(rightForearm,.065,.25,skin, -.34);
+ capsule(leftForearm,.065,.25,playerSkin, -.34);
+ capsule(rightForearm,.065,.25,playerSkin, -.34);
  const leftHand=new THREE.Group(); leftForearm.add(leftHand);
  const rightHand=new THREE.Group(); rightForearm.add(rightHand);
  const leftThigh=limb(hips,-.13,-.06,0,.105,.38,shorts);
  const rightThigh=limb(hips,.13,-.06,0,.105,.38,shorts);
  const leftShin=limb(leftThigh,0,-.38,0,.07,.38,socks);
  const rightShin=limb(rightThigh,0,-.38,0,.07,.38,socks);
+ for(const shin of [leftShin,rightShin]){const band=new THREE.Mesh(new THREE.CylinderGeometry(.072,.072,.045,10),trim);band.position.y=-.07;shin.add(band);}
  const leftFoot=new THREE.Group(); leftFoot.position.y=-.38; leftShin.add(leftFoot);
  const rightFoot=new THREE.Group(); rightFoot.position.y=-.38; rightShin.add(rightFoot);
  for(const foot of [leftFoot,rightFoot]){
-  const boot=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.27),boots);boot.position.set(0,-.02,.09);foot.add(boot);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.27),playerBoots);boot.position.set(0,-.02,.09);foot.add(boot);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.135,.02,.28),dark);sole.position.set(0,-.075,.09);foot.add(sole);
+  for(let stud=0;stud<3;stud++){const spike=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.022,6),dark);spike.position.set((stud-1)*.04,-.087,.17);foot.add(spike);}
  }
  return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
 }
