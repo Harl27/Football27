@@ -131,3 +131,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added Easy, Normal and Hard difficulty options to the pre-match setup.
 - Difficulty scales opposition movement speed and the frequency of passing/attacking decisions.
 - Formation and difficulty choices are applied when the match starts.
+
+
+## Milestone 36 — Attacking support runs
+- Supporting green players adjust their positions when the controlled player enters the attacking third.
+- Wide support players push forward into more advanced passing lanes, while deeper players retain their formation spacing.
