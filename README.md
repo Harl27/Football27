@@ -211,3 +211,11 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - When the opposition wins possession, control automatically switches to the nearest green-team defender.
 - When a green teammate receives a completed pass, control switches to that receiver.
 - Manual player switching remains available at all times.
+
+
+## Milestone 24 — Match-flow polish
+- Added a short tackle animation after a successful ball win.
+- Added a full-time winner/draw panel and replay action.
+- Added simple end-line and touchline restarts based on last touch.
+- Improved pass selection and possession transfer so both teams can pass to and control individual receivers.
+- Improved defensive auto-switching and kept support players moving when the selected player changes.
