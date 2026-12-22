@@ -39,3 +39,7 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .action-pad .pass{background:#d5b64ee8;color:#1b2116;border-color:#e8d68b}
 @media(min-width:701px){.touch-controls{opacity:.75}.move-pad button{width:36px;height:32px}}
 @media(max-width:700px){.touch-controls{left:8px;right:8px;bottom:56px}.move-pad button{width:36px;height:32px}.action-pad button{height:34px;min-width:52px}.hint{bottom:8px;max-width:48vw;left:50%;transform:translateX(-50%);padding:7px 25px 7px 9px}.hint b{font-size:9px}.hint span{font-size:7px}}
+
+.match-hud{position:absolute;z-index:3;top:66px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:9px 15px;background:#07140fe8;border:1px solid #a4d7b366;box-shadow:0 5px 22px #0006;white-space:nowrap;backdrop-filter:blur(8px)}
+.match-hud strong{font-family:'Barlow Condensed',sans-serif;font-size:17px;letter-spacing:1.1px}.match-hud strong b{font-size:21px;color:#a4edbf}.match-hud span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;color:#f1d77d;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.match-hud{top:96px;padding:6px 10px;gap:12px}.match-hud strong{font-size:13px}.match-hud strong b{font-size:17px}.match-hud span{font-size:16px}}
