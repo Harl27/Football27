@@ -172,7 +172,7 @@ export function updateControlledPlayer(
  return mode;
 }
 
-export type GoalkeeperSaveState={remaining:number;direction:number};
+export type GoalkeeperSaveState={remaining:number;direction:number;originZ?:number};
 
 export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballState:BallState,save:GoalkeeperSaveState,goalX=52):boolean {
  const sign=Math.sign(goalX)||1;
@@ -180,7 +180,7 @@ export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballStat
  if(ballState.kind!=='shot'||ballState.flight<=0||!travellingTowardGoal||Math.abs(ball.position.x-goalX)>3.4) return false;
  const reach=Math.abs(ball.position.z-keeper.root.position.z);
  if(reach>2.0||ball.position.y>3.2) return false;
- save.remaining=.62;save.direction=ball.position.z>=keeper.root.position.z?1:-1;
+ save.remaining=.62;save.direction=ball.position.z>=keeper.root.position.z?1:-1;save.originZ=keeper.root.position.z;
  ball.position.x=goalX-sign*6.2;ball.position.y=.38;ballState.flight=0;ballState.owner='loose';ballState.velocity.set(0,0,0);ballState.lastTouch=goalX>0?'opponent':'user';
  return true;
 }
@@ -189,12 +189,15 @@ export function updateGoalkeeper(keeper:FootballerRig,ball:THREE.Group,dt:number
  if(save&&save.remaining>0){
   save.remaining=Math.max(0,save.remaining-dt);
   keeper.root.position.y=THREE.MathUtils.damp(keeper.root.position.y,.28,12,dt);
-  keeper.root.rotation.z=save.direction*.72;
-  if(save.remaining===0){keeper.root.rotation.z=0;keeper.root.position.y=0;}
-  return 'shooting';
+  keeper.root.position.z=THREE.MathUtils.damp(keeper.root.position.z,(save.originZ??0)+save.direction*.42,16,dt);
+  keeper.root.rotation.x=-save.direction*.62;
+  keeper.root.rotation.z=-Math.sign(goalX)*.16;
+  if(save.remaining===0){keeper.root.rotation.x=0;keeper.root.rotation.z=0;keeper.root.position.y=0;}
+  return 'saving';
  }
  keeper.root.position.y=THREE.MathUtils.damp(keeper.root.position.y,0,10,dt);
  keeper.root.rotation.z=THREE.MathUtils.damp(keeper.root.rotation.z,0,10,dt);
+ keeper.root.rotation.x=THREE.MathUtils.damp(keeper.root.rotation.x,0,10,dt);
  const desiredZ=THREE.MathUtils.clamp(ball.position.z,-3.15,3.15);
  const closeToGoal=Math.abs(ball.position.x-goalX)<19;
  if(closeToGoal) {
