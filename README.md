@@ -34,6 +34,7 @@ An original, browser-based 3D football game inspired by the feel of mobile footb
 - Three camera presets, camera orbit/zoom and ball-carrier follow.
 - Rapier rigid bodies for the ball and players, including player-player separation, ball-player contact and goal-frame collisions.
 - Adaptive lower-power rendering profile for phone-sized screens.
+- Rapier is lazy-loaded only when a match starts; React, Three.js and physics are split into separate build chunks.
 
 ### Career mode
 - Kick Off and Career Mode entry points.
