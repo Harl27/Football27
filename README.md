@@ -102,3 +102,13 @@ The save is a simple proximity-based block with a procedural body tilt, not a fu
 
 ### Current limitations
 This is a small-sided team-play prototype, not a complete 5-a-side match: the goalkeeper is additional to the three outfield players, and players do not yet follow a complete formation or pass autonomously. The extra defenders use simple ball-chasing behaviour, and player-to-player collisions are not implemented. Goalkeeper saves and tackling remain simplified proximity-based mechanics.
+
+
+## Milestone 09 — Score and match clock
+- Added a live Green-versus-Red scoreboard and a 90-second prototype match clock.
+- Added goal-line detection for shots entering either goal mouth below the crossbar.
+- Scoring updates the correct side and resets the players and ball to a kickoff-like starting arrangement.
+- The clock starts when the player first takes control.
+
+### Current limitations
+The match clock is a short prototype timer, not a full 90-minute simulation. Goal detection is geometric and does not yet model posts, crossbar rebounds, offside, fouls or referee decisions. The restart is an immediate positional reset rather than a full kickoff animation. The opponent team still uses simple movement rather than a complete tactical AI system.
