@@ -188,3 +188,9 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 ## Milestone 19 — Match result presentation
 - Added a full-time result overlay that identifies a Green United win, Red Athletic win or draw.
 - Added a clear replay action after the final whistle.
+
+
+## Milestone 20 — Mobile performance and safe pause handling
+- Reduced mobile pixel ratio and disabled expensive dynamic shadows on narrow screens while retaining shadows on larger displays.
+- Added automatic pause when the browser tab becomes hidden, and clear all held controls when focus is lost to prevent stuck movement.
+- Added a mobile layout adjustment to keep pause and camera controls from overlapping.
