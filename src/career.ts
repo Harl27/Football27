@@ -50,18 +50,30 @@ export function updateCareerFormation(save:CareerSave,formation:CareerSave['form
  return {...save,formation};
 }
 export function completeCareerMatch(save:CareerSave,homeScore:number,awayScore:number,opponent:string):CareerSave {
- const goalsFor=homeScore;
- const goalsAgainst=awayScore;
- const win=goalsFor>goalsAgainst,draw=goalsFor===goalsAgainst;
+ const table=save.table.map(team=>({...team}));
+ const record=(name:string,goalsFor:number,goalsAgainst:number)=>{
+  const team=table.find(item=>item.name===name);
+  if(!team)return;
+  const win=goalsFor>goalsAgainst,draw=goalsFor===goalsAgainst;
+  team.played+=1;team.wins+=win?1:0;team.draws+=draw?1:0;team.losses+=!win&&!draw?1:0;
+  team.goalsFor+=goalsFor;team.goalsAgainst+=goalsAgainst;team.points+=win?3:draw?1:0;
+ };
+ record(save.club,homeScore,awayScore);
+ record(opponent,awayScore,homeScore);
+ const otherClubs=CAREER_CLUBS.filter(name=>name!==save.club&&name!==opponent);
+ for(let index=0;index<otherClubs.length;index+=2){
+  const first=otherClubs[index],second=otherClubs[index+1];
+  if(!first||!second)continue;
+  const firstGoals=(save.week*7+index*3+save.season)%4;
+  const secondGoals=(save.week*5+index+save.season*2)%3;
+  record(first,firstGoals,secondGoals);
+  record(second,secondGoals,firstGoals);
+ }
+ const win=homeScore>awayScore,draw=homeScore===awayScore;
  const prize=win?650000:draw?250000:100000;
- const table=save.table.map(team=>{
-  if(team.name===save.club)return {...team,played:team.played+1,wins:team.wins+(win?1:0),draws:team.draws+(draw?1:0),losses:team.losses+(!win&&!draw?1:0),goalsFor:team.goalsFor+goalsFor,goalsAgainst:team.goalsAgainst+goalsAgainst,points:team.points+(win?3:draw?1:0)};
-  if(team.name===opponent)return {...team,played:team.played+1,wins:team.wins+(!win&&!draw?1:0),draws:team.draws+(draw?1:0),losses:team.losses+(win?1:0),goalsFor:team.goalsFor+goalsAgainst,goalsAgainst:team.goalsAgainst+goalsFor,points:team.points+(!win&&!draw?3:draw?1:0)};
-  return team;
- });
  const seasonFinished=save.week>=30;
  const nextWeek=seasonFinished?1:save.week+1;
- return {...save,budget:save.budget+prize,week:nextWeek,season:seasonFinished?save.season+1:save.season,table:seasonFinished?blankTable():table,results:[...save.results,save.club+' '+goalsFor+'–'+goalsAgainst+' '+opponent]};
+ return {...save,budget:save.budget+prize,week:nextWeek,season:seasonFinished?save.season+1:save.season,table:seasonFinished?blankTable():table,results:[...save.results,save.club+' '+homeScore+'–'+awayScore+' '+opponent]};
 }
 export function sortedTable(table:LeagueTeam[]):LeagueTeam[] {
  return [...table].sort((a,b)=>b.points-a.points||(b.goalsFor-b.goalsAgainst)-(a.goalsFor-a.goalsAgainst)||b.goalsFor-a.goalsFor);
