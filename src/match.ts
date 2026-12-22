@@ -107,12 +107,14 @@ export function updateControlledPlayer(
 
 export type GoalkeeperSaveState={remaining:number;direction:number};
 
-export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballState:BallState,save:GoalkeeperSaveState):boolean {
- if(ballState.kind!=='shot'||ballState.flight<=0||ball.position.x<47||ball.position.x>53) return false;
+export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballState:BallState,save:GoalkeeperSaveState,goalX=52):boolean {
+ const sign=Math.sign(goalX)||1;
+ const travellingTowardGoal=(ballState.to.x-ballState.from.x)*sign>0;
+ if(ballState.kind!=='shot'||ballState.flight<=0||!travellingTowardGoal||Math.abs(ball.position.x-goalX)>3.4) return false;
  const reach=Math.abs(ball.position.z-keeper.root.position.z);
  if(reach>2.0||ball.position.y>3.2) return false;
- save.remaining=.62; save.direction=ball.position.z>=keeper.root.position.z?1:-1;
- ball.position.x=46.2; ball.position.y=.38; ballState.flight=0; ballState.owner='loose';
+ save.remaining=.62;save.direction=ball.position.z>=keeper.root.position.z?1:-1;
+ ball.position.x=goalX-sign*6.2;ball.position.y=.38;ballState.flight=0;ballState.owner='loose';
  return true;
 }
 
