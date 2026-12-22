@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent' };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -53,6 +53,7 @@ export function updateControlledPlayer(
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   ballState.owner='loose'; ballState.kind='pass'; ballState.passTarget='teammate'; ballState.flight=.72;
   ballState.from.copy(ball.position); ballState.to.copy(mateFoot);
+   ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.72);ballState.velocity.y=4.2;ballState.gravity=11.67;
  }
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
   kickState.active=true; kickState.time=0;
@@ -65,9 +66,9 @@ export function updateControlledPlayer(
  if(ballState.flight>0) {
   const duration=ballState.kind==='pass'?.72:.62;
   ballState.flight=Math.max(0,ballState.flight-dt);
-  const t=THREE.MathUtils.clamp(1-ballState.flight/duration,0,1);
-  ball.position.lerpVectors(ballState.from,ballState.to,t);
-  ball.position.y=.34+Math.sin(Math.PI*t)*(ballState.kind==='pass'?.75:2.1);
+  ball.position.addScaledVector(ballState.velocity,dt);
+  ballState.velocity.y-=ballState.gravity*dt;
+  ball.position.y=Math.max(.34,ball.position.y);
   ball.rotation.x-=dt*10;
   if(ballState.kind==='pass' && ballState.flight>0){
    if(ballState.passTarget==='teammate' && defenders.some(defender=>ball.position.distanceTo(defender.root.position)<1.15)){
@@ -79,6 +80,7 @@ export function updateControlledPlayer(
    }
   }
   if(ballState.flight===0) {
+   ball.position.y=.34;
    if(ballState.kind==='pass'){
     if(ballState.owner==='loose') ballState.owner=ballState.passTarget??'teammate';
     ballState.passTarget=undefined;
