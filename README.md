@@ -68,7 +68,7 @@ This is not yet a finished DLS-style game. It is an early playable prototype and
 
 - Team AI uses simplified formation-following and ball-pressure behaviour; it does not yet have advanced tactical roles or realistic decision-making.
 - Ball physics, goal-frame collisions, goalkeeper saves and out-of-play restarts are simplified.
-- There is no full collision physics, offside, foul, referee, substitution, set-piece or penalty system.
+- There is no full collision physics, foul, referee, substitution, set-piece or penalty system. A basic offside check is present but is not a complete rule implementation.
 - Player models and animations are procedural low-poly assets, not photorealistic or motion-captured.
 - Match presentation, audio, menus and squad management still need development.
 - The project has passed automated TypeScript/Vite build checks at earlier milestones; every newest change must pass CI before being treated as verified.
@@ -81,3 +81,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 26 — Possession-aware loose-ball control
 - Automatic green-team player switching now triggers when a teammate collects a loose ball as well as when a pass reaches its receiver.
 - Scene resources are disposed on unmount to avoid retaining player, ball or stadium geometry/materials after leaving the match.
+
+
+## Milestone 27 — Basic offside decisions
+- Added a basic offside-position check for forward green-team passes and opposition passes.
+- An offside call awards possession to the other side and displays a short OFFSIDE notice.
+- The rule uses the current outfield defensive line and is intentionally simplified; it does not yet handle every restart or judgement case.
