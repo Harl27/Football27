@@ -149,3 +149,10 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Added different launch velocities for passes and shots so both have distinct flight profiles.
 - Added simple post and crossbar collision responses for shots that strike the goal frame.
 - Kept pass interception, two-way goalkeeper reach checks and goal-line scoring connected to the new ball movement.
+
+
+## Milestone 14 — Pre-match setup and formations
+- Added an interactive kickoff screen with fictional Green United versus Red Athletic teams.
+- Added selectable 4-3-3, 4-4-2 and 4-2-3-1 formations before kickoff.
+- The selected formation changes the supporting squad's positional shape during play.
+- Match time begins when the user starts the match, not while the pre-match screen is open.
