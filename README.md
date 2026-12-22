@@ -122,3 +122,11 @@ The match clock is a short prototype timer, not a full 90-minute simulation. Goa
 
 ### Current limitations
 The opposition passing logic is intentionally lightweight: it uses a fixed delay and alternates between two receivers rather than evaluating pressure, passing lanes or player attributes. There is no interception trajectory, tactical formation engine, collision system or realistic ball physics yet. These behaviours are groundwork for a more complete team AI system.
+
+
+## Milestone 11 — Pass interceptions and full time
+- Nearby defenders can intercept a pass while it is travelling, changing possession rather than allowing every pass to reach its target.
+- Opposition passes can be intercepted by the controlled player or the supporting teammate.
+- Player animation no longer overwrites the gameplay facing direction, so players retain the direction set by movement, AI and goalkeeper positioning.
+- Reduced shadow rendering on supporting and opposition players to improve performance on mobile and Chromebook hardware.
+- The prototype match now stops at full time and exposes a restart control.
