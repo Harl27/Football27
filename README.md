@@ -130,3 +130,15 @@ The opposition passing logic is intentionally lightweight: it uses a fixed delay
 - Player animation no longer overwrites the gameplay facing direction, so players retain the direction set by movement, AI and goalkeeper positioning.
 - Reduced shadow rendering on supporting and opposition players to improve performance on mobile and Chromebook hardware.
 - The prototype match now stops at full time and exposes a restart control.
+
+
+## Milestone 12 — Full 11-a-side teams
+- Expanded both sides to 11 players: ten outfield players and one goalkeeper per team.
+- Added lightweight low-poly player rigs for reserve squad members to keep the increased player count more practical on mobile and Chromebook hardware.
+- Added a complete set of supporting positions for the green side and staggered defensive/attacking lanes for the red side.
+- Added a goalkeeper at each end and made the save check work in both directions.
+- Adjusted shot distance and goal-line detection so shots can travel through the goal mouth before a goal is awarded.
+- Opposition players now attempt a shot when the ball-carrier reaches the attacking area, as well as passing to support players.
+
+### Current limitations
+This is now an 11-player-per-side scene, but it is not yet a complete professional 11-a-side simulation. The extra players use simplified formation-following and ball-pressure logic; they do not yet have detailed positional roles, realistic passing decisions, offside awareness or collision avoidance. The player models are lightweight procedural low-poly rigs. Goalkeeper handling remains a simple reach check and deflection.
