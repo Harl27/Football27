@@ -633,13 +633,13 @@ export default function App() {
             kicker.root.position.set(40.5,0,0);kicker.root.rotation.y=0;
             ballState.owner='user';ballState.carrierIndex=selectedGreenIndex;ballState.lastTouch='user';
             ballState.flight=0;ballState.velocity.set(0,0,0);ballState.passTarget=undefined;
-            ball.position.set(41.32,.34,0);
+            matchBall.position.set(41.32,.34,0);
           }else if(ballState.penalty==='opponent'){
             const kicker=redOutfieldPlayers[0]??opponent;
             kicker.root.position.set(-40.5,0,0);kicker.root.rotation.y=Math.PI;
             ballState.owner='opponent';ballState.carrierIndex=0;ballState.lastTouch='opponent';
             ballState.flight=0;ballState.velocity.set(0,0,0);ballState.passTarget=undefined;
-            ball.position.set(-41.32,.34,0);oppositionShotCooldown=.35;
+            matchBall.position.set(-41.32,.34,0);oppositionShotCooldown=.35;
           }
           ballState.foul=false;ballState.foulBy=undefined;ballState.penalty=undefined;
         }
