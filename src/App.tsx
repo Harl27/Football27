@@ -373,6 +373,7 @@ export default function App() {
     scene.add(goalkeeper.root);
     const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
+    const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
     const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false,tackle:false};
     controlsRef.current=input;
@@ -510,8 +511,8 @@ export default function App() {
         redReserves.forEach(player=>animateFootballer(player,'idle',elapsed));
       }
       if(controlStarted && !matchFinished && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
-        const scoredForHome=matchBall.position.x>52.6;
-        const scoredForAway=matchBall.position.x< -52.6;
+        const scoredForHome=matchBall.position.x>55.2;
+        const scoredForAway=matchBall.position.x< -55.2;
         if(scoredForHome||scoredForAway){
           if(scoredForHome) setScore(previous=>({...previous,home:previous.home+1}));
           else setScore(previous=>({...previous,away:previous.away+1}));
@@ -524,13 +525,14 @@ export default function App() {
           extraOpponents[0].root.position.set(16,0,13);
           extraOpponents[1].root.position.set(16,0,-14);
           matchBall.position.set(-4.15,.34,0);
-          goalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;
+          goalkeeperSave.remaining=0;homeGoalkeeperSave.remaining=0;goalkeeper.root.rotation.z=0;goalkeeper.root.position.y=0;homeGoalkeeper.root.rotation.z=0;homeGoalkeeper.root.position.y=0;
           kickState.active=false;input.kick=false;input.pass=false;
         }
       }
-      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave);
+      tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
+      tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
       animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave),elapsed);
-      animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52),elapsed);
+      animateFootballer(homeGoalkeeper,updateGoalkeeper(homeGoalkeeper,matchBall,dt,-52,homeGoalkeeperSave),elapsed);
       animateFootballer(footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
     };
