@@ -1,8 +1,14 @@
-import RAPIER from '@dimforge/rapier3d-compat';
-
+type RapierApi=(typeof import('@dimforge/rapier3d-compat'))['default'];
 export type PhysicsVector={x:number;y:number;z:number};
+let rapierApiPromise:Promise<RapierApi>|null=null;
 let rapierInitialization:Promise<void>|null=null;
-async function initialiseRapier(){if(!rapierInitialization)rapierInitialization=RAPIER.init();await rapierInitialization;}
+async function initialiseRapier():Promise<RapierApi>{
+ if(!rapierApiPromise)rapierApiPromise=import('@dimforge/rapier3d-compat').then(module=>module.default);
+ const rapier=await rapierApiPromise;
+ if(!rapierInitialization)rapierInitialization=rapier.init();
+ await rapierInitialization;
+ return rapier;
+}
 export interface RapierBallPhysics {
  addPlayer(id:number,position:PhysicsVector):void;
  movePlayer(id:number,position:PhysicsVector):void;
@@ -14,7 +20,7 @@ export interface RapierBallPhysics {
 }
 
 export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
- await initialiseRapier();
+ const RAPIER=await initialiseRapier();
  const world=new RAPIER.World({x:0,y:-10.5,z:0});
  const ground=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.1,0));
  world.createCollider(RAPIER.ColliderDesc.cuboid(55,.1,35).setFriction(.82).setRestitution(.22),ground);
