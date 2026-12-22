@@ -1,15 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import wasm from 'vite-plugin-wasm';
-import topLevelAwait from 'vite-plugin-top-level-await';
 
 export default defineConfig({
-  plugins: [react(), wasm(), topLevelAwait()],
+  plugins: [react(), wasm()],
   base: './',
   optimizeDeps: {
     exclude: ['@dimforge/rapier3d']
   },
   build: {
+    target: 'esnext',
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
