@@ -829,6 +829,16 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   const changeHomeClub=(club:ClubName)=>{homeClubRef.current=club;setHomeClub(club);(mountRef.current as any)?.__setTeams?.(club,awayClubRef.current);};
   const changeAwayClub=(club:ClubName)=>{awayClubRef.current=club;setAwayClub(club);(mountRef.current as any)?.__setTeams?.(homeClubRef.current,club);};
+  const updateCareerSave=(next:CareerSave)=>{careerSaveRef.current=next;setCareerSave(next);saveCareer(next);};
+  const startCareer=(club:string)=>{const next=createCareer(club);updateCareerSave(next);changeHomeClub(club as ClubName);};
+  const startCareerMatch=()=>{
+    if(!careerSave)return;
+    const opponent=getNextOpponent(careerSave) as ClubName;
+    changeHomeClub(careerSave.club as ClubName);changeAwayClub(opponent);
+    formationRef.current=careerSave.formation;setFormation(careerSave.formation);
+    careerOpponentRef.current=opponent;careerMatchActiveRef.current=true;careerResultAppliedRef.current=false;setIsCareerMatch(true);
+    setCareerScreen(false);setModeScreen(false);setMatchStarted(true);matchStartedRef.current=true;
+  };
   return <main className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MAIN MENU</small></div></div>
