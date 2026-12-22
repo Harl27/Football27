@@ -194,3 +194,9 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - Reduced mobile pixel ratio and disabled expensive dynamic shadows on narrow screens while retaining shadows on larger displays.
 - Added automatic pause when the browser tab becomes hidden, and clear all held controls when focus is lost to prevent stuck movement.
 - Added a mobile layout adjustment to keep pause and camera controls from overlapping.
+
+
+## Milestone 21 — Out-of-play restarts
+- Tracks which side last touched the ball.
+- Adds simple out-of-play handling for touchlines and end lines, repositioning the ball for throw-in-like, goal-kick-like or corner-like restarts.
+- Clears residual flight velocity during restarts so the ball does not continue moving after being placed.
