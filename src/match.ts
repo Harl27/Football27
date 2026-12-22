@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -19,6 +19,7 @@ export function updateControlledPlayer(
  rig.root.position.z=THREE.MathUtils.clamp(rig.root.position.z,-31,31);
  if(moving) rig.root.rotation.y=Math.atan2(move.z,move.x);
  const mode:PlayerAnimation=moving?(input.sprint?'sprinting':'running'):'idle';
+ const activeOpponent=defenders[ballState.carrierIndex??0]??opponent;
 
  const support=new THREE.Vector3(rig.root.position.x-7,0,rig.root.position.z+5);
  support.x=THREE.MathUtils.clamp(support.x,-47,47);
@@ -29,15 +30,15 @@ export function updateControlledPlayer(
  const target=ball.position.clone(); target.y=0;
  const toBall=target.sub(opponent.root.position);
  if(ballState.owner==='opponent') {
-  const goalRun=new THREE.Vector3(-52,0,0).sub(opponent.root.position);
-  const userPressure=rig.root.position.clone().sub(opponent.root.position);
+  const goalRun=new THREE.Vector3(-52,0,0).sub(activeOpponent.root.position);
+  const userPressure=rig.root.position.clone().sub(activeOpponent.root.position);
   if(userPressure.length()<3.2){
-    const escapeSide=new THREE.Vector3(0,0,opponent.root.position.z>=rig.root.position.z?1:-1);
+    const escapeSide=new THREE.Vector3(0,0,activeOpponent.root.position.z>=rig.root.position.z?1:-1);
     goalRun.addScaledVector(escapeSide,5.5);
   }
-  if(goalRun.lengthSq()>.1){goalRun.normalize();opponent.root.position.addScaledVector(goalRun,2.9*dt);opponent.root.rotation.y=Math.atan2(goalRun.z,goalRun.x);}
-  opponent.root.position.x=THREE.MathUtils.clamp(opponent.root.position.x,-49,49);
-  opponent.root.position.z=THREE.MathUtils.clamp(opponent.root.position.z,-31,31);
+  if(goalRun.lengthSq()>.1){goalRun.normalize();activeOpponent.root.position.addScaledVector(goalRun,2.9*dt);activeOpponent.root.rotation.y=Math.atan2(goalRun.z,goalRun.x);}
+  activeOpponent.root.position.x=THREE.MathUtils.clamp(activeOpponent.root.position.x,-49,49);
+  activeOpponent.root.position.z=THREE.MathUtils.clamp(activeOpponent.root.position.z,-31,31);
 }
  else if(toBall.length()>1.25) {
   toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*dt);
@@ -49,7 +50,7 @@ export function updateControlledPlayer(
  const mateFacing=new THREE.Vector3(Math.cos(teammate.root.rotation.y),0,Math.sin(teammate.root.rotation.y));
  const mateFoot=teammate.root.position.clone().addScaledVector(mateFacing,.82);
 
- if(input.tackle && ballState.owner==='opponent' && opponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user'; }
+ if(input.tackle && ballState.owner==='opponent' && activeOpponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user';ballState.carrierIndex=0; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   ballState.owner='loose'; ballState.kind='pass'; ballState.passTarget='teammate'; ballState.flight=.72;
   ballState.from.copy(ball.position); ballState.to.copy(mateFoot);
@@ -108,11 +109,15 @@ export function updateControlledPlayer(
  } else if(ballState.owner==='loose') {
   if(ball.position.distanceTo(userFoot)<1.15) ballState.owner='user';
   else if(ball.position.distanceTo(mateFoot)<1.15) ballState.owner='teammate';
-  else if(ball.position.distanceTo(opponent.root.position)<1.2) ballState.owner='opponent';
+  else {
+   let nearestIndex=-1,nearestDistance=1.2;
+   defenders.forEach((defender,index)=>{const distance=ball.position.distanceTo(defender.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestIndex=index;}});
+   if(nearestIndex>=0){ballState.owner='opponent';ballState.carrierIndex=nearestIndex;}
+  }
  } else if(ballState.owner==='opponent') {
-  const opponentFacing=new THREE.Vector3(Math.cos(opponent.root.rotation.y),0,Math.sin(opponent.root.rotation.y));
-  ball.position.copy(opponent.root.position).addScaledVector(opponentFacing,.82); ball.position.y=.34;
-  if(ball.position.distanceTo(userFoot)<1.75 && input.tackle) ballState.owner='user';
+  const opponentFacing=new THREE.Vector3(Math.cos(activeOpponent.root.rotation.y),0,Math.sin(activeOpponent.root.rotation.y));
+  ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82); ball.position.y=.34;
+  if(ball.position.distanceTo(userFoot)<1.75 && input.tackle){ballState.owner='user';ballState.carrierIndex=0;}
  }
  if(ballState.owner==='user') {
   ball.position.copy(userFoot); ball.position.y=.34;
