@@ -98,3 +98,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added a basic foul call when the controlled player attempts a sprinting tackle from behind.
 - Foul calls retain opposition possession, show a FOUL notice and switch control to the nearest green defender.
 - Non-sprinting or side/front tackles can still win the ball when close enough.
+
+
+## Milestone 30 — Player kit detail
+- Added visible shirt numbers to detailed and lightweight player rigs.
+- Assigned distinct fictional squad numbers to the green and red teams, including number 1 goalkeepers.
+- Added texture cleanup for the generated shirt-number materials when the match scene is unmounted.
