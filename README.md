@@ -35,6 +35,7 @@ The current development branch is `stage-2-player`. Work is being kept in draft 
 | Switch player | Q | SWITCH |
 | Pause / resume | Escape | PAUSE button |
 | Camera | Drag and mouse wheel | Drag |
+| Fullscreen | FULLSCREEN button | FULLSCREEN button (if supported) |
 
 ## Run locally
 
