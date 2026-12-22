@@ -38,14 +38,14 @@ export async function createRapierBallPhysics():Promise<RapierBallPhysics>{
   RAPIER.ColliderDesc.ball(.34)
    .setRestitution(.48)
    .setFriction(.62)
-   .setDensity(1.05),
+   .setDensity(2.6),
   ballBody
  );
  return {
   addPlayer(id,position){
    if(playerBodies.has(id))return;
    const body=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(position.x,.92,position.z).setGravityScale(0).setLinearDamping(4).setAngularDamping(8).lockRotations());
-   world.createCollider(RAPIER.ColliderDesc.capsule(.52,.31).setDensity(42).setFriction(.82).setRestitution(.025),body);
+   world.createCollider(RAPIER.ColliderDesc.capsule(.52,.31).setDensity(170).setFriction(.82).setRestitution(.025),body);
    playerBodies.set(id,body);
   },
   movePlayer(id,position){
