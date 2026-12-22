@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createFootballer, animateFootballer, type PlayerAnimation } from './player';
 import { createMatchBall, animateMatchBall } from './ball';
-import { updateControlledPlayer, type MatchInput } from './match';
+import { updateControlledPlayer, updateGoalkeeper, type MatchInput } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
 
@@ -282,6 +282,22 @@ export default function App() {
       }
     });
     scene.add(opponent.root);
+    const goalkeeper=createFootballer();
+    goalkeeper.root.name='Opposition goalkeeper';
+    goalkeeper.root.position.set(50.5,0,0);
+    goalkeeper.root.rotation.y=-Math.PI/2;
+    goalkeeper.root.traverse(object=>{
+      if(object instanceof THREE.Mesh){
+        const original=Array.isArray(object.material)?object.material:[object.material];
+        const copies=original.map(material=>{
+          const copy=material.clone();
+          if('color' in copy && (copy as THREE.MeshStandardMaterial).color?.getHexString()==='176b50') (copy as THREE.MeshStandardMaterial).color.set('#2865b8');
+          return copy;
+        });
+        object.material=Array.isArray(object.material)?copies:copies[0];
+      }
+    });
+    scene.add(goalkeeper.root);
     const ballState={owner:'user' as 'user'|'teammate'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot'};
     const clock=new THREE.Clock();
     const input:MatchInput={forward:false,backward:false,left:false,right:false,sprint:false,kick:false,pass:false};
@@ -348,10 +364,12 @@ export default function App() {
         input.kick=false;input.pass=false;
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
         animateFootballer(opponent,'running',elapsed);
+        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52),elapsed);
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
         animateFootballer(teammate,'idle',elapsed);
         animateFootballer(opponent,'idle',elapsed);
+        animateFootballer(goalkeeper,updateGoalkeeper(goalkeeper,matchBall,dt,52),elapsed);
       }
       animateFootballer(footballer, animationRef.current, elapsed);
       renderer.render(scene,camera);
