@@ -57,7 +57,7 @@ export function updateControlledPlayer(
   const fromBehind=approach.dot(opponentFacing)<-.55;
   mode='tackling';
   if(input.sprint && fromBehind){
-   ballState.owner='opponent';ballState.carrierIndex=defenders.indexOf(activeOpponent);ballState.lastTouch='opponent';ballState.flight=0;ballState.foul=true;
+   ballState.owner='opponent';ballState.carrierIndex=defenders.indexOf(activeOpponent);ballState.lastTouch='opponent';ballState.flight=0;ballState.foul=true;ballState.foulBy='user';
    ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82);ball.position.y=.34;
   } else {
    ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';
@@ -74,7 +74,7 @@ export function updateControlledPlayer(
    const fromBehind=carrierFacing.dot(approach)>.58;
    if(fromBehind){
     ballState.owner=carrier===rig?'user':'teammate';ballState.carrierIndex=teammates.indexOf(carrier);ballState.lastTouch='user';ballState.flight=0;
-    ballState.velocity.set(0,0,0);ballState.foul=true;ballState.aiTackleCooldown=3.2/Math.max(.7,aiSpeed);
+    ballState.velocity.set(0,0,0);ballState.foul=true;ballState.foulBy='opponent';ballState.aiTackleCooldown=3.2/Math.max(.7,aiSpeed);
     ball.position.copy(carrier.root.position).addScaledVector(carrierFacing,.82);ball.position.y=.34;
    }else if(defenderFacing.dot(approach)>.08||nearestDistance<1.2){
     ballState.owner='opponent';ballState.carrierIndex=nearestIndex;ballState.lastTouch='opponent';ballState.flight=0;
