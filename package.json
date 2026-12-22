@@ -22,7 +22,7 @@
     "@types/three": "^0.188.0",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
-    "vitest": "^3.2.4",
+    "vitest": "^4.1.12",
     "@vitejs/plugin-react": "^5.2.0"
   }
 }
