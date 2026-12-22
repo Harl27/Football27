@@ -519,7 +519,14 @@ export default function App() {
             oppositionPassTimer=0;oppositionPassIndex=receiverIndex+1>=redOutfieldPlayers.length?1:receiverIndex+1;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
-        if(teammate!==controlledPlayer) animateFootballer(teammate,teammate.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);
+        if(teammate!==controlledPlayer && teammate!==supportPlayer){
+          const teammateTarget=controlledPlayer.root.position.clone().add(new THREE.Vector3(-12,0,5));
+          teammateTarget.x=THREE.MathUtils.clamp(teammateTarget.x,-46,46);teammateTarget.z=THREE.MathUtils.clamp(teammateTarget.z,-28,28);
+          teammate.root.position.lerp(teammateTarget,Math.min(1,dt*1.1));
+          const teammateDelta=teammateTarget.clone().sub(teammate.root.position);
+          if(teammateDelta.lengthSq()>.04) teammate.root.rotation.y=Math.atan2(teammateDelta.z,teammateDelta.x);
+          animateFootballer(teammate,teammateDelta.length()>1.4?'running':'idle',elapsed);
+        } else if(teammate!==controlledPlayer) animateFootballer(teammate,teammate.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);
         const supportOffsets=[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
         extraTeammates.forEach((player,index)=>{
           if(player===controlledPlayer) return;
