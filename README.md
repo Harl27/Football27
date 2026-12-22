@@ -121,3 +121,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Integrated Rapier 3D physics for the match ball, including a dynamic rigid body, pitch contact, ground friction, restitution and goal-post/crossbar colliders. The previous lightweight trajectory remains as a fallback if the physics module cannot initialize.
 
 - Enhanced the original procedural footballers with varied skin tones and hair colours, face details, shirt crests and trim, sock bands, and boot soles/studs.
+
+- The match HUD now identifies the selected player and displays their overall rating; career players keep their names, squad numbers and ratings when control switches.
