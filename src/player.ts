@@ -111,3 +111,33 @@ export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:numb
   r.spine.rotation.x=0;
  }
 }
+
+
+export function createLiteFootballer():FootballerRig {
+ const root=new THREE.Group(); root.name='Lightweight fictional footballer';
+ const hips=new THREE.Group(); hips.position.y=.96; root.add(hips);
+ const pelvis=new THREE.Group(); hips.add(pelvis);
+ const spine=new THREE.Group(); spine.position.y=.13; hips.add(spine);
+ capsule(spine,.25,.58,shirt,.32);
+ const head=new THREE.Group(); head.position.set(0,.86,0); spine.add(head);
+ sphere(head,.18,skin,0,.04,0,new THREE.Vector3(.92,1.12,.9));
+ sphere(head,.17,dark,0,.16,-.02,new THREE.Vector3(1,.42,.9));
+ const leftArm=limb(spine,-.3,.65,0,.085,.48,shirt);
+ const rightArm=limb(spine,.3,.65,0,.085,.48,shirt);
+ const leftForearm=new THREE.Group(); leftArm.add(leftForearm);
+ const rightForearm=new THREE.Group(); rightArm.add(rightForearm);
+ capsule(leftForearm,.065,.25,skin, -.34);
+ capsule(rightForearm,.065,.25,skin, -.34);
+ const leftHand=new THREE.Group(); leftForearm.add(leftHand);
+ const rightHand=new THREE.Group(); rightForearm.add(rightHand);
+ const leftThigh=limb(hips,-.13,-.06,0,.105,.38,shorts);
+ const rightThigh=limb(hips,.13,-.06,0,.105,.38,shorts);
+ const leftShin=limb(leftThigh,0,-.38,0,.07,.38,socks);
+ const rightShin=limb(rightThigh,0,-.38,0,.07,.38,socks);
+ const leftFoot=new THREE.Group(); leftFoot.position.y=-.38; leftShin.add(leftFoot);
+ const rightFoot=new THREE.Group(); rightFoot.position.y=-.38; rightShin.add(rightFoot);
+ for(const foot of [leftFoot,rightFoot]){
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.27),boots);boot.position.set(0,-.02,.09);foot.add(boot);
+ }
+ return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
+}
