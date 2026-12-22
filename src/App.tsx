@@ -358,7 +358,7 @@ export default function App() {
     const selectionMarker=new THREE.Mesh(new THREE.RingGeometry(.56,.72,32),new THREE.MeshBasicMaterial({color:'#f3d66d',side:THREE.DoubleSide,transparent:true,opacity:.9}));
     selectionMarker.rotation.x=-Math.PI/2;selectionMarker.position.y=.045;
     greenOutfieldPlayers[0].root.add(selectionMarker);
-    switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
+
     const homeGoalkeeper=createLiteFootballer(1);
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
@@ -402,6 +402,7 @@ export default function App() {
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
     const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0,lastTouch:'user' as 'user'|'opponent',offside:undefined as boolean|undefined,foul:undefined as boolean|undefined};
+    switchPlayerRef.current=()=>{if(ballState.owner==='user'){ballState.owner='teammate';ballState.carrierIndex=selectedGreenIndex;}selectedGreenIndex=(selectedGreenIndex+1)%greenOutfieldPlayers.length;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
