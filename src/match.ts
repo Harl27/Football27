@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean; shotPower?:number };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; blocked?:boolean };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; blocked?:boolean; aiTackle?:boolean; aiTackleCooldown?:number };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -21,6 +21,7 @@ export function updateControlledPlayer(
  let mode:PlayerAnimation=moving?(input.sprint?'sprinting':'running'):'idle';
  const activeOpponent=defenders[ballState.carrierIndex??0]??opponent;
  const activeTeammate=teammates[ballState.carrierIndex??teammates.indexOf(teammate)]??teammate;
+ ballState.aiTackleCooldown=Math.max(0,(ballState.aiTackleCooldown??0)-dt);
 
  const support=new THREE.Vector3(rig.root.position.x+(rig.root.position.x>15?5:-7),0,rig.root.position.z+5);
  support.x=THREE.MathUtils.clamp(support.x,-47,47);
@@ -59,6 +60,17 @@ export function updateControlledPlayer(
    ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82);ball.position.y=.34;
   } else {
    ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';
+  }
+ }
+ if(!input.tackle&&(ballState.owner==='user'||ballState.owner==='teammate')&&(ballState.aiTackleCooldown??0)<=0){
+  const carrier=ballState.owner==='user'?rig:activeTeammate;
+  let nearestDefender:FootballerRig|undefined,nearestIndex=-1,nearestDistance=1.48;
+  defenders.forEach((defender,index)=>{const distance=defender.root.position.distanceTo(carrier.root.position);if(distance<nearestDistance){nearestDistance=distance;nearestDefender=defender;nearestIndex=index;}});
+  if(nearestDefender&&nearestIndex>=0){
+   const defenderFacing=new THREE.Vector3(Math.cos(nearestDefender.root.rotation.y),0,Math.sin(nearestDefender.root.rotation.y));
+   ballState.owner='opponent';ballState.carrierIndex=nearestIndex;ballState.lastTouch='opponent';ballState.flight=0;
+   ballState.velocity.set(0,0,0);ballState.aiTackle=true;ballState.aiTackleCooldown=2.6/Math.max(.7,aiSpeed);
+   ball.position.copy(nearestDefender.root.position).addScaledVector(defenderFacing,.82);ball.position.y=.34;
   }
  }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
