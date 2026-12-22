@@ -58,3 +58,9 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 @media(max-width:700px){.pre-match-panel{width:min(360px,88vw);gap:9px;padding:22px 18px}.pre-match-teams{gap:10px;font-size:13px}.pre-match-panel>button{padding:12px 18px}}
 
 .formation-picker{display:flex;flex-direction:column;align-items:center;gap:7px;margin:3px 0 8px}.formation-picker>span{font-size:8px;letter-spacing:1.6px;color:#8fa99a}.formation-picker>div{display:flex;gap:6px}.formation-picker button{padding:8px 12px;font-size:9px;border-color:#628a73}.formation-picker button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
+
+.pause-button{position:absolute;z-index:6;right:16px;bottom:16px;padding:9px 13px;background:#07140fe8;border-color:#9ac5a866}
+.pause-overlay{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#06110edb;backdrop-filter:blur(5px)}
+.pause-overlay>div{display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 44px;background:#0b1d15;border:1px solid #8bc5a066;box-shadow:0 20px 60px #0009}
+.pause-overlay span{font-size:9px;letter-spacing:2px;color:#a4edbf}.pause-overlay strong{font-family:'Barlow Condensed',sans-serif;font-size:42px;letter-spacing:3px}.pause-overlay button{padding:13px 20px;background:#a4edbf;color:#102319;border:0;font-weight:800}.pause-overlay small{font-size:8px;color:#8ca296}
+@media(max-width:700px){.pause-button{right:8px;bottom:8px;padding:8px 10px}.pause-overlay>div{padding:26px 30px}}
