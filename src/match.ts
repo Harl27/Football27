@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
-export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
+export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean; shotPower?:number };
 export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean };
 
 export function updateControlledPlayer(
@@ -90,7 +90,8 @@ export function updateControlledPlayer(
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
   kickState.active=true; kickState.time=0;
   kickState.direction.copy(facing);
-  ballState.owner='loose'; ballState.kind='shot'; ballState.flight=1.05;ballState.lastTouch='user';
+  const power=THREE.MathUtils.clamp(input.shotPower??.65,.25,1);
+  ballState.owner='loose'; ballState.kind='shot'; ballState.flight=1.35-power*.35;ballState.lastTouch='user';
   ballState.from.copy(ball.position);
   const goalPlane=facing.x>=0?58:-58;
   const goalDistance=Math.abs(facing.x)>.15?(goalPlane-rig.root.position.x)/facing.x:56;
@@ -98,8 +99,8 @@ export function updateControlledPlayer(
   ballState.to.copy(rig.root.position).addScaledVector(facing,shotDistance);
   ballState.to.x=THREE.MathUtils.clamp(ballState.to.x,-58,58);
   ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(ballState.flight);
-  ballState.velocity.y=5.8;
-  ballState.gravity=11.05;
+  ballState.velocity.y=4.8+power*1.2;
+  ballState.gravity=10.5;
  }
  if(ballState.flight>0) {
   ballState.flight=Math.max(0,ballState.flight-dt);
