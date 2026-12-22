@@ -233,7 +233,6 @@ export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
-  const [animation,setAnimation] = useState<PlayerAnimation>('idle');
   const [score,setScore] = useState({home:0,away:0});
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
@@ -418,6 +417,8 @@ export default function App() {
     };
     window.addEventListener('keydown',keyDown);
     window.addEventListener('keyup',keyUp);
+    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;input.kick=false;input.pass=false;input.tackle=false;};
+    window.addEventListener('blur',clearInput);
     const kickState={time:0,active:false,direction:new THREE.Vector3(0,0,1)};
     let controlStarted=false;
     let matchElapsed=0;
@@ -578,7 +579,7 @@ export default function App() {
     };
     return ()=>{
       cancelAnimationFrame(frame);ro.disconnect();
-      window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);
+      window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);
       controlsRef.current=null;
       renderer.domElement.removeEventListener('pointerdown',down);
       renderer.domElement.removeEventListener('pointermove',move);
@@ -625,7 +626,6 @@ export default function App() {
           <button onPointerDown={()=>setTouchControl('tackle',true)} onPointerUp={()=>setTouchControl('tackle',false)} onPointerCancel={()=>setTouchControl('tackle',false)} onPointerLeave={()=>setTouchControl('tackle',false)}>TACKLE</button>
         </div>
       </div>
-      <div className="animation-controls">{(["idle","walking","running","sprinting","turning","kicking","passing","shooting"] as PlayerAnimation[]).map(mode => <button key={mode} className={animation===mode ? "active" : ""} onClick={()=>{animationRef.current=mode;setAnimation(mode)}}>{mode.toUpperCase()}</button>)}</div>
       <div className="view-controls">
         <button className={view==='broadcast'?'active':''} onClick={()=>changeView('broadcast')}>BROADCAST</button>
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
