@@ -590,7 +590,7 @@ export default function App() {
         tryGoalkeeperSave(goalkeeper,matchBall,ballState,goalkeeperSave,52);
         tryGoalkeeperSave(homeGoalkeeper,matchBall,ballState,homeGoalkeeperSave,-52);
       }
-      if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.55 && matchBall.position.y<2.44){
+      if(controlStarted && !matchFinished && !pausedRef.current && ballState.flight<=0 && Math.abs(matchBall.position.z)<3.3 && matchBall.position.y<2.44){
         const scoredForHome=matchBall.position.x>55.2;
         const scoredForAway=matchBall.position.x< -55.2;
         if(scoredForHome||scoredForAway){
