@@ -185,3 +185,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Defenders can now block shots while the ball is travelling through the outfield.
 - The defending team is selected from the side that did not take the shot, and blocks are limited to reachable, low shots near a player.
 - A short SHOT BLOCKED notice gives feedback when an outfield player gets in the way.
+
+
+## Milestone 39 — Stamina and shot charging
+- Added a stamina meter; sprinting drains stamina and resting restores it.
+- Added charged shots for keyboard and touchscreen controls, with a visible shot-power meter.
+- Shot power adjusts the ball's launch speed and flight profile.
