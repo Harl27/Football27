@@ -474,7 +474,9 @@ export default function App() {
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
+        const ownerBeforeUpdate=ballState.owner;
         animationRef.current=updateControlledPlayer(controlledPlayer,supportPlayer,opponent,matchBall,input,dt,kickState,ballState,redOutfieldPlayers);
+        if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate' && ballState.kind==='pass') selectedGreenIndex=greenOutfieldPlayers.indexOf(supportPlayer);
         input.kick=false;input.pass=false;input.tackle=false;
         const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
