@@ -91,3 +91,7 @@ button.active{background:#a4edbf;color:#102319;border-color:#a4edbf}
 .shot-power-hud i{display:block;height:100%;background:linear-gradient(90deg,#e5c56c,#e76e50)}
 .shot-power-hud b{font-variant-numeric:tabular-nums;color:#f1d77d;min-width:28px;text-align:right}
 @media(max-width:700px){.shot-power-hud{top:176px;padding:5px 8px;gap:6px;font-size:7px}.shot-power-hud>div{width:66px}}
+
+@media(max-width:700px) and (orientation:portrait){
+  .stage::after{content:'ROTATE YOUR PHONE\A FOR LANDSCAPE PLAY';white-space:pre;position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(145deg,#0b2118f5,#06110ff8);color:#e9f5ec;font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,8vw,42px);font-weight:800;letter-spacing:3px;line-height:1.25;text-shadow:0 3px 18px #000;}
+}
