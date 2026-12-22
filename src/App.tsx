@@ -616,7 +616,7 @@ export default function App() {
         if(ballState.aiTackle){setMatchNotice('TACKLED — POSSESSION LOST');noticeRemaining=1.4;audioRef.current?.tackle();setMatchStats(previous=>({...previous,awayTackles:previous.awayTackles+1}));ballState.aiTackle=false;}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ballState.foul){
-          setMatchNotice('FOUL');noticeRemaining=2;audioRef.current?.whistle();
+          setMatchNotice(ballState.penalty?'PENALTY':'FOUL');noticeRemaining=ballState.penalty?3:2;audioRef.current?.whistle();
           if(ballState.foulBy==='user'){
             setMatchStats(previous=>({...previous,homeFouls:previous.homeFouls+1}));
             const fouledCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
@@ -628,7 +628,20 @@ export default function App() {
             selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;
             greenOutfieldPlayers[selectedGreenIndex]?.root.add(selectionMarker);
           }
-          ballState.foul=false;ballState.foulBy=undefined;
+          if(ballState.penalty==='user'){
+            const kicker=greenOutfieldPlayers[selectedGreenIndex]??footballer;
+            kicker.root.position.set(40.5,0,0);kicker.root.rotation.y=0;
+            ballState.owner='user';ballState.carrierIndex=selectedGreenIndex;ballState.lastTouch='user';
+            ballState.flight=0;ballState.velocity.set(0,0,0);ballState.passTarget=undefined;
+            ball.position.set(41.32,.34,0);
+          }else if(ballState.penalty==='opponent'){
+            const kicker=redOutfieldPlayers[0]??opponent;
+            kicker.root.position.set(-40.5,0,0);kicker.root.rotation.y=Math.PI;
+            ballState.owner='opponent';ballState.carrierIndex=0;ballState.lastTouch='opponent';
+            ballState.flight=0;ballState.velocity.set(0,0,0);ballState.passTarget=undefined;
+            ball.position.set(-41.32,.34,0);oppositionShotCooldown=.35;
+          }
+          ballState.foul=false;ballState.foulBy=undefined;ballState.penalty=undefined;
         }
         if(ownerBeforeUpdate!=='opponent' && ballState.owner==='opponent'){
           const redCarrier=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
