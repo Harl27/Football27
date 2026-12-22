@@ -450,7 +450,7 @@ export default function App() {
       <div className="status"><i/> 3D ENVIRONMENT</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>08 / TEAM SHAPE</span><b>5-A-SIDE PROTOTYPE</b></div>
+      <div className="stage-label"><span>08 / TEAM SHAPE</span><b>SMALL-SIDED TEAM PLAY</b></div>
       <div className="viewport" ref={mountRef}/>
       <div className="touch-controls">
         <div className="move-pad">
