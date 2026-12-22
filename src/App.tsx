@@ -346,6 +346,7 @@ export default function App() {
       });
       scene.add(player.root);return player;
     });
+    const redOutfieldPlayers=[opponent,...extraOpponents,...redReserves];
     const homeGoalkeeper=createLiteFootballer();
     homeGoalkeeper.root.name='Green team goalkeeper';homeGoalkeeper.root.position.set(-50.5,0,0);
     homeGoalkeeper.root.rotation.y=Math.PI/2;
@@ -388,7 +389,7 @@ export default function App() {
     });
     goalkeeper.root.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
     scene.add(goalkeeper.root);
-    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0};
+    const ballState={owner:'user' as 'user'|'teammate'|'opponent'|'loose',flight:0,from:new THREE.Vector3(),to:new THREE.Vector3(),kind:'pass' as 'pass'|'shot',passTarget:undefined as 'teammate'|'opponent'|undefined,velocity:new THREE.Vector3(),gravity:0,carrierIndex:0};
     const goalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const homeGoalkeeperSave:GoalkeeperSaveState={remaining:0,direction:1};
     const clock=new THREE.Clock();
@@ -468,23 +469,27 @@ export default function App() {
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
         animationRef.current=updateControlledPlayer(footballer,teammate,opponent,matchBall,input,dt,kickState,ballState,[opponent,...extraOpponents,...redReserves]);
         input.kick=false;input.pass=false;input.tackle=false;
+        const carrierPlayer=redOutfieldPlayers[ballState.carrierIndex??0]??opponent;
         oppositionShotCooldown=Math.max(0,oppositionShotCooldown-dt);
         if(ballState.owner==='opponent' && ballState.flight<=0){
           oppositionPassTimer+=dt;
-          if(opponent.root.position.x< -36 && oppositionShotCooldown===0){
-            const targetZ=THREE.MathUtils.clamp(opponent.root.position.z*.28,-2.1,2.1);
+          if(carrierPlayer.root.position.x< -36 && oppositionShotCooldown===0){
+            const targetZ=THREE.MathUtils.clamp(carrierPlayer.root.position.z*.28,-2.1,2.1);
             ballState.owner='loose';ballState.kind='shot';ballState.passTarget=undefined;ballState.flight=.68;
             ballState.from.copy(matchBall.position);ballState.to.set(-58,1.05,targetZ);
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.68);ballState.velocity.y=10;ballState.gravity=29.4;
             oppositionShotCooldown=4.5;oppositionPassTimer=0;
           } else if(oppositionPassTimer>2.8){
-            const receiver=extraOpponents[oppositionPassIndex];
+            let receiverIndex=oppositionPassIndex;
+            if(receiverIndex===(ballState.carrierIndex??0)) receiverIndex=receiverIndex+1<redOutfieldPlayers.length?receiverIndex+1:1;
+            const receiver=redOutfieldPlayers[receiverIndex];
             const receiverFacing=new THREE.Vector3(Math.cos(receiver.root.rotation.y),0,Math.sin(receiver.root.rotation.y));
             ballState.owner='loose';ballState.kind='pass';ballState.passTarget='opponent';ballState.flight=.76;
             ballState.from.copy(matchBall.position);
             ballState.to.copy(receiver.root.position).addScaledVector(receiverFacing,.85);
             ballState.velocity.copy(ballState.to).sub(ballState.from).divideScalar(.76);ballState.velocity.y=4.2;ballState.gravity=11.05;
-            oppositionPassTimer=0;oppositionPassIndex=(oppositionPassIndex+1)%extraOpponents.length;
+            ballState.carrierIndex=receiverIndex;
+            oppositionPassTimer=0;oppositionPassIndex=receiverIndex+1>=redOutfieldPlayers.length?1:receiverIndex+1;
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
         animateFootballer(teammate,teammate.root.position.distanceTo(footballer.root.position)>1.5?'running':'idle',elapsed);
@@ -507,10 +512,10 @@ export default function App() {
           if(delta.length()>1.1){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.2*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
           animateFootballer(player,delta.length()>1.4?'running':'idle',elapsed);
         });
-        animateFootballer(opponent,'running',elapsed);
+        animateFootballer(opponent,ballState.owner==='opponent'&&(ballState.carrierIndex??0)!==0?'idle':'running',elapsed);
         extraOpponents.forEach((player,index)=>{
           const destination=ballState.owner==='opponent'
-            ? opponent.root.position.clone().add(new THREE.Vector3(index===0?-9:-13,0,index===0?-7:7))
+            ? carrierPlayer.root.position.clone().add(new THREE.Vector3(index===0?-9:-13,0,index===0?-7:7))
             : matchBall.position.clone().add(new THREE.Vector3(index===0?7:10,0,index===0?-7:7));
           destination.x=THREE.MathUtils.clamp(destination.x,-46,46);
           destination.z=THREE.MathUtils.clamp(destination.z,-28,28);
@@ -522,7 +527,7 @@ export default function App() {
           const lane=index%2===0?-1:1;
           const depth=7+Math.floor(index/2)*5;
           const destination=ballState.owner==='opponent'
-            ? opponent.root.position.clone().add(new THREE.Vector3(index<3?-depth:depth*.35,0,lane*(7+Math.floor(index/2)*3)))
+            ? carrierPlayer.root.position.clone().add(new THREE.Vector3(index<3?-depth:depth*.35,0,lane*(7+Math.floor(index/2)*3)))
             : matchBall.position.clone().add(new THREE.Vector3(8+Math.floor(index/2)*3,0,lane*(8+Math.floor(index/2)*4)));
           destination.x=THREE.MathUtils.clamp(destination.x,-46,46);destination.z=THREE.MathUtils.clamp(destination.z,-29,29);
           const delta=destination.sub(player.root.position);
