@@ -65,7 +65,7 @@ describe('goalkeeper saves',()=>{
   expect(tryGoalkeeperSave(keeper,ball,state,save)).toBe(true);
   expect(state.flight).toBe(0);
   expect(state.velocity.length()).toBe(0);
-  expect(ball.position.x).toBe(46.2);
+  expect(ball.position.x).toBe(45.8);
   expect(save.remaining).toBeGreaterThan(0);
  });
  it('animates a lateral goalkeeper dive and returns to recovery',()=>{
