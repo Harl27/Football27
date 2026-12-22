@@ -234,6 +234,7 @@ export default function App() {
   const [view,setView] = useState<View>('broadcast');
   const [showHelp,setShowHelp] = useState(true);
   const [score,setScore] = useState({home:0,away:0});
+  const [stamina,setStamina] = useState(100);
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
@@ -251,7 +252,8 @@ export default function App() {
   const switchPlayerRef=useRef<()=>void>(()=>{});
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
-  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
+  const sprintHeldRef=useRef(false);
+  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(key==='sprint') sprintHeldRef.current=pressed;if(controlsRef.current) controlsRef.current[key]=pressed;};
   useEffect(()=>{
     const updateFullscreen=()=>setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange',updateFullscreen);
@@ -430,7 +432,7 @@ export default function App() {
       if(k==='s'||k==='arrowdown') input.backward=true;
       if(k==='a'||k==='arrowleft') input.left=true;
       if(k==='d'||k==='arrowright') input.right=true;
-      if(k==='shift') input.sprint=true;
+      if(k==='shift') sprintHeldRef.current=true;
       if(k===' ') input.kick=true;
       if(k==='e') input.pass=true;
       if(k==='f') input.tackle=true;
@@ -443,12 +445,12 @@ export default function App() {
       if(k==='s'||k==='arrowdown') input.backward=false;
       if(k==='a'||k==='arrowleft') input.left=false;
       if(k==='d'||k==='arrowright') input.right=false;
-      if(k==='shift') input.sprint=false;
+      if(k==='shift') sprintHeldRef.current=false;
       if(k==='f') input.tackle=false;
     };
     window.addEventListener('keydown',keyDown);
     window.addEventListener('keyup',keyUp);
-    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;input.kick=false;input.pass=false;input.tackle=false;};
+    const clearInput=()=>{input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;sprintHeldRef.current=false;input.kick=false;input.pass=false;input.tackle=false;};
     window.addEventListener('blur',clearInput);
     const pauseWhenHidden=()=>{if(document.hidden&&matchStartedRef.current&&!matchFinished){pausedRef.current=true;setPaused(true);clearInput();}};
     document.addEventListener('visibilitychange',pauseWhenHidden);
@@ -492,6 +494,7 @@ export default function App() {
     };
     const ro=new ResizeObserver(resize);ro.observe(mount);resize();
     let frame=0;
+    let playerStamina=100,displayedStamina=100;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
       const dt=Math.min(clock.getDelta(),0.04);
@@ -508,6 +511,12 @@ export default function App() {
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
         if(remaining!==lastClockDisplay){lastClockDisplay=remaining;setMatchSeconds(remaining);}
         if(remaining===0 && !matchFinished){matchFinished=true;setFullTime(true);input.forward=false;input.backward=false;input.left=false;input.right=false;input.sprint=false;}
+        const isMoving=input.forward||input.backward||input.left||input.right;
+        if(sprintHeldRef.current&&isMoving&&playerStamina>0) playerStamina=Math.max(0,playerStamina-dt*22);
+        else playerStamina=Math.min(100,playerStamina+dt*14);
+        input.sprint=sprintHeldRef.current&&playerStamina>0&&isMoving;
+        const staminaDisplay=Math.ceil(playerStamina);
+        if(staminaDisplay!==displayedStamina){displayedStamina=staminaDisplay;setStamina(staminaDisplay);}
         const controlledPlayer=greenOutfieldPlayers[selectedGreenIndex]??footballer;
         const supportPlayer=greenOutfieldPlayers.find((player,index)=>index!==selectedGreenIndex)??teammate;
         const ownerBeforeUpdate=ballState.owner;
@@ -732,11 +741,12 @@ export default function App() {
   const changeView=(v:View)=>{setView(v);(mountRef.current as any)?.__setView?.(v);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 36</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 37</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>36 / ATTACKING RUNS</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>37 / PLAYER STAMINA</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
