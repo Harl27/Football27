@@ -232,6 +232,8 @@ export default function App() {
   const [score,setScore] = useState({home:0,away:0});
   const [matchSeconds,setMatchSeconds] = useState(90);
   const [fullTime,setFullTime] = useState(false);
+  const [matchStarted,setMatchStarted] = useState(false);
+  const matchStartedRef=useRef(false);
   const animationRef = useRef<PlayerAnimation>('idle');
   const controlsRef = useRef<MatchInput | null>(null);
   const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{if(controlsRef.current) controlsRef.current[key]=pressed;};
@@ -450,7 +452,7 @@ export default function App() {
       const dt=Math.min(clock.getDelta(),0.04);
       const elapsed=clock.elapsedTime;
       const hasInput=input.forward||input.backward||input.left||input.right||input.kick||input.pass||input.tackle;
-      if(hasInput) controlStarted=true;
+      if(matchStartedRef.current||hasInput) controlStarted=true;
       if(controlStarted && !matchFinished){
         matchElapsed+=dt;
         const remaining=Math.max(0,90-Math.floor(matchElapsed));
@@ -591,6 +593,16 @@ export default function App() {
       <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       <div className="viewport" ref={mountRef}/>
+      {!matchStarted && <div className="pre-match">
+        <div className="pre-match-panel">
+          <span className="pre-match-kicker">FOOTBALL27 PRESENTS</span>
+          <strong>DLS <em>27</em></strong>
+          <span className="pre-match-subtitle">11-A-SIDE · EXHIBITION MATCH</span>
+          <div className="pre-match-teams"><b>GREEN UNITED</b><span>VS</span><b>RED ATHLETIC</b></div>
+          <button onClick={()=>{matchStartedRef.current=true;setMatchStarted(true);}}>KICK OFF <span>▶</span></button>
+          <small>WASD / ARROWS · E PASS · SPACE SHOOT · F TACKLE</small>
+        </div>
+      </div>}
       <div className="touch-controls">
         <div className="move-pad">
           <button onPointerDown={()=>setTouchControl('forward',true)} onPointerUp={()=>setTouchControl('forward',false)} onPointerCancel={()=>setTouchControl('forward',false)} onPointerLeave={()=>setTouchControl('forward',false)}>▲</button>
