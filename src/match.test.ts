@@ -56,6 +56,13 @@ describe('match controls and ball actions',()=>{
   expect(state.foulBy).toBe('opponent');
   expect(state.penalty).toBe('user');
  });
+ it('awards the CPU a penalty when the user fouls inside their own box',()=>{
+  const player=rig(-38.4,0),mate=rig(-25,8),opponent=rig(-39.5,0,Math.PI),ball=new THREE.Group(),state=ballState('opponent');
+  updateControlledPlayer(player,mate,opponent,ball,input({tackle:true,sprint:true}),.016,kickState(),state,[opponent],[player,mate]);
+  expect(state.foul).toBe(true);
+  expect(state.foulBy).toBe('user');
+  expect(state.penalty).toBe('opponent');
+ });
  it('awards a foul when the user tackles from behind while sprinting',()=>{
   const player=rig(1.1,0),mate=rig(-8,4),opponent=rig(0,0,0),ball=new THREE.Group(),state=ballState('opponent');
   const mode=updateControlledPlayer(player,mate,opponent,ball,input({tackle:true,sprint:true}),.016,kickState(),state,[opponent],[player,mate]);
