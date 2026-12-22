@@ -38,7 +38,7 @@ export function createFootballer(number=9):FootballerRig {
  capsule(spine,.255,.55,shirt,.28); sphere(spine,.26,shirt,0,.54,0,new THREE.Vector3(1.05,.72,.82));
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,20),trim); collar.rotation.x=Math.PI/2; collar.position.set(0,.76,.02); spine.add(collar);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.012),trim); stripe.position.set(0,.31,.238); spine.add(stripe);
- const number=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); number.position.set(0,.36,.252); spine.add(number);
+ const numberBadge=new THREE.Mesh(new THREE.PlaneGeometry(.22,.25),numberMaterial(number)); numberBadge.position.set(0,.36,.252); spine.add(numberBadge);
  const neck=new THREE.Group(); neck.position.y=.78; spine.add(neck); capsule(neck,.105,.14,skin,.04);
  const head=new THREE.Group(); head.position.y=.19; neck.add(head);
  sphere(head,.19,skin,0,.04,0,new THREE.Vector3(.9,1.15,.88));
