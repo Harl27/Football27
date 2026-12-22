@@ -5,7 +5,7 @@ export interface CareerSave { club:string; budget:number; season:number; week:nu
 export interface TransferTarget extends CareerPlayer { askingPrice:number; }
 
 export const CAREER_CLUBS=['Green United','Red Athletic','Blue City','Gold County','Violet Town','Coastal FC'];
-const playerNames=["Elliot Hayes","Noah Bennett","Luca Mercer","Kai Morgan","Mason Clarke","Rory Ellis","Theo Walsh","Jude Parker","Aiden Brooks","Owen Price","Finley Shaw","Leo Carter","Callum Reed","Ethan Cole","Jamie Foster","Harvey Lane","Dylan Ward","Max Turner","Archie Stone","Isaac Bell"];
+const playerNames=["Elliot Hayes","Noah Bennett","Luca Mercer","Kai Morgan","Mason Clarke","Rory Ellis","Theo Walsh","Jude Parker","Aiden Brooks","Owen Price","Finley Shaw","Leo Carter","Callum Reed","Ethan Cole","Jamie Foster","Harvey Lane","Dylan Ward","Max Turner"];
 const positions:Position[]=["GK","GK","DEF","DEF","DEF","DEF","DEF","DEF","MID","MID","MID","MID","MID","MID","ATT","ATT","ATT","ATT"];
 const ratings=[70,68,72,69,71,67,73,70,74,71,76,72,70,75,78,74,72,77];
 const makeSquad=(club:string):CareerPlayer[]=>playerNames.map((name:string,index:number)=>({
@@ -39,7 +39,7 @@ export function getTransferTargets():TransferTarget[] {
 }
 export function buyPlayer(save:CareerSave,target:TransferTarget):CareerSave|null {
  if(save.budget<target.askingPrice||save.squad.length>=25||save.squad.some(player=>player.id===target.id))return null;
- return {...save,budget:save.budget-target.askingPrice,squad:[...save.squad,{...target,id:save.club.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-signing-'+target.id}]};
+ return {...save,budget:save.budget-target.askingPrice,squad:[...save.squad,{...target,id:target.id}]};
 }
 export function sellPlayer(save:CareerSave,playerId:string):CareerSave|null {
  const player=save.squad.find(item=>item.id===playerId);
@@ -50,9 +50,8 @@ export function updateCareerFormation(save:CareerSave,formation:CareerSave['form
  return {...save,formation};
 }
 export function completeCareerMatch(save:CareerSave,homeScore:number,awayScore:number,opponent:string):CareerSave {
- const userHome=save.week%2===1;
- const goalsFor=userHome?homeScore:awayScore;
- const goalsAgainst=userHome?awayScore:homeScore;
+ const goalsFor=homeScore;
+ const goalsAgainst=awayScore;
  const win=goalsFor>goalsAgainst,draw=goalsFor===goalsAgainst;
  const prize=win?650000:draw?250000:100000;
  const table=save.table.map(team=>{
@@ -60,8 +59,9 @@ export function completeCareerMatch(save:CareerSave,homeScore:number,awayScore:n
   if(team.name===opponent)return {...team,played:team.played+1,wins:team.wins+(!win&&!draw?1:0),draws:team.draws+(draw?1:0),losses:team.losses+(win?1:0),goalsFor:team.goalsFor+goalsAgainst,goalsAgainst:team.goalsAgainst+goalsFor,points:team.points+(!win&&!draw?3:draw?1:0)};
   return team;
  });
- const nextWeek=save.week+1;
- return {...save,budget:save.budget+prize,week:nextWeek,season:nextWeek>30?save.season+1:save.season,table,results:[...save.results,save.club+' '+goalsFor+'–'+goalsAgainst+' '+opponent]};
+ const seasonFinished=save.week>=30;
+ const nextWeek=seasonFinished?1:save.week+1;
+ return {...save,budget:save.budget+prize,week:nextWeek,season:seasonFinished?save.season+1:save.season,table:seasonFinished?blankTable():table,results:[...save.results,save.club+' '+goalsFor+'–'+goalsAgainst+' '+opponent]};
 }
 export function sortedTable(table:LeagueTeam[]):LeagueTeam[] {
  return [...table].sort((a,b)=>b.points-a.points||(b.goalsFor-b.goalsAgainst)-(a.goalsFor-a.goalsAgainst)||b.goalsFor-a.goalsFor);
