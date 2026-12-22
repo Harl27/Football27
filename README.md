@@ -166,3 +166,9 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 38 — Restart announcements
 - Displays the awarded restart type after the ball leaves play: throw-in, goal kick or corner.
 - Restart announcements use the last-touch team and the end of the pitch where the ball went out.
+
+
+## Milestone 40 — Goalkeeper diving saves
+- Added a dedicated goalkeeper save pose with arms extended, body lean and a lateral dive toward the ball.
+- Goalkeepers move slightly across the goalmouth during the save and recover toward their tracking position afterward.
+- Applied the save animation to both goalkeepers and reset dive rotations during post-goal kickoffs.
