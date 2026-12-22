@@ -80,8 +80,10 @@ export function sortedTable(table:LeagueTeam[]):LeagueTeam[] {
 }
 
 export function getStartingLineup(save:CareerSave):CareerPlayer[] {
+ const attackingCount=save.formation==='4-4-2'?2:save.formation==='4-2-3-1'?1:3;
+ const midfieldCount=10-4-attackingCount;
  const ranked=(position:Position,count:number)=>save.squad.filter(player=>player.position===position).sort((a,b)=>b.rating-a.rating).slice(0,count);
- const selected=[...ranked('GK',1),...ranked('ATT',3),...ranked('MID',3),...ranked('DEF',4)];
+ const selected=[...ranked('GK',1),...ranked('ATT',attackingCount),...ranked('MID',midfieldCount),...ranked('DEF',4)];
  const used=new Set(selected.map(player=>player.id));
  for(const player of save.squad.slice().sort((a,b)=>b.rating-a.rating)){
   if(selected.length>=11)break;
