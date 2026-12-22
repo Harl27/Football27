@@ -573,14 +573,14 @@ export default function App() {
           }
         } else if(ballState.owner!=='loose' || ballState.flight<=0){oppositionPassTimer=0;}
         if(teammate!==controlledPlayer && teammate!==supportPlayer){
-          const teammateTarget=controlledPlayer.root.position.clone().add(new THREE.Vector3(-12,0,5));
+          const teammateTarget=controlledPlayer.root.position.clone().add(new THREE.Vector3(controlledPlayer.root.position.x>15?5:-12,0,5));
           teammateTarget.x=THREE.MathUtils.clamp(teammateTarget.x,-46,46);teammateTarget.z=THREE.MathUtils.clamp(teammateTarget.z,-28,28);
           teammate.root.position.lerp(teammateTarget,Math.min(1,dt*1.1));
           const teammateDelta=teammateTarget.clone().sub(teammate.root.position);
           if(teammateDelta.lengthSq()>.04) teammate.root.rotation.y=Math.atan2(teammateDelta.z,teammateDelta.x);
           animateFootballer(teammate,teammateDelta.length()>1.4?'running':'idle',elapsed);
         } else if(teammate!==controlledPlayer) animateFootballer(teammate,teammate.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);
-        const supportOffsets=[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
+        const supportOffsets=controlledPlayer.root.position.x>15?[new THREE.Vector3(4,0,-12),new THREE.Vector3(5,0,13)]:[new THREE.Vector3(-12,0,-12),new THREE.Vector3(-17,0,13)];
         extraTeammates.forEach((player,index)=>{
           if(player===controlledPlayer) return;
           if(player===supportPlayer){animateFootballer(player,player.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);return;}
@@ -597,7 +597,8 @@ export default function App() {
           if(player===supportPlayer){animateFootballer(player,player.root.position.distanceTo(controlledPlayer.root.position)>1.5?'running':'idle',elapsed);return;}
           const offsets=FORMATION_OFFSETS[formationRef.current];
           const offset=offsets[index];
-          const desired=controlledPlayer.root.position.clone().add(new THREE.Vector3(offset[0],0,offset[1]));
+          const attackRun=controlledPlayer.root.position.x>14&&index<2?8:0;
+          const desired=controlledPlayer.root.position.clone().add(new THREE.Vector3(offset[0]+attackRun,0,offset[1]));
           desired.x=THREE.MathUtils.clamp(desired.x,-47,47);desired.z=THREE.MathUtils.clamp(desired.z,-29,29);
           const delta=desired.clone().sub(player.root.position);
           if(delta.length()>1.1){const direction=delta.clone().normalize();player.root.position.addScaledVector(direction,2.2*dt);player.root.rotation.y=Math.atan2(direction.z,direction.x);}
