@@ -701,7 +701,22 @@ export default function App() {
         } else if(matchBall.position.x< -52.5){
           if(lastTouch==='opponent') matchBall.position.set(-48,.34,0); else matchBall.position.set(-51,.34,Math.sign(matchBall.position.z||1)*32.5);
         }
-        ballState.owner='loose';ballState.flight=0;ballState.passTarget=undefined;ballState.velocity.set(0,0,0);ballState.carrierIndex=0;
+        ballState.flight=0;ballState.passTarget=undefined;ballState.velocity.set(0,0,0);
+        ballState.offside=undefined;ballState.foul=undefined;
+        if(lastTouch==='user'){
+          let nearest=0,distance=Infinity;
+          redOutfieldPlayers.forEach((player,index)=>{const d=player.root.position.distanceTo(matchBall.position);if(d<distance){distance=d;nearest=index;}});
+          const restartPlayer=redOutfieldPlayers[nearest];restartPlayer.root.rotation.y=Math.PI;
+          restartPlayer.root.position.copy(matchBall.position).add(new THREE.Vector3(.82,0,0));
+          ballState.owner='opponent';ballState.carrierIndex=nearest;ballState.lastTouch='opponent';
+        } else {
+          let nearest=0,distance=Infinity;
+          greenOutfieldPlayers.forEach((player,index)=>{const d=player.root.position.distanceTo(matchBall.position);if(d<distance){distance=d;nearest=index;}});
+          selectedGreenIndex=nearest;greenOutfieldPlayers[nearest].root.add(selectionMarker);
+          const restartPlayer=greenOutfieldPlayers[nearest];restartPlayer.root.rotation.y=0;
+          restartPlayer.root.position.copy(matchBall.position).add(new THREE.Vector3(-.82,0,0));
+          ballState.owner='user';ballState.carrierIndex=nearest;ballState.lastTouch='user';
+        }
       }
       if(!pausedRef.current&&!matchFinished){
         const awayKeeperMode=updateGoalkeeper(goalkeeper,matchBall,dt,52,goalkeeperSave);
