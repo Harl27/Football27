@@ -17,7 +17,7 @@ An original, browser-based 3D football game inspired by the feel of mobile footb
 
 ### Match gameplay
 - Full 11-versus-11 scene: ten outfield players and a goalkeeper per side.
-- Six fictional clubs with selectable teams, original initials-based crests and dynamically recoloured kits.
+- Six fictional clubs with selectable teams, original initials-based crests, dynamically recoloured kits and club-specific generated player names/ratings.
 - Player switching, dribbling, sprinting, passing, charged shooting and tackling.
 - Supporting teammate runs and a shifting opposition defensive block.
 - CPU passing, shooting, pressing, tackling and simplified fouls.
