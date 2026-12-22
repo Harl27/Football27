@@ -8,7 +8,7 @@ export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
  ball:THREE.Group, input:MatchInput, dt:number,
  kickState:{time:number;active:boolean;direction:THREE.Vector3},
- ballState:BallState
+ ballState:BallState, defenders:FootballerRig[]=[opponent]
 ):PlayerAnimation {
  const move=new THREE.Vector3(Number(input.forward)-Number(input.backward),0,Number(input.right)-Number(input.left));
  const moving=move.lengthSq()>0;
@@ -70,7 +70,7 @@ export function updateControlledPlayer(
   ball.position.y=.34+Math.sin(Math.PI*t)*(ballState.kind==='pass'?.75:2.1);
   ball.rotation.x-=dt*10;
   if(ballState.kind==='pass' && ballState.flight>0){
-   if(ballState.passTarget==='teammate' && ball.position.distanceTo(opponent.root.position)<1.15){
+   if(ballState.passTarget==='teammate' && defenders.some(defender=>ball.position.distanceTo(defender.root.position)<1.15)){
     ballState.flight=0;ballState.owner='opponent';ballState.passTarget=undefined;
    } else if(ballState.passTarget==='opponent' && ball.position.distanceTo(userFoot)<1.2){
     ballState.flight=0;ballState.owner='user';ballState.passTarget=undefined;
