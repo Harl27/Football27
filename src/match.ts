@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean; shotPower?:number };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; foulBy?:'user'|'opponent'; blocked?:boolean; aiTackle?:boolean; aiTackleCooldown?:number };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; foulBy?:'user'|'opponent'; penalty?:'user'|'opponent'; blocked?:boolean; aiTackle?:boolean; aiTackleCooldown?:number };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -57,7 +57,7 @@ export function updateControlledPlayer(
   const fromBehind=approach.dot(opponentFacing)<-.55;
   mode='tackling';
   if(input.sprint && fromBehind){
-   ballState.owner='opponent';ballState.carrierIndex=defenders.indexOf(activeOpponent);ballState.lastTouch='opponent';ballState.flight=0;ballState.foul=true;ballState.foulBy='user';
+   ballState.owner='opponent';ballState.carrierIndex=defenders.indexOf(activeOpponent);ballState.lastTouch='opponent';ballState.flight=0;ballState.foul=true;ballState.foulBy='user';ballState.penalty=activeOpponent.root.position.x< -36.5&&Math.abs(activeOpponent.root.position.z)<20.16?'opponent':undefined;
    ball.position.copy(activeOpponent.root.position).addScaledVector(opponentFacing,.82);ball.position.y=.34;
   } else {
    ballState.owner='user';ballState.carrierIndex=teammates.indexOf(rig);ballState.lastTouch='user';
@@ -74,7 +74,7 @@ export function updateControlledPlayer(
    const fromBehind=carrierFacing.dot(approach)>.58;
    if(fromBehind){
     ballState.owner=carrier===rig?'user':'teammate';ballState.carrierIndex=teammates.indexOf(carrier);ballState.lastTouch='user';ballState.flight=0;
-    ballState.velocity.set(0,0,0);ballState.foul=true;ballState.foulBy='opponent';ballState.aiTackleCooldown=3.2/Math.max(.7,aiSpeed);
+    ballState.velocity.set(0,0,0);ballState.foul=true;ballState.foulBy='opponent';ballState.penalty=carrier.root.position.x>36.5&&Math.abs(carrier.root.position.z)<20.16?'user':undefined;ballState.aiTackleCooldown=3.2/Math.max(.7,aiSpeed);
     ball.position.copy(carrier.root.position).addScaledVector(carrierFacing,.82);ball.position.y=.34;
    }else if(defenderFacing.dot(approach)>.08||nearestDistance<1.2){
     ballState.owner='opponent';ballState.carrierIndex=nearestIndex;ballState.lastTouch='opponent';ballState.flight=0;
