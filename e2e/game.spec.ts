@@ -36,6 +36,13 @@ test('creates a career and opens the saved career hub',async({page})=>{
  await page.getByRole('button',{name:/PLAY NOW/}).click();
  await page.locator('.mode-screen').getByRole('button',{name:/CAREER MODE/}).click();
  await expect(page.locator('.career-next')).toContainText('NEXT FIXTURE');
+ await page.locator('.career-footer').getByRole('button',{name:/NEW CAREER/}).click();
+ await expect(page.locator('.career-new-panel')).toBeVisible();
+ const clubSelect=page.locator('.career-new-panel select');
+ await clubSelect.selectOption({index:1});
+ const selectedClub=await clubSelect.inputValue();
+ await page.locator('.career-new-panel').getByRole('button',{name:/CREATE NEW CAREER/}).click();
+ await expect(page.locator('.career-header strong')).toHaveText(selectedClub.toUpperCase());
 });
 
 test('shows touch controls in a landscape phone-sized viewport',async({page})=>{
