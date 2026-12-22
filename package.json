@@ -14,7 +14,7 @@
     "three": "^0.188.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@dimforge/rapier3d-compat": "^0.21.0"
+    "@dimforge/rapier3d": "^0.21.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
@@ -23,6 +23,8 @@
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^4.1.12",
-    "@vitejs/plugin-react": "^5.2.0"
+    "@vitejs/plugin-react": "^5.2.0",
+    "vite-plugin-wasm": "^3.6.0",
+    "vite-plugin-top-level-await": "^1.6.0"
   }
 }
