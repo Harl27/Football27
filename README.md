@@ -127,3 +127,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Added Rapier kinematic colliders for all outfield players and goalkeepers so fast shots can collide with and be blocked by footballers as well as goal frames.
 
 - Added original synthesised kick, pass, tackle, goal and referee-whistle effects, with a user-controlled sound toggle.
+
+- Added a low-power rendering profile for phone-sized viewports: lower pixel ratio, disabled antialiasing and reduced/disabled shadow rendering, while retaining higher-quality settings on larger screens.
