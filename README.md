@@ -138,3 +138,5 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 - Upgraded the Rapier player colliders to dynamic rigid bodies with mass and locked rotation, so players physically separate and the ball reacts to player contact during live play.
 
 - Opposition players can also commit a simplified foul when attempting a tackle from behind; the whistle feedback awards possession back to the green team.
+
+- Match statistics include fouls committed by each side, with half-time and full-time summaries.
