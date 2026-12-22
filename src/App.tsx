@@ -537,6 +537,7 @@ export default function App() {
         else if(tackleAnimationTimer>0){tackleAnimationTimer=Math.max(0,tackleAnimationTimer-dt);animationRef.current=tackleAnimationTimer>0?'tackling':nextAnimation;}
         else animationRef.current=nextAnimation;
         if(ownerBeforeUpdate==='loose' && ballState.owner==='teammate'){selectedGreenIndex=ballState.carrierIndex??selectedGreenIndex;greenOutfieldPlayers[selectedGreenIndex].root.add(selectionMarker);}
+        if(ballState.blocked){setMatchNotice('SHOT BLOCKED');noticeRemaining=1.4;ballState.blocked=false;}
         if(ballState.offside){setMatchNotice('OFFSIDE');noticeRemaining=2;ballState.offside=false;}
         if(ballState.foul){
           setMatchNotice('FOUL');noticeRemaining=2;ballState.foul=false;
