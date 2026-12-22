@@ -687,8 +687,8 @@ export default function App() {
         if(object instanceof THREE.Mesh || object instanceof THREE.LineSegments){
           geometries.add(object.geometry);
           const material=object.material;
-          if(Array.isArray(material)) material.forEach(item=>{materials.add(item);if('map' in item && item.map) textures.add(item.map);});
-          else {materials.add(material);if('map' in material && material.map) textures.add(material.map);}
+          if(Array.isArray(material)) material.forEach(item=>{materials.add(item);const map=(item as THREE.MeshStandardMaterial).map;if(map) textures.add(map);});
+          else {materials.add(material);const map=(material as THREE.MeshStandardMaterial).map;if(map) textures.add(map);}
         }
       });
       geometries.forEach(geometry=>geometry.dispose());
