@@ -43,7 +43,7 @@ describe('match controls and ball actions',()=>{
   expect(state.velocity.y).toBeGreaterThan(0);
  });
  it('awards a foul when the user tackles from behind while sprinting',()=>{
-  const player=rig(-1.1,0),mate=rig(-8,4),opponent=rig(0,0,0),ball=new THREE.Group(),state=ballState('opponent');
+  const player=rig(1.1,0),mate=rig(-8,4),opponent=rig(0,0,0),ball=new THREE.Group(),state=ballState('opponent');
   const mode=updateControlledPlayer(player,mate,opponent,ball,input({tackle:true,sprint:true}),.016,kickState(),state,[opponent],[player,mate]);
   expect(mode).toBe('tackling');
   expect(state.foul).toBe(true);
@@ -61,7 +61,7 @@ describe('match controls and ball actions',()=>{
 describe('goalkeeper saves',()=>{
  it('blocks a shot within the goalkeeper reach and clears its velocity',()=>{
   const keeper=rig(50.5,0),ball=new THREE.Group(),state=ballState('loose'),save:GoalkeeperSaveState={remaining:0,direction:1};
-  state.kind='shot';state.flight=.3;state.velocity.set(12,1,0);ball.position.set(51.8,1,0);
+  state.kind='shot';state.flight=.3;state.from.set(40,0,0);state.to.set(56,0,0);state.velocity.set(12,1,0);ball.position.set(51.8,1,0);
   expect(tryGoalkeeperSave(keeper,ball,state,save)).toBe(true);
   expect(state.flight).toBe(0);
   expect(state.velocity.length()).toBe(0);
