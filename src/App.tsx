@@ -640,6 +640,7 @@ export default function App() {
           <button className="shoot" onPointerDown={()=>setTouchControl('kick',true)}>SHOOT</button>
           <button className="pass" onPointerDown={()=>setTouchControl('pass',true)}>PASS</button>
           <button onPointerDown={()=>setTouchControl('tackle',true)} onPointerUp={()=>setTouchControl('tackle',false)} onPointerCancel={()=>setTouchControl('tackle',false)} onPointerLeave={()=>setTouchControl('tackle',false)}>TACKLE</button>
+          <button onClick={()=>switchPlayerRef.current()}>SWITCH</button>
         </div>
       </div>
       <div className="view-controls">
@@ -647,11 +648,11 @@ export default function App() {
         <button className={view==='wide'?'active':''} onClick={()=>changeView('wide')}>WIDE</button>
         <button className={view==='corner'?'active':''} onClick={()=>changeView('corner')}>CORNER</button>
       </div>
-      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · F tackle · Space shoot · Drag to rotate camera</span></div>}
+      {showHelp && <div className="hint"><button onClick={()=>setShowHelp(false)}>×</button><b>Play as the footballer</b><span>WASD / arrow keys to move · Touch controls or WASD / arrows · Shift sprint · E pass · F tackle · Q switch · Space shoot · Drag to rotate camera</span></div>}
     </section>
     <footer className="footer">
       <div><span className="live-dot"/> LIVE TEAM PLAY</div>
-      <span>WASD / ARROWS · SHIFT SPRINT · E PASS · F TACKLE · SPACE SHOOT</span>
+      <span>WASD / ARROWS · SHIFT SPRINT · E PASS · F TACKLE · Q SWITCH · SPACE SHOOT</span>
     </footer>
   </main>;
 }
