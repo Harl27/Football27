@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean; shotPower?:number };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; blocked?:boolean; aiTackle?:boolean; aiTackleCooldown?:number };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent'; velocity:THREE.Vector3; gravity:number; carrierIndex?:number; lastTouch:'user'|'opponent'; offside?:boolean; foul?:boolean; foulBy?:'user'|'opponent'; blocked?:boolean; aiTackle?:boolean; aiTackleCooldown?:number };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
