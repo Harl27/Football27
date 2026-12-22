@@ -626,6 +626,7 @@ export default function App() {
     <section className="stage">
       <div className="stage-label"><span>09 / MATCH ENGINE</span><b>LIVE SCORE · GOAL DETECTION</b></div>
       <div className="match-hud"><strong>GREEN <b>{score.home}</b> — <b>{score.away}</b> RED</strong><span>{fullTime?"FULL TIME":`${Math.floor(matchSeconds/60)}:${String(matchSeconds%60).padStart(2,"0")}`}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
+      {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?'GREEN UNITED WIN':score.home<score.away?'RED ATHLETIC WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
       {!matchStarted && <div className="pre-match">
         <div className="pre-match-panel">
