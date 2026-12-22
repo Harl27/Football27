@@ -283,6 +283,7 @@ export default function App() {
     window.addEventListener('keydown',keyDown);
     window.addEventListener('keyup',keyUp);
     const kickState={time:0,active:false,direction:new THREE.Vector3(0,0,1)};
+    let controlStarted=false;
 
     // Drag-to-orbit controls, deliberately lightweight and dependency-free.
     let dragging=false, lastX=0,lastY=0;
@@ -313,12 +314,12 @@ export default function App() {
     let frame=0;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
-      const elapsed=clock.getElapsedTime();
       const dt=Math.min(clock.getDelta(),0.04);
+      const elapsed=clock.elapsedTime;
       const hasInput=input.forward||input.backward||input.left||input.right||input.kick;
-      if(hasInput){
-        const mode=updateControlledPlayer(footballer,matchBall,input,dt,kickState);
-        animationRef.current=mode;
+      if(hasInput) controlStarted=true;
+      if(controlStarted){
+        animationRef.current=updateControlledPlayer(footballer,matchBall,input,dt,kickState);
         input.kick=false;
       } else {
         animateMatchBall(matchBall, animationRef.current, elapsed);
