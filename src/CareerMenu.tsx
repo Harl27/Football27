@@ -67,7 +67,7 @@ export default function CareerMenu({save,onSave,onStart,onPlay,onBack}:Props){
    <div className="league-row league-head"><span>CLUB</span><b>P</b><b>GD</b><b>PTS</b></div>
    {table.map((team,index)=><div className={'league-row '+(team.name===save.club?'user-team':'')} key={team.name}><span>{index+1}. {team.name}</span><b>{team.played}</b><b>{team.goalsFor-team.goalsAgainst}</b><b>{team.points}</b></div>)}
   </div>}
-  <div className="career-footer"><button className="secondary" onClick={onBack}>BACK TO MODES</button><button className="secondary" onClick={()=>setShowNewCareer(value=>!value)}>NEW CAREER</button></div>
+  <div className="career-footer"><button className="secondary" onClick={()=>{setShowNewCareer(false);onBack();}}>BACK TO MODES</button><button className="secondary" onClick={()=>setShowNewCareer(value=>!value)}>NEW CAREER</button></div>
   {showNewCareer&&<div className="career-new career-new-panel">
    <strong>START A FRESH SAVE</strong>
    <p>This replaces your current career save in this browser.</p>
