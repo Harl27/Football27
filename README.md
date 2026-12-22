@@ -161,3 +161,8 @@ Deployment is intentionally deferred until the game is complete and tested. Do n
 ## Milestone 37 — Restart possession
 - Throw-in-like, goal-kick-like and corner-like restarts now award possession to the side that did not touch the ball last.
 - The nearest player on the receiving team is moved into the restart position and becomes the ball carrier.
+
+
+## Milestone 38 — Restart announcements
+- Displays the awarded restart type after the ball leaves play: throw-in, goal kick or corner.
+- Restart announcements use the last-touch team and the end of the pitch where the ball went out.
