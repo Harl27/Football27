@@ -232,10 +232,12 @@ export function tryGoalkeeperSave(keeper:FootballerRig,ball:THREE.Group,ballStat
 export function updateGoalkeeper(keeper:FootballerRig,ball:THREE.Group,dt:number,goalX:number,save?:GoalkeeperSaveState):PlayerAnimation {
  if(save&&save.remaining>0){
   save.remaining=Math.max(0,save.remaining-dt);
-  keeper.root.position.y=THREE.MathUtils.damp(keeper.root.position.y,.28,12,dt);
-  keeper.root.position.z=THREE.MathUtils.damp(keeper.root.position.z,(save.originZ??0)+save.direction*.42,16,dt);
-  keeper.root.rotation.x=-save.direction*.62;
-  keeper.root.rotation.z=-Math.sign(goalX)*.16;
+  const progress=THREE.MathUtils.clamp(1-save.remaining/.62,0,1);
+  const dive=Math.sin(Math.PI*progress);
+  keeper.root.position.z=THREE.MathUtils.clamp((save.originZ??0)+save.direction*1.05*progress,-3.15,3.15);
+  keeper.root.position.y=.46*dive;
+  keeper.root.rotation.x=-save.direction*.82*dive;
+  keeper.root.rotation.z=-Math.sign(goalX)*.32*dive;
   if(save.remaining===0){keeper.root.rotation.x=0;keeper.root.rotation.z=0;keeper.root.position.y=0;}
   return 'saving';
  }
