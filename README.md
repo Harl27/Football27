@@ -176,3 +176,10 @@ This is now an 11-player-per-side scene, but it is not yet a complete profession
 - The on-screen selection ring moves with the selected footballer.
 - Completing a pass automatically switches control to the receiving teammate, while manual Q/SWITCH selection remains available.
 - Switching away from a teammate who has the ball no longer changes which player carries the ball.
+
+
+## Milestone 18 — Match pause and receiver-aware passing
+- Added a pause/resume overlay and Escape-key pause control; the match clock, ball, players and goalkeepers freeze while paused.
+- Manual passes choose a teammate using distance and forward-facing alignment rather than always targeting the same player.
+- Possession tracks the actual green-team pass receiver, and automatic switching selects that receiver after a completed pass.
+- The selected player is marked by a visible ring and the camera follows the current carrier.
