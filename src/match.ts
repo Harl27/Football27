@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
-export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean };
-export type BallState = { owner:'user'|'teammate'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot' };
+export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot' };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -28,7 +28,8 @@ export function updateControlledPlayer(
 
  const target=ball.position.clone(); target.y=0;
  const toBall=target.sub(opponent.root.position);
- if(toBall.length()>1.25) {
+ if(ballState.owner==='opponent') { const pressure=rig.root.position.clone().sub(opponent.root.position); if(pressure.length()>1.4){pressure.normalize();opponent.root.position.addScaledVector(pressure,2.5*dt);opponent.root.rotation.y=Math.atan2(pressure.z,pressure.x);} }
+ else if(toBall.length()>1.25) {
   toBall.normalize(); opponent.root.position.addScaledVector(toBall,3.15*dt);
   opponent.root.rotation.y=Math.atan2(toBall.z,toBall.x);
  }
@@ -38,6 +39,7 @@ export function updateControlledPlayer(
  const mateFacing=new THREE.Vector3(Math.cos(teammate.root.rotation.y),0,Math.sin(teammate.root.rotation.y));
  const mateFoot=teammate.root.position.clone().addScaledVector(mateFacing,.82);
 
+ if(input.tackle && ballState.owner==='opponent' && opponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user'; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
   ballState.owner='loose'; ballState.kind='pass'; ballState.flight=.72;
   ballState.from.copy(ball.position); ballState.to.copy(mateFoot);
@@ -47,7 +49,8 @@ export function updateControlledPlayer(
   kickState.direction.copy(facing);
   ballState.owner='loose'; ballState.kind='shot'; ballState.flight=.62;
   ballState.from.copy(ball.position);
-  ballState.to.copy(rig.root.position).addScaledVector(facing,18);
+  ballState.to.copy(rig.root.position).addScaledVector(facing,56);
+  ballState.to.x=THREE.MathUtils.clamp(ballState.to.x,-54,54);
  }
  if(ballState.flight>0) {
   const duration=ballState.kind==='pass'?.72:.62;
@@ -68,6 +71,11 @@ export function updateControlledPlayer(
  } else if(ballState.owner==='loose') {
   if(ball.position.distanceTo(userFoot)<1.15) ballState.owner='user';
   else if(ball.position.distanceTo(mateFoot)<1.15) ballState.owner='teammate';
+  else if(ball.position.distanceTo(opponent.root.position)<1.2) ballState.owner='opponent';
+ } else if(ballState.owner==='opponent') {
+  const opponentFacing=new THREE.Vector3(Math.cos(opponent.root.rotation.y),0,Math.sin(opponent.root.rotation.y));
+  ball.position.copy(opponent.root.position).addScaledVector(opponentFacing,.82); ball.position.y=.34;
+  if(ball.position.distanceTo(userFoot)<1.75 && input.tackle) ballState.owner='user';
  }
  if(ballState.owner==='user') {
   ball.position.copy(userFoot); ball.position.y=.34;
