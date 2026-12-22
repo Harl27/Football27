@@ -5,6 +5,7 @@ import { createMatchBall, animateMatchBall } from './ball';
 import { updateControlledPlayer, updateGoalkeeper, tryGoalkeeperSave, type MatchInput, type GoalkeeperSaveState } from './match';
 
 type View = 'broadcast' | 'wide' | 'corner';
+type TouchControlKey = 'forward'|'backward'|'left'|'right'|'sprint'|'kick'|'pass'|'tackle';
 const FORMATION_OFFSETS={
   '4-3-3':[[-19,-23],[-19,23],[-28,-13],[-28,13],[-39,-20],[-39,20]],
   '4-4-2':[[-16,-25],[-16,-8],[-16,8],[-16,25],[-38,-18],[-38,18]],
@@ -255,7 +256,7 @@ export default function App() {
   const controlsRef = useRef<MatchInput | null>(null);
   const sprintHeldRef=useRef(false);
   const shootHeldRef=useRef(false);
-  const setTouchControl=(key:keyof MatchInput,pressed:boolean)=>{
+  const setTouchControl=(key:TouchControlKey,pressed:boolean)=>{
     if(key==='sprint') sprintHeldRef.current=pressed;
     if(key==='kick') {shootHeldRef.current=pressed;if(!pressed&&controlsRef.current) controlsRef.current.kick=true;}
     if(controlsRef.current&&key!=='kick') controlsRef.current[key]=pressed;
