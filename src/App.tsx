@@ -329,8 +329,8 @@ export default function App() {
     const matchBall=createMatchBall();
     scene.add(matchBall);
     let rapierBallPhysics:RapierBallPhysics|null=null;
-    let rapierDisposed=false;
-    void createRapierBallPhysics().then(physics=>{if(rapierDisposed)physics.dispose();else rapierBallPhysics=physics;}).catch(()=>{rapierBallPhysics=null;});
+    let rapierDisposed=false,rapierInitStarted=false;
+    const initialisePhysics=()=>{if(rapierInitStarted)return;rapierInitStarted=true;void createRapierBallPhysics().then(physics=>{if(rapierDisposed)physics.dispose();else rapierBallPhysics=physics;}).catch(()=>{rapierBallPhysics=null;});};
     const teammate=createFootballer(10);
     teammate.root.name='Green team supporting teammate';
     teammate.root.position.set(-11,0,5);
@@ -554,6 +554,7 @@ export default function App() {
     let playerStamina=100,displayedStamina=100,shotCharge=0,displayedShotPower=0,lastActivePlayer=-1;
     const animate=()=>{
       frame=requestAnimationFrame(animate);
+      if(matchStartedRef.current&&!rapierInitStarted)initialisePhysics();
       const dt=Math.min(clock.getDelta(),0.04);
       const elapsed=clock.elapsedTime;
       if(halfTimeRef.current){
