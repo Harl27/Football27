@@ -1,0 +1,28 @@
+name: Build check
+on:
+  push:
+    branches: [main, stage-2-player]
+  pull_request:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > audit-report.json || true
+          node -e "const a=require('./audit-report.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name, v.severity, v.range, JSON.stringify(v.fixAvailable))"
+      - name: Fail on high or critical dependency vulnerabilities
+        run: npm audit --audit-level=high
+      - run: npm run build
+      - name: Verify Rapier WebAssembly asset
+        run: test -n "$(find dist/assets -maxdepth 1 -name 'rapier_wasm3d_bg-*.wasm' -print -quit)"
+      - run: npm run test
+      - name: Install Chromium for browser smoke tests
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
