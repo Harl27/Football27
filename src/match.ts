@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FootballerRig, PlayerAnimation } from './player';
 
 export type MatchInput = { forward:boolean; backward:boolean; left:boolean; right:boolean; sprint:boolean; kick:boolean; pass:boolean; tackle:boolean };
-export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot' };
+export type BallState = { owner:'user'|'teammate'|'opponent'|'loose'; flight:number; from:THREE.Vector3; to:THREE.Vector3; kind:'pass'|'shot'; passTarget?:'teammate'|'opponent' };
 
 export function updateControlledPlayer(
  rig:FootballerRig, teammate:FootballerRig, opponent:FootballerRig,
@@ -51,7 +51,7 @@ export function updateControlledPlayer(
 
  if(input.tackle && ballState.owner==='opponent' && opponent.root.position.distanceTo(rig.root.position)<2.5) { ballState.owner='user'; }
  if(input.pass && ballState.owner==='user' && ballState.flight<=0) {
-  ballState.owner='loose'; ballState.kind='pass'; ballState.flight=.72;
+  ballState.owner='loose'; ballState.kind='pass'; ballState.passTarget='teammate'; ballState.flight=.72;
   ballState.from.copy(ball.position); ballState.to.copy(mateFoot);
  }
  if(input.kick && ballState.owner==='user' && !kickState.active && ballState.flight<=0) {
@@ -70,7 +70,8 @@ export function updateControlledPlayer(
   ball.position.y=.34+Math.sin(Math.PI*t)*(ballState.kind==='pass'?.75:2.1);
   ball.rotation.x-=dt*10;
   if(ballState.flight===0) {
-   if(ballState.kind==='pass') ballState.owner='teammate';
+   if(ballState.kind==='pass') ballState.owner=ballState.passTarget??'teammate';
+   ballState.passTarget=undefined;
    else {ballState.owner='loose';kickState.active=false;}
   }
   return ballState.kind==='pass'?'passing':'shooting';
