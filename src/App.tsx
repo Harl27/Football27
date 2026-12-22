@@ -248,6 +248,7 @@ export default function App() {
   const [fullTime,setFullTime] = useState(false);
   const [matchNotice,setMatchNotice] = useState('');
   const [matchStarted,setMatchStarted] = useState(false);
+  const [titleScreen,setTitleScreen] = useState(true);
   const [isFullscreen,setIsFullscreen] = useState(false);
   const [paused,setPaused] = useState(false);
   const [halfTime,setHalfTime] = useState(false);
@@ -813,18 +814,19 @@ export default function App() {
   const changeAwayClub=(club:ClubName)=>{awayClubRef.current=club;setAwayClub(club);(mountRef.current as any)?.__setTeams?.(homeClubRef.current,club);};
   return <main className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MILESTONE 47</small></div></div>
+      <div className="brand"><span className="brand-mark">D</span><div><strong>DLS 27</strong><small>TEAM PLAY · MAIN MENU</small></div></div>
       <div className="status"><i/> {matchStarted?'LIVE MATCH':'MATCH READY'}</div>
     </header>
     <section className="stage">
-      <div className="stage-label"><span>47 / MATCH STATISTICS</span><b>11-A-SIDE FOOTBALL</b></div>
+      <div className="stage-label"><span>{titleScreen?'WELCOME':matchStarted?'LIVE MATCH':'MATCH SETUP'}</span><b>11-A-SIDE FOOTBALL</b></div>
       <div className="stamina-hud"><span>STAMINA</span><div><i style={{width:`${stamina}%`}}/></div><b>{stamina}%</b></div>
       {shotPowerDisplay > 0 ? <div className="shot-power-hud"><span>SHOT POWER</span><div><i style={{width:`${shotPowerDisplay}%`}}/></div><b>{shotPowerDisplay}%</b></div> : null}
       <div className="match-hud"><strong>{homeClub.toUpperCase()} <b>{score.home}</b> — <b>{score.away}</b> {awayClub.toUpperCase()}</strong><span>{fullTime ? 'FULL TIME' : (90-matchSeconds) + "'"}</span>{fullTime && <button onClick={()=>window.location.reload()}>RESTART</button>}</div>
       {matchNotice && <div className="match-notice">{matchNotice}</div>}
       {fullTime && <div className="full-time-overlay"><div><span>FULL TIME</span><strong>{score.home>score.away?homeClub.toUpperCase()+' WIN':score.home<score.away?awayClub.toUpperCase()+' WIN':'MATCH DRAWN'}</strong><b>{score.home} — {score.away}</b><div className="match-stats"><div><span>SHOTS</span><b>{matchStats.homeShots} — {matchStats.awayShots}</b></div><div><span>PASSES</span><b>{matchStats.homePasses} — {matchStats.awayPasses}</b></div><div><span>TACKLES</span><b>{matchStats.homeTackles} — 0</b></div><div><span>SAVES</span><b>{matchStats.homeSaves} — {matchStats.awaySaves}</b></div></div><button onClick={()=>window.location.reload()}>PLAY AGAIN</button></div></div>}
       <div className="viewport" ref={mountRef}/>
-      {!matchStarted && <div className="pre-match">
+      {titleScreen && <div className="title-screen"><div className="title-panel"><span>AN ORIGINAL FOOTBALL EXPERIENCE</span><strong>DLS <em>27</em></strong><small>BUILD YOUR CLUB. PLAY YOUR WAY.</small><button onClick={()=>setTitleScreen(false)}>PLAY NOW <b>▶</b></button></div></div>}
+      {!matchStarted && !titleScreen && <div className="pre-match">
         <div className="pre-match-panel">
           <span className="pre-match-kicker">FOOTBALL27 PRESENTS</span>
           <strong>DLS <em>27</em></strong>
