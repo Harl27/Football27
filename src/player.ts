@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type PlayerAnimation = 'idle' | 'walking' | 'running' | 'sprinting' | 'turning' | 'kicking' | 'passing' | 'shooting' | 'tackling' | 'saving';
+export type PlayerAnimation = 'idle' | 'walking' | 'running' | 'sprinting' | 'turning' | 'kicking' | 'passing' | 'shooting' | 'tackling' | 'saving' | 'celebrating';
 export interface FootballerRig {
   root: THREE.Group; hips: THREE.Group; spine: THREE.Group; head: THREE.Group;
   leftArm: THREE.Group; rightArm: THREE.Group; leftForearm: THREE.Group; rightForearm: THREE.Group; leftHand: THREE.Group; rightHand: THREE.Group;
@@ -90,6 +90,18 @@ export function createFootballer(number=9):FootballerRig {
  return {root,hips,spine,head,leftArm,rightArm,leftForearm,rightForearm,leftHand,rightHand,leftThigh,rightThigh,leftShin,rightShin,leftFoot,rightFoot};
 }
 export function animateFootballer(r:FootballerRig,mode:PlayerAnimation,time:number) {
+ if(mode==='celebrating'){
+  r.root.position.y=Math.abs(Math.sin(time*7.5))*.18;
+  r.spine.rotation.x=-.18;
+  r.leftArm.rotation.x=-1.25;r.rightArm.rotation.x=-1.25;
+  r.leftArm.rotation.z=-.82;r.rightArm.rotation.z=.82;
+  r.leftForearm.rotation.x=-.62;r.rightForearm.rotation.x=-.62;
+  r.leftHand.rotation.x=-.18;r.rightHand.rotation.x=.18;
+  r.leftThigh.rotation.x=.16;r.rightThigh.rotation.x=-.16;
+  r.leftShin.rotation.x=-.08;r.rightShin.rotation.x=-.08;
+  r.head.rotation.x=-.12;
+  return;
+ }
  if(mode==='saving'){
   r.spine.rotation.x=-.28;
   r.leftArm.rotation.x=-.35;r.rightArm.rotation.x=-.35;
