@@ -12,7 +12,7 @@ The game is built and browser-tested automatically on every update. To publish a
 
 The game runs in a modern browser. The hosted build loads Three.js from jsDelivr, so an internet connection is required.
 
-For a direct Chromebook download, use **game-local.html** from the generated site ZIP. It uses a classic script build so it can be opened as a local file; an internet connection is still needed to load the 3D engine from cdnjs.
+For a direct Chromebook download, use the [standalone game HTML](https://github.com/Harl27/Football27/raw/refs/heads/dls27-playable-build/public/game-local.html). It uses a classic script build so it can be opened as a local file; an internet connection is still needed to load the 3D engine from cdnjs.
 
 ## Controls
 
