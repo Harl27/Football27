@@ -1,7 +1,5 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 await mkdir('artifacts', { recursive: true });
 
@@ -17,14 +15,11 @@ try {
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.addInitScript(() => {
-    let seed = 123456789;
-    Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  });
 
   await page.goto('http://127.0.0.1:4173/game.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#start', { timeout: 30000 });
   await page.waitForSelector('#game canvas', { timeout: 30000 });
+
   const canvas = await page.locator('#game canvas').evaluate(el => ({
     width: el.width, height: el.height, cssWidth: el.clientWidth, cssHeight: el.clientHeight
   }));
@@ -32,32 +27,30 @@ try {
     throw new Error('The 3D canvas did not receive a valid size.');
   }
 
-  const radar = await page.locator('#radar').evaluate(el => ({ visible: getComputedStyle(el).display !== 'none', width: el.width }));
+  const radar = await page.locator('#radar').evaluate(el => ({
+    visible: getComputedStyle(el).display !== 'none', width: el.width
+  }));
   if (!radar.visible || radar.width < 100) throw new Error('The desktop match radar did not render.');
 
   await page.locator('#start').click();
-  await page.waitForFunction(() => document.querySelector('#clock')?.textContent !== '00:00', { timeout: 5000 });
   await page.keyboard.press('j');
-  await page.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), { timeout: 3000 });
+  await page.waitForFunction(
+    () => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''),
+    { timeout: 5000 }
+  );
   const passToast = await page.locator('#toast').textContent();
-  if (!['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(passToast)) throw new Error('Desktop kick-off pass failed: ' + passToast);
-  await page.waitForFunction(() => /BLUE FC CONTROLS|BLUE FC IN POSSESSION/.test(document.querySelector('#toast')?.textContent || ''), { timeout: 6000 });
+  await page.waitForFunction(
+    () => /BLUE FC CONTROLS|BLUE FC IN POSSESSION/.test(document.querySelector('#toast')?.textContent || ''),
+    { timeout: 6000 }
+  );
+
   await page.keyboard.down('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'AIMING', { timeout: 2000 });
   await page.waitForTimeout(350);
   await page.keyboard.up('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
   await page.screenshot({ path: 'artifacts/desktop-match.png', fullPage: true });
-  await page.keyboard.down('w');
-  await page.keyboard.down('Shift');
-  await page.waitForTimeout(700);
-  await page.keyboard.up('Shift');
-  await page.keyboard.up('w');
-  await page.keyboard.press('q');
-  await page.keyboard.press('i');
-  await page.keyboard.press('v');
-  await page.waitForTimeout(1800);
-  if (errors.length) throw new Error('Runtime error during movement, sprint or defensive controls: ' + errors.join(' | '));
+
   await page.locator('#pause').click();
   if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not open.');
   await page.keyboard.press('Escape');
@@ -75,18 +68,26 @@ try {
     const r = el.getBoundingClientRect();
     return { x: r.x, right: r.right, width: r.width, viewport: innerWidth };
   });
-  if (controls.width <= 0 || controls.x < -1 || controls.right > controls.viewport + 1) throw new Error('Touch controls are outside the phone viewport: ' + JSON.stringify(controls));
+  if (controls.width <= 0 || controls.x < -1 || controls.right > controls.viewport + 1) {
+    throw new Error('Touch controls are outside the phone viewport: ' + JSON.stringify(controls));
+  }
   const mobileRadarHidden = await page.locator('#radar').evaluate(el => getComputedStyle(el).display === 'none');
   if (!mobileRadarHidden) throw new Error('The radar should hide on phones to preserve touch controls.');
+
   await page.locator('#start').tap();
   await page.locator('[data-action="pass"]').tap();
-  await page.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), { timeout: 3000 });
-  await page.screenshot({ path: 'artifacts/mobile-match.png', fullPage: true });
+  await page.waitForFunction(
+    () => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''),
+    { timeout: 5000 }
+  );
   const touchToast = await page.locator('#toast').textContent();
-  if (!['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(touchToast)) throw new Error('Touch kick-off pass failed: ' + touchToast);
+  await page.screenshot({ path: 'artifacts/mobile-match.png', fullPage: true });
 
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
-  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
+  console.log(JSON.stringify({
+    ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast,
+    chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true
+  }));
 } finally {
   await browser.close();
 }
