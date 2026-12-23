@@ -83,7 +83,7 @@ try {
 
   const localPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   localPage.on('pageerror', error => errors.push('local file: ' + error.message));
-  await localPage.goto(pathToFileURL(resolve('dist/game-local.html')).href, { waitUntil: 'domcontentloaded' });
+  await localPage.goto(pathToFileURL(resolve('dist/game-local.html')).href, { waitUntil: 'commit', timeout: 10000 });
   await localPage.waitForSelector('#start', { timeout: 15000 });
   await localPage.waitForSelector('#game canvas', { timeout: 15000 });
   await localPage.locator('#start').click();
