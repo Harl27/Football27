@@ -23,6 +23,9 @@ try {
     throw new Error('The 3D canvas did not receive a valid size.');
   }
 
+  const radar = await page.locator('#radar').evaluate(el => ({ visible: getComputedStyle(el).display !== 'none', width: el.width }));
+  if (!radar.visible || radar.width < 100) throw new Error('The desktop match radar did not render.');
+
   await page.locator('#start').click();
   await page.waitForFunction(() => document.querySelector('#clock')?.textContent !== '00:00', { timeout: 5000 });
   await page.keyboard.press('j');
@@ -53,6 +56,8 @@ try {
     return { x: r.x, right: r.right, width: r.width, viewport: innerWidth };
   });
   if (controls.width <= 0 || controls.x < -1 || controls.right > controls.viewport + 1) throw new Error('Touch controls are outside the phone viewport: ' + JSON.stringify(controls));
+  const mobileRadarHidden = await page.locator('#radar').evaluate(el => getComputedStyle(el).display === 'none');
+  if (!mobileRadarHidden) throw new Error('The radar should hide on phones to preserve touch controls.');
   await page.locator('#start').tap();
   await page.locator('[data-action="pass"]').tap();
   await page.waitForTimeout(200);
@@ -60,7 +65,7 @@ try {
   if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
 
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
-  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
+  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
 } finally {
   await browser.close();
 }
