@@ -34,16 +34,14 @@ try {
 
   await page.locator('#start').click();
   await page.keyboard.press('j');
-  await page.waitForFunction(
-    () => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''),
-    { timeout: 5000 }
-  );
+  await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'PASS', null, { timeout: 5000 });
   const passToast = await page.locator('#toast').textContent();
-  await page.waitForFunction(
-    () => /BLUE FC CONTROLS|BLUE FC IN POSSESSION/.test(document.querySelector('#toast')?.textContent || ''),
-    { timeout: 6000 }
-  );
 
+  // Restart the test match so the charged-shot check begins with guaranteed kick-off possession.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#start', { timeout: 30000 });
+  await page.waitForSelector('#game canvas', { timeout: 30000 });
+  await page.locator('#start').click();
   await page.keyboard.down('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'AIMING', { timeout: 2000 });
   await page.waitForTimeout(350);
