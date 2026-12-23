@@ -83,9 +83,11 @@ try {
 
   const localPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   localPage.on('pageerror', error => errors.push('local file: ' + error.message));
+  localPage.on('console', message => { if (message.type() === 'error') errors.push('local console: ' + message.text()); });
   await localPage.goto(pathToFileURL(resolve('dist/game-local.html')).href, { waitUntil: 'commit', timeout: 10000 });
   await localPage.waitForSelector('#start', { timeout: 15000 });
-  await localPage.waitForSelector('#game canvas', { timeout: 15000 });
+  await localPage.waitForFunction(() => !!window.THREE, { timeout: 15000 }).catch(() => { throw new Error('Standalone build did not load Three.js: ' + errors.join(' | ')); });
+  await localPage.waitForSelector('#game canvas', { timeout: 15000 }).catch(() => { throw new Error('Standalone build did not create its WebGL canvas: ' + errors.join(' | ')); });
   await localPage.locator('#start').click();
   await localPage.keyboard.press('j');
   await localPage.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), null, { timeout: 5000 });
