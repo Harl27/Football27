@@ -44,6 +44,16 @@ try {
   await page.keyboard.up('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
   await page.screenshot({ path: 'artifacts/desktop-match.png', fullPage: true });
+  await page.keyboard.down('w');
+  await page.keyboard.down('Shift');
+  await page.waitForTimeout(700);
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('w');
+  await page.keyboard.press('q');
+  await page.keyboard.press('i');
+  await page.keyboard.press('v');
+  await page.waitForTimeout(1800);
+  if (errors.length) throw new Error('Runtime error during movement, sprint or defensive controls: ' + errors.join(' | '));
   await page.locator('#pause').click();
   if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not open.');
   await page.keyboard.press('Escape');
