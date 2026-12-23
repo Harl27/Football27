@@ -17,6 +17,10 @@ try {
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    let seed = 123456789;
+    Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  });
 
   await page.goto('http://127.0.0.1:4173/game.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#start', { timeout: 30000 });
