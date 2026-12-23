@@ -23,11 +23,11 @@ Open **[FOOTBALL 27](./game.html)**. The game runs in a modern browser and requi
 
 ## Match systems currently included
 
-- 11 players per side, distinct kits and shirt numbers
+- 11 players per side, distinct kits and shirt numbers, referee and assistant officials
 - 3D pitch, marked penalty areas, goals, stands, crowd, advertising and floodlights
-- Elevated broadcast-style camera
-- Player movement, sprint stamina, running animations, passing, through balls, crosses, shooting and tackling
-- Teammate-directed passing, basic opponent positioning and attacking decisions
+- Elevated broadcast-style camera and desktop tactical radar
+- Player movement, sprint stamina, articulated running/kicking animations, passing, through balls, crosses, shooting and tackling
+- Teammate-directed passing, opponent pressing, forward runs, passing decisions and wide attacking crosses
 - Ball rolling, bounce, player interceptions, shot blocks and goalkeeper saves/claims
 - Goals, kick-offs, half-time ends switching, throw-ins, corners, goal kicks, free kicks, penalties and a basic offside check
 - Match clock, scoreboard, pause and full-time screens
