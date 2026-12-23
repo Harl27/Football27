@@ -24,6 +24,7 @@ try {
   }
 
   await page.locator('#start').click();
+  await page.waitForFunction(() => document.querySelector('#clock')?.textContent !== '00:00', { timeout: 5000 });
   await page.keyboard.press('j');
   await page.waitForTimeout(200);
   const passToast = await page.locator('#toast').textContent();
