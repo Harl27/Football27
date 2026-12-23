@@ -1,17 +1,39 @@
-# FOOTBALL27 — Stadium Prototype (Milestone 01)
+# FOOTBALL27 — playable match build
 
-A browser-based Three.js stadium environment built from original procedural geometry.
+An original browser-based 3D football match prototype, built with Three.js and designed for Chromebook and mobile browsers.
 
-## What is included
-- Full-size pitch with boundary lines, halfway line, centre circle, penalty areas and six-yard boxes
-- Two 3D goals with posts, crossbars and simple net geometry
-- Four-sided, multi-tier stands
-- Instanced low-poly crowd figures for performance
-- Advertising boards, dugouts and floodlight towers
-- Three camera presets plus pointer drag and wheel zoom
-- Responsive layout for mobile and Chromebook browsers
+## Play
+
+Open **[public/game.html](./public/game.html)** from the repository, or deploy the repository as a static site and visit `/game.html`.
+
+The game imports Three.js from jsDelivr, so an internet connection is required.
+
+## Included
+
+- 3D pitch, markings, goals, multi-tier stadium stands, crowd geometry and floodlights
+- Two teams of 11 articulated low-poly players with distinct kits
+- Broadcast-style elevated follow camera
+- Player movement, sprinting, passing, through balls, shooting and tackling
+- Basic team positioning and opponent AI
+- Ball movement, bounce, goals, score display, kick-off resets and match clock
+- Keyboard controls and touch joystick/action buttons
+- Pause and full-time screens
+
+## Controls
+
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move | WASD / arrow keys | Left joystick |
+| Sprint | Shift | — |
+| Pass | J | PASS |
+| Shoot | K | SHOOT |
+| Through ball | L | THRU |
+| Tackle | I | TACKLE |
+| Switch player | Q | SWITCH |
+| Pause | Escape | Pause button |
 
 ## Run locally
+
 Requires Node.js 20 or newer.
 
 ```bash
@@ -19,25 +41,8 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. For a production build:
+Vite serves the game at `/game.html`.
 
-```bash
-npm run build
-npm run preview
-```
+## Important status
 
-## Deploy free
-Push the project to GitHub, then create a Cloudflare Pages project connected to that repository.
-- Build command: `npm run build`
-- Build output directory: `dist`
-
-## Current limitations
-This is the first stadium milestone, not a complete football game. The crowd is procedural low-poly geometry, not individually animated spectators. The stands and goals are original procedural meshes. Rapier is not included yet because this milestone has no gameplay physics. No external 3D assets are required.
-
-## Controls
-- Drag: orbit camera
-- Mouse wheel / trackpad: zoom
-- BROADCAST / WIDE / CORNER: camera presets
-
-## Next milestone
-Create the first rigged footballer model and integrate it into this stadium.
+This is a playable early match build, not a finished commercial-quality DLS clone. Player models and animations are procedural, AI and ball physics are simplified, and several official football rules are not implemented yet (including offside, fouls, cards, penalties, throw-in/corner/goal-kick procedures, substitutions and detailed goalkeeper behaviour). Browser/device testing is still required before treating it as release-ready.
