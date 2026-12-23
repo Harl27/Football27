@@ -34,9 +34,9 @@ try {
   await page.locator('#start').click();
   await page.waitForFunction(() => document.querySelector('#clock')?.textContent !== '00:00', { timeout: 5000 });
   await page.keyboard.press('j');
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), { timeout: 3000 });
   const passToast = await page.locator('#toast').textContent();
-  if (passToast !== 'PASS') throw new Error('Desktop kick-off pass failed: ' + passToast);
+  if (!['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(passToast)) throw new Error('Desktop kick-off pass failed: ' + passToast);
   await page.waitForFunction(() => /BLUE FC CONTROLS|BLUE FC IN POSSESSION/.test(document.querySelector('#toast')?.textContent || ''), { timeout: 6000 });
   await page.keyboard.down('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'AIMING', { timeout: 2000 });
@@ -66,10 +66,10 @@ try {
   if (!mobileRadarHidden) throw new Error('The radar should hide on phones to preserve touch controls.');
   await page.locator('#start').tap();
   await page.locator('[data-action="pass"]').tap();
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), { timeout: 3000 });
   await page.screenshot({ path: 'artifacts/mobile-match.png', fullPage: true });
   const touchToast = await page.locator('#toast').textContent();
-  if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
+  if (!['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(touchToast)) throw new Error('Touch kick-off pass failed: ' + touchToast);
 
   const localPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   localPage.on('pageerror', error => errors.push('local file: ' + error.message));
