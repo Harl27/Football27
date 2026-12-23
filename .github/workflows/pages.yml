@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: football27-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
