@@ -53,6 +53,6 @@ npm run dev
 
 Open the local Vite address. The root page redirects to `/game.html`.
 
-## Current limitations
+## Scope and limitations
 
-This remains a development build, not a finished commercial-quality football game. Player models and animations are procedural; AI, ball physics, goalkeeper behaviour, fouls, penalties and offside are simplified. Automated Chromium checks cover the live match clock, desktop kick-off, charged shooting, keyboard and button pause/resume, and phone touch controls; full-length human playtesting is still needed. It does not implement every Law of the Game (including cards, substitutions, advantage, VAR and all restart edge cases).
+This is a playable original 3D football game, not a DLS asset or code clone. It includes 11v11 match play, keyboard and touch controls, opponent AI, goalkeepers, set pieces, offside checks, match timing and goal celebrations. Player models and animations are procedural, and the AI, ball physics, fouls, penalties and some restart edge cases are simplified. It does not implement every Law of the Game (including cards, substitutions, advantage and VAR). Browser QA covers desktop and phone play; extended human playtesting is still needed.
