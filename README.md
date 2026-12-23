@@ -29,7 +29,7 @@ Open **[FOOTBALL 27](./game.html)**. The game runs in a modern browser and requi
 - Player movement, sprint stamina, running animations, passing, through balls, crosses, shooting and tackling
 - Teammate-directed passing, basic opponent positioning and attacking decisions
 - Ball rolling, bounce, player interceptions, shot blocks and goalkeeper saves/claims
-- Goals, kick-offs, half-time ends switching, throw-ins, corners, goal kicks, free kicks and a basic offside check
+- Goals, kick-offs, half-time ends switching, throw-ins, corners, goal kicks, free kicks, penalties and a basic offside check
 - Match clock, scoreboard, pause and full-time screens
 - Keyboard and touch controls
 
@@ -46,4 +46,4 @@ Open the local Vite address. The root page redirects to `/game.html`.
 
 ## Current limitations
 
-This is still a development build, not a finished commercial-quality football game. Player models and animations are procedural; ball physics, AI, goalkeeper behaviour, fouls and offside are simplified. It has not yet had full browser/device gameplay testing, and it does not yet implement the complete Laws of the Game (including cards, penalties, substitutions, advantage, VAR, and all restart edge cases).
+This remains a development build, not a finished commercial-quality football game. Player models and animations are procedural; AI, ball physics, goalkeeper behaviour, fouls, penalties and offside are simplified. It still needs full browser/device gameplay testing and does not implement every Law of the Game (including cards, substitutions, advantage, VAR and all restart edge cases).
