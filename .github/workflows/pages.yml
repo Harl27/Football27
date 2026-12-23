@@ -1,4 +1,4 @@
-name: Build FOOTBALL 27
+name: Build and browser-test FOOTBALL 27
 on:
   push:
     branches: [dls27-playable-build]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,6 +19,19 @@ jobs:
         run: npm install
       - name: Build game site
         run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start preview server
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/football27-vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/game.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/football27-vite.log
+          exit 1
+      - name: Test game in Chromium
+        run: npm run test:smoke
       - name: Upload playable site
         uses: actions/upload-artifact@v4
         with:
