@@ -28,6 +28,12 @@ try {
   await page.waitForTimeout(200);
   const passToast = await page.locator('#toast').textContent();
   if (passToast !== 'PASS') throw new Error('Desktop kick-off pass failed: ' + passToast);
+  await page.waitForFunction(() => /BLUE FC CONTROLS|BLUE FC IN POSSESSION/.test(document.querySelector('#toast')?.textContent || ''), { timeout: 6000 });
+  await page.keyboard.down('k');
+  await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'AIMING', { timeout: 2000 });
+  await page.waitForTimeout(350);
+  await page.keyboard.up('k');
+  await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
   await page.locator('#pause').click();
   if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not open.');
   await page.locator('#start').click();
@@ -49,7 +55,7 @@ try {
   if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
 
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
-  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopPass: passToast, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
+  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
 } finally {
   await browser.close();
 }
