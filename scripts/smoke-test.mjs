@@ -1,4 +1,7 @@
 import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+
+await mkdir('artifacts', { recursive: true });
 
 const browser = await chromium.launch({
   headless: true,
@@ -38,6 +41,7 @@ try {
   await page.waitForTimeout(350);
   await page.keyboard.up('k');
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
+  await page.screenshot({ path: 'artifacts/desktop-match.png', fullPage: true });
   await page.locator('#pause').click();
   if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not open.');
   await page.keyboard.press('Escape');
@@ -61,6 +65,7 @@ try {
   await page.locator('#start').tap();
   await page.locator('[data-action="pass"]').tap();
   await page.waitForTimeout(200);
+  await page.screenshot({ path: 'artifacts/mobile-match.png', fullPage: true });
   const touchToast = await page.locator('#toast').textContent();
   if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
 
