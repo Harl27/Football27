@@ -30,7 +30,7 @@ Open **[FOOTBALL 27](./game.html)**. The game runs in a modern browser and requi
 - Teammate-directed passing, opponent pressing, forward runs, passing decisions and wide attacking crosses
 - Ball rolling, bounce, player interceptions, shot blocks and goalkeeper saves/claims
 - Goals, kick-offs, half-time ends switching, throw-ins, corners, goal kicks, free kicks, penalties and a basic offside check
-- Match clock, scoreboard, pause and full-time screens
+- Match clock, scoreboard, short goal celebrations, pause and full-time screens
 - Stadium ambience, kick/whistle effects and goal celebration tones
 - Keyboard and touch controls
 
