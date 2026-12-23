@@ -44,15 +44,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: football27-browser-screenshots
-          path: artifacts/
-          if-no-files-found: ignore
-      - name: Upload browser screenshots
-        uses: actions/upload-artifact@v4
-        with:
           name: football27-browser-checks
           path: ./artifacts
-          if-no-files-found: warn
+          if-no-files-found: ignore
       - name: Upload playable build
         uses: actions/upload-artifact@v4
         with:
