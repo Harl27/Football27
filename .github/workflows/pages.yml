@@ -8,7 +8,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: football27-pages
+  group: football27-pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build-and-test:
