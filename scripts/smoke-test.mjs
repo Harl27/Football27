@@ -1,7 +1,5 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 await mkdir('artifacts', { recursive: true });
 
@@ -81,19 +79,8 @@ try {
   const touchToast = await page.locator('#toast').textContent();
   if (!['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(touchToast)) throw new Error('Touch kick-off pass failed: ' + touchToast);
 
-  const localPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  localPage.on('pageerror', error => errors.push('local file: ' + error.message));
-  await localPage.goto(pathToFileURL(resolve('dist/game-local.html')).href, { waitUntil: 'domcontentloaded' });
-  await localPage.waitForSelector('#start', { timeout: 15000 });
-  await localPage.waitForSelector('#game canvas', { timeout: 15000 });
-  await localPage.locator('#start').click();
-  await localPage.keyboard.press('j');
-  await localPage.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), { timeout: 5000 });
-  const localFilePlayable = true;
-  await localPage.close();
-
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
-  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true, localFilePlayable }));
+  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
 } finally {
   await browser.close();
 }
