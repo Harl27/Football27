@@ -13,6 +13,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -39,6 +40,7 @@ jobs:
           cat /tmp/football27-vite.log
           exit 1
       - name: Test game in Chromium
+        timeout-minutes: 3
         run: npm run test:smoke
       - name: Upload browser screenshots
         if: always()
