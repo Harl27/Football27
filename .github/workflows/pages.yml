@@ -1,4 +1,4 @@
-name: Build, browser-test and deploy FOOTBALL 27
+name: Build, browser-test and publish FOOTBALL 27
 on:
   push:
     branches: [dls27-playable-build]
@@ -40,14 +40,24 @@ jobs:
           exit 1
       - name: Test game in Chromium
         run: npm run test:smoke
+      - name: Upload playable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: football27-site
+          path: ./dist
+          if-no-files-found: error
       - name: Configure GitHub Pages
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - name: Upload GitHub Pages site
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
       - name: Deploy GitHub Pages site
+        if: steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
