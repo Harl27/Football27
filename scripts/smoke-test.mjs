@@ -18,8 +18,8 @@ try {
 
   await page.goto('http://127.0.0.1:4173/game.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#start', { timeout: 30000 });
-  await page.waitForSelector('canvas', { timeout: 30000 });
-  const canvas = await page.locator('canvas').evaluate(el => ({
+  await page.waitForSelector('#game canvas', { timeout: 30000 });
+  const canvas = await page.locator('#game canvas').evaluate(el => ({
     width: el.width, height: el.height, cssWidth: el.clientWidth, cssHeight: el.clientHeight
   }));
   if (canvas.width < 1 || canvas.height < 1 || canvas.cssWidth < 1 || canvas.cssHeight < 1) {
