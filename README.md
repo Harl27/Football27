@@ -4,7 +4,13 @@ An original browser-based 3D football game build for Chromebook and desktop brow
 
 ## Play
 
-Open **[FOOTBALL 27](./game.html)**. The game runs in a modern browser and requires an internet connection to load Three.js from jsDelivr.
+The game is built and browser-tested automatically on every update. To publish a playable browser URL, enable **GitHub Pages** for this repository once:
+
+1. Open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. The next successful workflow deploys the game at **https://harl27.github.io/Football27/game.html**.
+
+The game runs in a modern browser. The current source loads Three.js from jsDelivr, so an internet connection is required.
 
 ## Controls
 
