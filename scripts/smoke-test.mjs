@@ -37,8 +37,12 @@ try {
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
   await page.locator('#pause').click();
   if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not open.');
+  await page.keyboard.press('Escape');
+  if (await page.locator('#overlay').isVisible()) throw new Error('Escape did not resume the match.');
+  await page.locator('#pause').click();
+  if (!(await page.locator('#overlay').isVisible())) throw new Error('Pause overlay did not reopen.');
   await page.locator('#start').click();
-  if (await page.locator('#overlay').isVisible()) throw new Error('Resume did not close the pause overlay.');
+  if (await page.locator('#overlay').isVisible()) throw new Error('Resume button did not close the pause overlay.');
 
   await page.setViewportSize({ width: 393, height: 852 });
   await page.reload({ waitUntil: 'domcontentloaded' });
