@@ -40,6 +40,13 @@ jobs:
           exit 1
       - name: Test game in Chromium
         run: npm run test:smoke
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: football27-browser-screenshots
+          path: artifacts/
+          if-no-files-found: ignore
       - name: Upload playable build
         uses: actions/upload-artifact@v4
         with:
