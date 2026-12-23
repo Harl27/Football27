@@ -71,13 +71,15 @@ try {
   const touchToast = await page.locator('#toast').textContent();
   if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
 
-  const localPage = await browser.newPage();
-  let localFilePlayable = false;
-  try {
-    await localPage.goto(pathToFileURL(resolve('dist/game.html')).href, { waitUntil: 'domcontentloaded' });
-    await localPage.waitForSelector('#game canvas', { timeout: 6000 });
-    localFilePlayable = true;
-  } catch {}
+  const localPage = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  localPage.on('pageerror', error => errors.push('local file: ' + error.message));
+  await localPage.goto(pathToFileURL(resolve('dist/game-local.html')).href, { waitUntil: 'domcontentloaded' });
+  await localPage.waitForSelector('#start', { timeout: 15000 });
+  await localPage.waitForSelector('#game canvas', { timeout: 15000 });
+  await localPage.locator('#start').click();
+  await localPage.keyboard.press('j');
+  await localPage.waitForFunction(() => document.querySelector('#toast')?.textContent === 'PASS', { timeout: 5000 });
+  const localFilePlayable = true;
   await localPage.close();
 
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
