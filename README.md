@@ -10,7 +10,9 @@ The game is built and browser-tested automatically on every update. To publish a
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. The next successful workflow deploys the game at **https://harl27.github.io/Football27/game.html**.
 
-The game runs in a modern browser. The current source loads Three.js from jsDelivr, so an internet connection is required.
+The game runs in a modern browser. The hosted build loads Three.js from jsDelivr, so an internet connection is required.
+
+For a direct Chromebook download, use **game-local.html** from the generated site ZIP. It uses a classic script build so it can be opened as a local file; an internet connection is still needed to load the 3D engine from cdnjs.
 
 ## Controls
 
