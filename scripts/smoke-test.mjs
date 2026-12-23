@@ -54,7 +54,7 @@ try {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#start', { timeout: 30000 });
-  await page.waitForSelector('canvas', { timeout: 30000 });
+  await page.waitForSelector('#game canvas', { timeout: 30000 });
   const controls = await page.locator('.controls').evaluate(el => {
     const r = el.getBoundingClientRect();
     return { x: r.x, right: r.right, width: r.width, viewport: innerWidth };
