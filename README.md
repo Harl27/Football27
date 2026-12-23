@@ -13,7 +13,7 @@ Open **[FOOTBALL 27](./game.html)**. The game runs in a modern browser and requi
 | Move | WASD / arrow keys | Left joystick |
 | Sprint | Shift | SPRINT toggle (uses stamina) |
 | Pass | J | PASS / THROW |
-| Shoot | K | SHOOT |
+| Charged shot | Hold K | Hold SHOOT |
 | Through ball | L | THRU |
 | Cross | C | CROSS |
 | Standing tackle | I | TACKLE |
@@ -46,4 +46,4 @@ Open the local Vite address. The root page redirects to `/game.html`.
 
 ## Current limitations
 
-This remains a development build, not a finished commercial-quality football game. Player models and animations are procedural; AI, ball physics, goalkeeper behaviour, fouls, penalties and offside are simplified. It still needs full browser/device gameplay testing and does not implement every Law of the Game (including cards, substitutions, advantage, VAR and all restart edge cases).
+This remains a development build, not a finished commercial-quality football game. Player models and animations are procedural; AI, ball physics, goalkeeper behaviour, fouls, penalties and offside are simplified. Automated Chromium checks cover desktop kick-off, charged shooting, pause/resume and phone touch controls; full-length human playtesting is still needed. It does not implement every Law of the Game (including cards, substitutions, advantage, VAR and all restart edge cases).
