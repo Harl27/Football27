@@ -1,16 +1,21 @@
-name: Build and browser-test FOOTBALL 27
+name: Build, browser-test and deploy FOOTBALL 27
 on:
   push:
     branches: [dls27-playable-build]
   workflow_dispatch:
 permissions:
   contents: read
+  pages: write
+  id-token: write
 concurrency:
-  group: football27-ci-${{ github.ref }}
+  group: football27-pages
   cancel-in-progress: true
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,9 +40,12 @@ jobs:
           exit 1
       - name: Test game in Chromium
         run: npm run test:smoke
-      - name: Upload playable site
-        uses: actions/upload-artifact@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload GitHub Pages site
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: football27-site
           path: ./dist
-          if-no-files-found: error
+      - name: Deploy GitHub Pages site
+        id: deployment
+        uses: actions/deploy-pages@v4
