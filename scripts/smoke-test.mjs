@@ -41,7 +41,7 @@ try {
     const r = el.getBoundingClientRect();
     return { x: r.x, right: r.right, width: r.width, viewport: innerWidth };
   });
-  if (controls.width <= 0) throw new Error('Touch controls did not render.');
+  if (controls.width <= 0 || controls.x < -1 || controls.right > controls.viewport + 1) throw new Error('Touch controls are outside the phone viewport: ' + JSON.stringify(controls));
   await page.locator('#start').tap();
   await page.locator('[data-action="pass"]').tap();
   await page.waitForTimeout(200);
