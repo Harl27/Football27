@@ -44,6 +44,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+        with:
+          enablement: true
       - name: Upload GitHub Pages site
         uses: actions/upload-pages-artifact@v3
         with:
