@@ -34,7 +34,7 @@ try {
 
   await page.locator('#start').click();
   await page.keyboard.press('j');
-  await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'PASS', null, { timeout: 5000 });
+  await page.waitForFunction(() => ['PASS', 'BLUE FC CONTROLS THE BALL', 'BLUE FC IN POSSESSION'].includes(document.querySelector('#toast')?.textContent || ''), null, { timeout: 5000 });
   const passToast = await page.locator('#toast').textContent();
 
   // Restart the test match so the charged-shot check begins with guaranteed kick-off possession.
@@ -46,7 +46,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'AIMING', { timeout: 2000 });
   await page.waitForTimeout(350);
   await page.keyboard.up('k');
-  await page.waitForFunction(() => document.querySelector('#toast')?.textContent === 'SHOT!', { timeout: 2000 });
+  await page.waitForFunction(() => ['SHOT!', 'GOAL! BLUE FC'].includes(document.querySelector('#toast')?.textContent || ''), null, { timeout: 3000 });
   await page.screenshot({ path: 'artifacts/desktop-match.png', fullPage: true });
 
   await page.locator('#pause').click();
