@@ -1,5 +1,7 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 await mkdir('artifacts', { recursive: true });
 
@@ -69,8 +71,17 @@ try {
   const touchToast = await page.locator('#toast').textContent();
   if (touchToast !== 'PASS') throw new Error('Touch kick-off pass failed: ' + touchToast);
 
+  const localPage = await browser.newPage();
+  let localFilePlayable = false;
+  try {
+    await localPage.goto(pathToFileURL(resolve('dist/game.html')).href, { waitUntil: 'domcontentloaded' });
+    await localPage.waitForSelector('#game canvas', { timeout: 6000 });
+    localFilePlayable = true;
+  } catch {}
+  await localPage.close();
+
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
-  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true }));
+  console.log(JSON.stringify({ ok: true, desktopCanvas: canvas, desktopRadar: radar, desktopPass: passToast, chargedShot: true, mobileControls: controls, touchPass: touchToast, pauseResume: true, localFilePlayable }));
 } finally {
   await browser.close();
 }
